@@ -50,7 +50,15 @@ describe('Entrega I: fin de la entrega y colofón (capítulo 3)', () => {
     expect(links[0]).toHaveAttribute('href', URL_IG)
     expect(links[0]).toHaveAttribute('target', '_blank')
     expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(links[0]).toHaveTextContent('@abby.escritora_acantilado en Instagram')
+    expect(links[0]).toHaveTextContent(/^Seguime en Instagram$/)
+  })
+
+  it('el texto viejo del botón no aparece en ninguna página', () => {
+    for (const r of ['/', '/entrega/1', '/entrega/1/capitulo/1', '/entrega/1/capitulo/2', FIN]) {
+      const { container, unmount } = renderEn(r)
+      expect(container.textContent).not.toContain('@abby.escritora_acantilado en Instagram')
+      unmount()
+    }
   })
 
   it('"Volver al índice de entregas" lleva a /', () => {

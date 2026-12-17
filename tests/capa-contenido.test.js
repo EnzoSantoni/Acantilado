@@ -80,7 +80,7 @@ describe("textos fijos según docs/contenido.md", () => {
   it("coinciden exactos", () => {
     expect(textos.autora).toBe("Abril Novoa");
     expect(textos.instagramUrl).toBe("https://www.instagram.com/abby.escritora_acantilado/");
-    expect(textos.instagramBoton).toBe("@abby.escritora_acantilado en Instagram");
+    expect(textos.instagramBoton).toBe("Seguime en Instagram");
     expect(textos.pieDerechoAutor).toBe("Registrada en la Dirección Nacional del Derecho de Autor.");
     expect(textos.concepto).toEqual([
       "En el siglo XIX las novelas no salían terminadas. Salían por entregas, un cuaderno por vez, y se leían mientras el autor todavía las estaba escribiendo. Así se publicaron casi todas las que hoy están en los estantes.",

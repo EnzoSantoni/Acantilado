@@ -17,7 +17,7 @@ describe('aRomano', () => {
 describe('BotonInstagram', () => {
   it('link exacto, texto exacto y pestaña nueva', () => {
     render(<BotonInstagram />)
-    const a = screen.getByRole('link', { name: '@abby.escritora_acantilado en Instagram' })
+    const a = screen.getByRole('link', { name: 'Seguime en Instagram' })
     expect(a).toHaveAttribute('href', 'https://www.instagram.com/abby.escritora_acantilado/')
     expect(a).toHaveAttribute('target', '_blank')
     expect(a.getAttribute('rel')).toContain('noopener')

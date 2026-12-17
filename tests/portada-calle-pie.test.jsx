@@ -35,7 +35,12 @@ describe('Portada: caja de Instagram', () => {
     expect(links[0]).toHaveAttribute('href', URL_IG)
     expect(links[0]).toHaveAttribute('target', '_blank')
     expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(links[0]).toHaveTextContent('@abby.escritora_acantilado en Instagram')
+    expect(links[0]).toHaveTextContent(/^Seguime en Instagram$/)
+  })
+
+  it('el texto viejo del botón no aparece', () => {
+    const { container } = renderPortada()
+    expect(container.textContent).not.toContain('@abby.escritora_acantilado en Instagram')
   })
 
   it('no hay formulario de mail', () => {

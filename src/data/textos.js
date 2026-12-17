@@ -5,7 +5,7 @@ export const textos = {
   autora: "Abril Novoa",
   frase: "Una novela que se publica por entregas, mientras se escribe.",
   instagramUrl: "https://www.instagram.com/abby.escritora_acantilado/",
-  instagramBoton: "@abby.escritora_acantilado en Instagram",
+  instagramBoton: "Seguime en Instagram",
   pieDerechoAutor: "Registrada en la Dirección Nacional del Derecho de Autor.",
   concepto: [
     "En el siglo XIX las novelas no salían terminadas. Salían por entregas, un cuaderno por vez, y se leían mientras el autor todavía las estaba escribiendo. Así se publicaron casi todas las que hoy están en los estantes.",
