@@ -5,6 +5,8 @@ import BarraSuperior from "../components/BarraSuperior";
 import Portadilla from "../components/Portadilla";
 import IndiceCapitulos from "../components/IndiceCapitulos";
 import Capitulo from "../components/Capitulo";
+import FinEntrega from "../components/FinEntrega";
+import Colofon from "../components/Colofon";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
 
@@ -38,7 +40,8 @@ function Entrega() {
           {entrega.capitulos.map((c, i) => (
             <Capitulo key={c.numero} {...c} primero={i === 0} />
           ))}
-          {/* Parte 3: fin de la entrega y colofón. */}
+          <FinEntrega romano={romano} cierre={entrega.cierre} />
+          <Colofon texto={entrega.colofon} />
         </div>
       </main>
     </>
