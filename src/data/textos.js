@@ -26,6 +26,7 @@ export const textos = {
     publicadaEl: "Publicada el",
     indiceTitulo: "En esta entrega",
     capitulo: "Capítulo",
+    continua: "Continúa en el capítulo",
     finDe: "Fin de la entrega",
     volverIndice: "Volver al índice de entregas",
     verNoches: "Ver todas las noches",

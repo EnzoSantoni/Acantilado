@@ -42,15 +42,15 @@ describe('Entrega I: barra, portadilla e índice', () => {
     ).toBeInTheDocument()
   })
 
-  it('índice: rótulo, links a anclas y título solo en el capítulo 2', () => {
+  it('índice: rótulo, links a cada capítulo y título solo en el capítulo 2', () => {
     renderEn('/entrega/1')
     const nav = screen.getByRole('navigation', { name: 'En esta entrega' })
     expect(within(nav).getByText('En esta entrega')).toBeInTheDocument()
     const links = within(nav).getAllByRole('link')
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '#cap1',
-      '#cap2',
-      '#cap3',
+      '/entrega/1/capitulo/1',
+      '/entrega/1/capitulo/2',
+      '/entrega/1/capitulo/3',
     ])
     expect(within(links[0]).getByText('Capítulo 1')).toBeInTheDocument()
     expect(within(links[1]).getByText('Capítulo 2')).toBeInTheDocument()

@@ -13,7 +13,8 @@ Site for **Acantilado**, the novel by Abril Novoa, published **in installments**
 An unfinished novel cannot be shown as if it were finished. In a serialized novel, though, an incomplete work is not a flaw: it is the format. The site is **an index of installments**: which ones are out (with their date), which one is next (and in what month), and which ones are not written yet.
 
 - **Home (`/`):** introduction, installment index and the places where the novel went out on the street.
-- **Installment (`/entrega/:n`):** a full installment in one continuous scroll, with a chapter index, the end of the installment and a colophon.
+- **Installment (`/entrega/:n`):** the installment cover, with the title page and the chapter index.
+- **Chapter (`/entrega/:n/capitulo/:c`):** one chapter per page, with a link to the next one and, on the last, the end of the installment and a colophon.
 - Designed mobile first (from 360 px wide), with high contrast and visible keyboard focus.
 
 The site's interface and text are in Spanish.

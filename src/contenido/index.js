@@ -28,6 +28,21 @@ export function getEntrega(numero) {
   return { ...entrega, capitulos };
 }
 
+// Devuelve { entrega, capitulo, siguiente } o null si la entrega o el capítulo no existen.
+export function getCapitulo(numeroEntrega, numeroCapitulo) {
+  const entrega = getEntrega(numeroEntrega);
+  if (!entrega) return null;
+  const i = entrega.capitulos.findIndex(
+    (c) => String(c.numero) === String(numeroCapitulo),
+  );
+  if (i === -1) return null;
+  return {
+    entrega,
+    capitulo: entrega.capitulos[i],
+    siguiente: entrega.capitulos[i + 1] ?? null,
+  };
+}
+
 export function getLugares() {
   return lugares;
 }

@@ -4,9 +4,6 @@ import { getEntrega } from "../contenido/index.js";
 import BarraSuperior from "../components/BarraSuperior";
 import Portadilla from "../components/Portadilla";
 import IndiceCapitulos from "../components/IndiceCapitulos";
-import Capitulo from "../components/Capitulo";
-import FinEntrega from "../components/FinEntrega";
-import Colofon from "../components/Colofon";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
 
@@ -29,19 +26,14 @@ function Entrega() {
   return (
     <>
       <BarraSuperior romano={romano} />
-      <main className="px-6 pb-0 pt-[72px]">
+      <main className="px-6 pb-24 pt-[72px]">
         <div className="mx-auto max-w-[620px]">
           <Portadilla
             romano={romano}
             titulo={entrega.titulo}
             fecha={entrega.fecha}
           />
-          <IndiceCapitulos capitulos={entrega.capitulos} />
-          {entrega.capitulos.map((c, i) => (
-            <Capitulo key={c.numero} {...c} primero={i === 0} />
-          ))}
-          <FinEntrega romano={romano} cierre={entrega.cierre} />
-          <Colofon texto={entrega.colofon} />
+          <IndiceCapitulos entrega={entrega.numero} capitulos={entrega.capitulos} />
         </div>
       </main>
     </>

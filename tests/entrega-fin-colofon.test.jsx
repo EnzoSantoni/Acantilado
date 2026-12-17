@@ -28,21 +28,23 @@ afterEach(() => {
   delete Element.prototype.scrollIntoView
 })
 
-describe('Entrega I: fin de la entrega y colofón', () => {
+const FIN = '/entrega/1/capitulo/3'
+
+describe('Entrega I: fin de la entrega y colofón (capítulo 3)', () => {
   it('rótulo y las dos líneas del cierre exactas', () => {
-    renderEn('/entrega/1')
+    renderEn(FIN)
     expect(screen.getByText('Fin de la entrega I')).toBeInTheDocument()
     expect(screen.getByText(CIERRE_1)).toBeInTheDocument()
     expect(screen.getByText(CIERRE_2)).toBeInTheDocument()
   })
 
   it('colofón exacto', () => {
-    renderEn('/entrega/1')
+    renderEn(FIN)
     expect(screen.getByText(COLOFON)).toBeInTheDocument()
   })
 
   it('un solo botón de Instagram con el link correcto', () => {
-    renderEn('/entrega/1')
+    renderEn(FIN)
     const links = screen.getAllByRole('link').filter((a) => /instagram/i.test(a.getAttribute('href')))
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAttribute('href', URL_IG)
@@ -52,47 +54,65 @@ describe('Entrega I: fin de la entrega y colofón', () => {
   })
 
   it('"Volver al índice de entregas" lleva a /', () => {
-    renderEn('/entrega/1')
+    renderEn(FIN)
     const a = screen.getByRole('link', { name: 'Volver al índice de entregas' })
     expect(a).toHaveAttribute('href', '/')
     expect(a.className).toMatch(/min-h-11/)
   })
 
   it('"Ver todas las noches" apunta a /#calle y tiene min-h-11', () => {
-    renderEn('/entrega/1')
+    renderEn(FIN)
     const a = screen.getByRole('link', { name: 'Ver todas las noches' })
     expect(a).toHaveAttribute('href', '/#calle')
     expect(a.className).toMatch(/min-h-11/)
   })
 
   it('click en "Ver todas las noches" llega a la portada y hace scrollIntoView sobre #calle', () => {
-    const { container } = renderEn('/entrega/1')
+    const { container } = renderEn(FIN)
     fireEvent.click(screen.getByRole('link', { name: 'Ver todas las noches' }))
     expect(screen.getByRole('heading', { level: 2, name: /Dónde salió a la calle/i })).toBeInTheDocument()
-    expect(container.querySelector('#cap1')).toBeNull()
+    expect(container.querySelector('article')).toBeNull()
     expect(scrollSpy).toHaveBeenCalled()
-    const calle = container.querySelector('#calle')
-    expect(scrollSpy.mock.contexts).toContain(calle)
+    expect(scrollSpy.mock.contexts).toContain(container.querySelector('#calle'))
   })
 
-  it('"Volver al índice de entregas" lleva a la portada sin scroll', () => {
-    renderEn('/entrega/1')
+  it('"Volver al índice de entregas" lleva a la portada sin scrollIntoView', () => {
+    renderEn(FIN)
     fireEvent.click(screen.getByRole('link', { name: 'Volver al índice de entregas' }))
     expect(screen.getByRole('heading', { level: 2, name: /Dónde salió a la calle/i })).toBeInTheDocument()
     expect(scrollSpy).not.toHaveBeenCalled()
   })
 
-  it('sigue habiendo un solo h1', () => {
-    renderEn('/entrega/1')
+  it('un solo h1', () => {
+    renderEn(FIN)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
-  it('el colofón y el fin están al final, en ese orden', () => {
-    const { container } = renderEn('/entrega/1')
+  it('el texto, el fin y el colofón van en ese orden y no hay "Continúa"', () => {
+    const { container } = renderEn(FIN)
     const fin = screen.getByText('Fin de la entrega I')
     const colofon = screen.getByText(COLOFON)
     expect(fin.compareDocumentPosition(colofon) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(container.querySelector('#cap3').compareDocumentPosition(fin) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(container.querySelector('article').compareDocumentPosition(fin) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText(/Continúa/)).toBeNull()
+  })
+
+  it('los capítulos 1 y 2 no tienen fin ni colofón ni Instagram', () => {
+    for (const n of [1, 2]) {
+      const { container, unmount } = renderEn(`/entrega/1/capitulo/${n}`)
+      expect(container.textContent).not.toContain('Fin de la entrega')
+      expect(screen.queryByText(COLOFON)).toBeNull()
+      expect(container.querySelector('a[href*="instagram"]')).toBeNull()
+      unmount()
+    }
+  })
+
+  it('/entrega/1 ya no muestra texto, fin ni colofón', () => {
+    const { container } = renderEn('/entrega/1')
+    expect(container.querySelector('article')).toBeNull()
+    expect(container.textContent).not.toContain('Fin de la entrega')
+    expect(screen.queryByText(COLOFON)).toBeNull()
+    expect(screen.queryByText(/Continúa/)).toBeNull()
   })
 })
 
