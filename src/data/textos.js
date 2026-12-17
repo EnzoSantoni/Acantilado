@@ -15,6 +15,9 @@ export const textos = {
     parrafo:
       "Aviso cada entrega nueva por Instagram, y ahí voy contando cómo avanza lo que falta escribir.",
   },
+  entregasTitulo: "Las entregas",
+  entregaProxima: "Todavía no publicada",
+  entregaSinEscribir: "Todavía no escrita",
   lugaresCierre:
     "Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.",
 };
