@@ -30,8 +30,26 @@ describe('netlify.toml', () => {
     expect(m[1]).toMatch(/NODE_VERSION\s*=\s*"24"/)
   })
 
+  it('[functions] con directory = "netlify/functions"', () => {
+    const m = texto.match(/\[functions\]([\s\S]*?)(?=\n\s*\[|$)/)
+    expect(m).not.toBeNull()
+    expect(m[1]).toMatch(/directory\s*=\s*"netlify\/functions"/)
+  })
+
   it('no tiene redirecciones', () => {
     expect(texto).not.toMatch(/\[\[\s*redirects\s*\]\]/)
+  })
+})
+
+describe('package.json del backend', () => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+  it('mongodb y bcryptjs en dependencies', () => {
+    expect(pkg.dependencies).toHaveProperty('mongodb')
+    expect(pkg.dependencies).toHaveProperty('bcryptjs')
+  })
+  it('mongodb-memory-server en devDependencies', () => {
+    expect(pkg.devDependencies).toHaveProperty('mongodb-memory-server')
+    expect(pkg.dependencies).not.toHaveProperty('mongodb-memory-server')
   })
 })
 
