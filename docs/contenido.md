@@ -65,7 +65,7 @@ Reemplaza al del sitio viejo (`src/legacy/data/chapters.js`), que fue el texto p
 - Se extrae con un script, **nunca retipeándolo a mano**. Cada `<p>` del texto es un párrafo del `.md`; un `<p>` que solo tiene el ornamento de la maqueta (`&#10039;`, que es ✷, U+2737) es un separador de escena (`***`). El sitio dibuja ese separador como ✧ (U+2727), según `docs/entrega.md`.
 - Lo que no es texto de la novela no va: los números y títulos de capítulo, el link "Continúa en el capítulo 2 →", el fin de la entrega y el colofón.
 - El script compara lo que escribió con la maqueta y falla si no coincide: mismas palabras, mismo orden, misma cantidad de párrafos y de separadores.
-- Los títulos siguen siendo los de la spec: 1 y 3 sin título (`titulo: null`), 2 `La luz puede susurrarte historias`.
+- Los títulos siguen siendo los de la spec: 1 y 3 sin título (`titulo: null`), 2 `La luz puede susurrarte historias`. Decisión de Abril (17/12/2026): los capítulos 1 y 3 siguen sin título; más adelante los pone ella desde el panel (`docs/panel.md`).
 
 ## `contenido/LEEME.md` (para Abril)
 
@@ -98,7 +98,9 @@ Una guía corta, en palabras simples, sin jerga: dónde están los capítulos, c
 | II | (sin título) | `proxima` | Febrero | Capítulos 4 a 6 |
 | III | (sin título) | `proxima` | Marzo | Capítulos 7 a 9 |
 
-Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los "10 minutos de lectura" siguen valiendo con el texto de la maqueta: 2.286 palabras, unos 9,9 minutos a 230 palabras por minuto.
+No se agregan entregas a esta tabla: decisión de Abril (17/12/2026). Las entregas nuevas las crea ella desde el panel (`docs/panel.md`), en la Fase 2.
+
+Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los títulos de 1 y 3 los pone Abril desde el panel cuando quiera. Los "10 minutos de lectura" siguen valiendo con el texto de la maqueta: 2.286 palabras, unos 9,9 minutos a 230 palabras por minuto.
 
 ### Entrega I: fin de la entrega (`cierre`)
 
@@ -116,6 +118,8 @@ Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historia
 | Palermo y Belgrano | Códigos QR pegados en la calle | Nov 2026 |
 | Noche de las Librerías, avenida Corrientes | Entrega I · hojas numeradas 1 a 200 | 19 dic 2026 |
 | Encuentros de lectura, CABA | (sin detalle) | Próximamente |
+
+Línea de introducción, arriba de la lista (decisión de Abril, 17/12/2026, como en el boceto): `*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.` ("Acantilado" en cursiva.)
 
 Cierre de la sección: `Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.`
 

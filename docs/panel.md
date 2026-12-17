@@ -40,7 +40,7 @@ Todas, salvo `/panel`, exigen sesión: sin sesión, llevan al formulario y despu
 ## Entregas (`/panel/entregas`)
 
 - Lista de las entregas, por número: número romano, título (o "Sin título"), **estado** con su fecha si está programada, y cuántos capítulos tiene publicados de cuántos.
-- **Crear** una entrega: pide el número (sugiere el siguiente) y nace en `borrador`.
+- **Crear** una entrega: pide el número (sugiere el siguiente) y nace en `borrador`. Así nacen las entregas nuevas desde la II en adelante: no se cargan en el código (decisión de Abril, 17/12/2026).
 - Tocar una entrega abre su pantalla.
 
 ## Una entrega (`/panel/entregas/:id`)
@@ -55,7 +55,7 @@ Todas, salvo `/panel`, exigen sesión: sin sesión, llevan al formulario y despu
 
 ## Editor de un capítulo (`/panel/capitulos/:id`)
 
-- **Título** (opcional) y **texto**, en un área grande con la fuente del sitio.
+- **Título** (opcional) y **texto**, en un área grande con la fuente del sitio. Abril puede **poner, cambiar o sacar** el título de cualquier capítulo, también de uno publicado (vacío = sin título, como hoy los capítulos 1 y 3). En uno publicado, el cambio sigue el camino del texto: borrador y "Publicar cambios".
 - **Formato, el de hoy:** dos botones, **Cursiva** (envuelve lo seleccionado en `*…*`) y **Separador de escena** (inserta `***` en su propia línea, con una línea en blanco antes y después). Nada más: ni negrita, ni títulos, ni links. Lo que se guarda es el mismo Markdown de `docs/contenido.md`.
 - **Autoguardado:** guarda el borrador 2 segundos después de que Abril deja de escribir, y al salir de la pantalla. Una línea discreta dice "Guardado a las 20:14" o "Guardando…"; si no hay conexión, "Sin conexión: no se guardó" y reintenta.
 - **Estado del capítulo:** las mismas cuatro opciones que la entrega.
@@ -76,7 +76,7 @@ Tres pestañas: **Pendientes**, **Aprobados** y **Rechazados**. Cada comentario 
 
 ## Portada (`/panel/portada`)
 
-- **Textos de la portada** que son de Abril: línea superior, frase, los dos párrafos del concepto, título y párrafo de la caja de Instagram, la línea que cierra "Dónde salió a la calle" y el pie.
+- **Textos de la portada** que son de Abril: línea superior, frase, los dos párrafos del concepto, título y párrafo de la caja de Instagram, la línea de introducción y la que cierra "Dónde salió a la calle" y el pie.
 - **"Dónde salió a la calle":** la lista de lugares (lugar, detalle opcional y fecha). Agregar, editar, borrar y ordenar con subir y bajar.
 - Los cambios de la portada se ven al guardar (sin borrador de cambios).
 

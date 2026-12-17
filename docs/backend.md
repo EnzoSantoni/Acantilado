@@ -104,7 +104,7 @@ Historial para volver atrás. `{ _id, capitulo: ObjectId, titulo, texto, guardad
 
 ### `portada`
 
-Un solo documento con los textos editables de la portada: `{ _id: "portada", lineaSuperior, frase, concepto: ["…", "…"], cajaTitulo, cajaParrafo, calleCierre, pie, actualizada }`. Los textos que no son de Abril (rótulos, el texto del botón, el link a Instagram) siguen en `src/data/textos.js`.
+Un solo documento con los textos editables de la portada: `{ _id: "portada", lineaSuperior, frase, concepto: ["…", "…"], cajaTitulo, cajaParrafo, calleIntro, calleCierre, pie, actualizada }`. `concepto` y `calleIntro` son Markdown de una línea (cursiva con `*…*`, como hoy). Los textos que no son de Abril (rótulos, el texto del botón, el link a Instagram) siguen en `src/data/textos.js`.
 
 ### `lugares`
 
@@ -158,7 +158,7 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
 
 ```js
 {
-  textos: { lineaSuperior, frase, concepto, cajaTitulo, cajaParrafo, calleCierre, pie },
+  textos: { lineaSuperior, frase, concepto, cajaTitulo, cajaParrafo, calleIntro, calleCierre, pie },
   entregas: [
     // publicada
     { numero: 1, titulo, estado: "publicado", fecha, rango, lectura },
