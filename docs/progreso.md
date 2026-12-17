@@ -104,6 +104,16 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA: `tests/app.test.jsx` (rutas y redirecciones, incluida `/entrega/abc`) y `tests/redirects.test.js` (`public/_redirects` exacto; en `dist/_redirects` la regla de los QR va antes que la de la SPA; este último se saltea si no hay `dist/`, así que conviene correr `npm run build` antes de `npm test`). `npm test` 66/66, lint y build pasan. `revisor`: sin diferencias.
 - **PR.** `feat: rutas nuevas y redirección de los QR viejos`, para abrir a mano; mergeado en local a `dev`.
 
+### Paso 6 · Portada (rama `feat/portada`)
+
+- **Parte 1 (`frontend`).** `Encabezado.jsx` (línea superior, único `<h1>`, autora, filete y frase) y `Concepto.jsx` (los dos párrafos; el segundo con `react-markdown`, sin HTML crudo, para la cursiva de *Acantilado*). `Portada.jsx` es un `<main>` de 720px, padding `72px 24px 96px` y 56px entre secciones. Se sumaron `lineaSuperior` y `frase` a `textos.js`.
+- **Parte 2 (`frontend`).** `IndiceEntregas.jsx`: `<ol>` desde `getEntregas()`; la publicada es un `Link` a `/entrega/n` (`min-h-11`); las próximas y `sin-escribir` no son links, van en `secundario` con su estado y su mes.
+- **Parte 3 (`frontend`).** `CajaInstagram.jsx` (el único botón de Instagram), `Lugares.jsx` (`id="calle"`, `<ul>`, lugares desde `getLugares()`, nueva en `src/contenido/`), `Pie.jsx`. Sin la línea de introducción del boceto (sigue en "Esperando a Enzo").
+- **Revisión y corrección.** `revisor` no encontró diferencias con la spec, pero marcó separaciones que `docs/portada.md` no fija y el boceto sí. Se siguió el boceto (una pasada de `frontend`): encabezado centrado, con la frase adentro; 20px entre línea superior, título y autora; filete con 32px arriba y abajo; 16px entre título, párrafo y botón de la caja; título de lugares con 12px abajo y cierre a 20px.
+- **Decisiones técnicas.** `Lugares` usa `<ul>`/`<li>` (lista semántica, "mismas filas que el índice"); el primer intento usaba `div` para no romper un test, y se corrigió el test en lugar del código. Las filas del índice y de lugares quedan con 12px entre columnas (el boceto dice 24px, pero a 360px el título queda muy apretado al lado de "19 de diciembre").
+- **Verificación.** `tester` PASA en las tres partes y después de la corrección (`tests/portada-*.test.jsx`). `npm test` 97/97, lint y build pasan. No se miró en un navegador.
+- **PR.** `feat: portada con índice de entregas`, para abrir a mano; mergeado en local a `dev`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
