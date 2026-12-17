@@ -1,0 +1,28 @@
+# Portada (`/`)
+
+Contenedor: ancho máximo 720px, padding 72px 24px 96px, 56px entre secciones. Textos exactos en `docs/contenido.md`.
+
+## Estructura, de arriba abajo
+
+1. **Línea superior**, en versalitas: `Novela por entregas · Buenos Aires · 2026`.
+2. **Título** `Acantilado` (el único `<h1>`): 92px, interlineado 0.95, peso 500, letter-spacing 0.01em. En pantallas angostas tiene que entrar en una línea: que escale (por ejemplo `clamp(56px, 16vw, 92px)`) y llegue a 92px desde unos 600px de ancho.
+3. **Autora**, debajo del título: `Abril Novoa`, 21px, cursiva, #4A423B.
+4. **Filete.**
+5. **Frase:** `Una novela que se publica por entregas, mientras se escribe.` 24px, interlineado 1.5.
+6. **Los dos párrafos del concepto:** 19px, interlineado 1.7, color #2B2520, 18px entre párrafos.
+7. **Las entregas.** Título de sección `Las entregas` en versalitas, peso 600. Debajo, el índice:
+   - Una fila por entrega, con un filete arriba de cada una y otro abajo de la última. Padding 22px arriba y abajo. Sin cajas ni bordes redondeados.
+   - Izquierda: número romano 32px, en una columna de 56px, color #8A4F14.
+   - Medio: título 21px; subtítulo 16px, #6B625A, 4px debajo del título.
+   - Derecha: fecha 16px, #6B625A.
+   - **Publicada:** toda la fila es un link a `/entrega/N`. Título: el de la entrega. Subtítulo: `Capítulos 1 a 3 · 10 minutos de lectura`. Fecha: día y mes, sin el año (`19 de diciembre`).
+   - **No publicada:** no es clickeable. Título: el de la entrega o, si no tiene, el rango (`Capítulos 4 a 6`). Subtítulo: `Todavía no publicada`. Derecha: el mes previsto (`Febrero`). Todo en #6B625A, también el número romano.
+   - **Sin escribir** (estado `sin-escribir`, hoy no hay ninguna): igual que "no publicada", con el subtítulo `Todavía no escrita`.
+8. **Caja "Cómo enterarte de la próxima":** fondo #EFE9DB, borde 1px #CFC6B6, padding 36px 32px. Título 26px, peso 500. Párrafo 18px, interlineado 1.6. **Un solo botón**, al Instagram de la autora. Sin formulario de mail.
+9. **Dónde salió a la calle** (con `id="calle"`). Título de sección en versalitas, peso 600. Mismas filas que el índice pero sin número romano, con título 20px y padding 20px: lugar (título), formato (subtítulo) y fecha (derecha). Si un lugar no tiene formato, va solo el lugar. Cierra con una línea en prosa: 19px, interlineado 1.7, #2B2520.
+10. **Pie:** una línea, 16px, #6B625A, centrada.
+
+## Notas
+
+- Todo sale de `src/contenido/`, nunca escrito a mano en el componente: si mañana se publica la Entrega II, la portada cambia sola.
+- Título de la pestaña: `Acantilado — novela por entregas`.

@@ -1,0 +1,74 @@
+# Progreso
+
+Claude: leé este archivo al empezar cada sesión y actualizalo al terminar cada paso.
+
+## Esperando a Enzo
+
+Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las anota acá y sigue.
+
+- [ ] **Texto final de los capítulos 1 a 3 (Abril).** Los `.md` salen del sitio viejo y son provisorios. El boceto del chat de Abril trae otra versión del capítulo 1 (empieza con "A los 18 años aprendí…"). Abril tiene que pegar la versión que va el 19.
+- [ ] **Títulos de los capítulos 1 y 3 (Abril).** En el sitio viejo eran "El efecto del observador" y "Tal vez volvamos a vernos"; la spec nueva los deja sin título. Se siguió la spec.
+- [ ] **¿Entregas "todavía no escritas" en el índice? (Abril).** La explicación del proyecto lo menciona, pero el contenido de la spec solo trae I a III, como "todavía no publicada". El código soporta el estado `sin-escribir`: agregarlo es un dato.
+- [ ] **Línea de introducción en "Dónde salió a la calle" (Abril).** El boceto tiene "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo." y la spec no la pide. No se puso.
+- [ ] **Métricas y la promesa de privacidad (Enzo).** `index.html` tiene Google Analytics (usa cookies) y GoatCounter (no usa). El CLAUDE.md viejo descartaba Google Analytics porque el sitio prometía "sin dejar ningún dato tuyo". Se dejaron los dos como estaban.
+- [ ] **Qué QR se escanea (Enzo).** Con la redirección a `/`, las métricas del sitio ya no distinguen qué QR se escaneó. Si los QR son dinámicos (Hovercode), las estadísticas siguen estando ahí, y el destino de cada QR se puede cambiar a la raíz desde hovercode.com.
+- [ ] **Cómo se publica (Enzo).** El README dice "despliegue continuo", pero Enzo cree que el sitio se subió arrastrando la carpeta. Antes de mergear a `main`, mirar en Netlify si el sitio está conectado al repo.
+- [ ] **Abril como colaboradora del repo (Enzo)**, para que pueda editar los `.md` desde GitHub.
+- [ ] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada.
+- [ ] **Mergear `dev` a `main` y publicar (Enzo)**, antes del sábado 19.
+
+- [x] **Permisos de los comandos en Windows (Enzo).** Resuelto el 17/12: `.claude/settings.json` tiene reglas para Bash y para PowerShell, y `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. Ver la Bitácora.
+- [ ] **`gh` no está instalado (Enzo).** `gh auth status` da `gh: command not found` (tampoco está en `C:\Program Files\GitHub CLI`). Según `docs/flujo-git.md` no se instala: cada paso se mergea en local a `dev` con `--no-ff` y se suben las ramas. **Los pull requests quedan para abrir a mano** (o para ignorar, porque ya van a estar mergeados en `dev`).
+
+(Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
+
+## Frenado
+
+(Solo si algo falló y no se pudo arreglar en un intento: el error exacto, qué se intentó, en qué rama y en qué parte quedó. Ver "Si algo falla" en `CLAUDE.md`.)
+
+(Nada frenado por ahora.)
+
+## Mapa del sitio viejo
+
+Relevado el 17/12/2026 en `main` (commit `c830853`).
+
+- **Rutas (`src/App.jsx`).** Todas dentro de `MainLayout` y todas muestran `NovelPage`: `/` (index), `/capitulo/:numero` y `*`. `NovelPage` pasa `numero` por `validarCapitulo` (`src/utils/validarCapitulo.jsx`): si no es un número entre 1 y la cantidad de capítulos, usa 1. El progreso desbloqueado se guarda con `src/utils/progreso.jsx`. `src/main.jsx` envuelve `App` en `BrowserRouter` (paquete `react-router`).
+- **Dónde está el texto.** En `src/data/chapters.js`, un array `chapters` con seis capítulos (`numero`, `slug`, `img`, `titulo`, `nota`, `parrafos` como template string):
+  1. "El efecto del observador" (línea 9)
+  2. "La luz puede susurrarte historias" (línea 66)
+  3. "Tal vez volvamos a vernos" (línea 130)
+  4. "El chirrido que hacen las ruedas de un avión huele a lavanda" (línea 177)
+  5. "El tejo" (línea 192)
+  6. "Puentes entre la vida y la muerte" (línea 259)
+
+  Las imágenes de cada capítulo están en `src/assets/img/img-acantilado-cap1..6.jpeg`, más `img-sobre-nosotros.jpg` y `favicon.png`. Componentes: `Hero`, `ChapterIndex`, `Reader`, `NextQrNotice`, `ContactLetter`, `About`; layout: `Header`, `Footer`, `MainLayout`; `src/data/navLinks.js`.
+- **`public/_redirects`.** Una sola regla, la de la SPA: `/* /index.html 200`.
+- **`index.html`.** `<html lang="es" class="scroll-smooth scroll-pt-header">`; Google Analytics (`gtag.js`, `G-87SXZX9H1M`); favicon `/src/assets/img/favicon.png`; viewport; `<title>Acantilado</title>`; GoatCounter (`acantilado.goatcounter.com`). En el `<body>`, un formulario oculto de Netlify Forms (`name="carta"`, honeypot `bot-field`, campos `reader-name`, `reader-message` y `chapter-feedback`) para que Netlify detecte el formulario de `ContactLetter`; después `#root` y `/src/main.jsx`.
+- **Dependencias del sitio viejo** que el nuevo no usa: Font Awesome, `lucide-react`, `axios` y `sweetalert2`. Se dejan instaladas mientras exista `src/legacy/`.
+
+## Bitácora
+
+(Una entrada por paso: rama, qué se hizo, decisiones técnicas, cómo se verificó y el PR.)
+
+### 17/12/2026 · Frenado del paso 0 por permisos (resuelto)
+
+- **Qué pasó.** La primera sesión frenó en el paso 0, en el primer comando que no era de lectura (`git switch -c dev`), con `Permission to use PowerShell has been denied because Claude Code is running in don't ask mode.` `gh auth status` dio el mismo error. No quedaron ramas ni commits, y `main` no se tocó.
+- **La causa.** En esta máquina Claude Code ejecutaba los comandos con la herramienta PowerShell, y las reglas de `.claude/settings.json` estaban escritas solo como `Bash(...)`.
+- **Cómo se resolvió (Enzo).** `.claude/settings.json` ahora tiene cada regla de `allow` y `deny` también como `PowerShell(...)`, y `env` trae `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`, así que la sesión corre los comandos con Bash. La sesión del 17/12 (la segunda) arrancó de nuevo desde el paso 0.
+
+### Paso 0 · Preparación (rama `chore/contexto-claude`)
+
+- **Qué se hizo.** `git status` mostró solo los archivos de contexto (`CLAUDE.md` modificado, `.claude/` y `docs/` sin seguimiento); `_anterior/` y `_config-claude/` están excluidos en `.git/info/exclude` y no se tocaron. Se creó `dev` desde `main` y se subió a GitHub. Se commitearon los archivos de contexto en `chore/contexto-claude` y se completó el "Mapa del sitio viejo".
+- **`gh`.** No está instalado (`gh: command not found`). Se siguió `docs/flujo-git.md`: merge local a `dev` con `--no-ff` y push de las dos ramas. El PR (`chore: contexto de Claude Code para la versión por entregas`) queda para abrir a mano.
+- **Verificación.** No lleva tests (no se toca código).
+
+## Resumen para la mañana
+
+(Lo completa el último paso, o antes si algo frena el trabajo.)
+
+- Qué quedó hecho: casi nada. Se leyeron `CLAUDE.md`, `progreso.md`, `plan.md` y `flujo-git.md`, y se comprobó con `git status` que solo hay archivos de contexto sin commitear, como esperaba el paso 0. No hay ramas, commits, push ni PR nuevos, y `main` no se tocó.
+- Cómo verlo: no hay nada para ver todavía. Este archivo no está commiteado: está en la copia de trabajo, junto con el resto de `docs/`.
+- Qué necesita tu OK (resumen de "Esperando a Enzo"):
+  - Lo que destraba la noche: arreglar los permisos para que los comandos se puedan ejecutar con PowerShell, con reglas `PowerShell(...)` o pasando a Bash (detalle en "Frenado").
+  - Lo que ya estaba anotado: el texto final y los títulos de Abril, las entregas sin escribir, la línea de "Dónde salió a la calle", las métricas, los QR, cómo se publica, Abril como colaboradora, la prueba en Netlify y el merge a `main` antes del sábado 19.
+- Qué no se pudo hacer y por qué: toda la Fase 1, del paso 0 al 8. El trabajo frenó en el primer comando de escritura (`git switch -c dev`), porque la herramienta PowerShell no tiene permiso en modo "don't ask". Con eso arreglado, la próxima sesión puede arrancar desde el paso 0 tal como está en el plan. Ojo con el plazo: el sábado 19 es en dos días.
