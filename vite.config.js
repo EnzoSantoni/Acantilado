@@ -11,8 +11,26 @@ export default defineConfig({
     tailwindcss(),
   ],
   test: {
-    environment: 'jsdom',
-    setupFiles: ['./tests/setup.js'],
-    include: ['tests/**/*.test.{js,jsx}'],
+    projects: [
+      {
+        // El sitio: componentes de React en jsdom.
+        test: {
+          name: 'sitio',
+          environment: 'jsdom',
+          setupFiles: ['./tests/setup.js'],
+          include: ['tests/**/*.test.{js,jsx}'],
+          exclude: ['tests/backend/**'],
+        },
+      },
+      {
+        // El backend: funciones de Netlify y scripts, en Node puro.
+        extends: false,
+        test: {
+          name: 'backend',
+          environment: 'node',
+          include: ['tests/backend/**/*.test.js'],
+        },
+      },
+    ],
   },
 })

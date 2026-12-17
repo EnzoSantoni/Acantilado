@@ -34,6 +34,8 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Crear la base en MongoDB Atlas (Enzo).** Un cluster gratis con dos bases, producción y prueba (por ejemplo `acantilado` y `acantilado-prueba`), y un usuario con permiso solo sobre esas dos. En "Network Access" hay que permitir conexiones desde cualquier IP (`0.0.0.0/0`), porque las funciones de Netlify no tienen IP fija; por eso la contraseña del usuario tiene que ser larga. Después, correr `scripts/crear-indices.mjs` en las dos bases y `scripts/migrar-a-base.mjs` primero en prueba y después en producción (paso 2.2).
 - [ ] **Cargar las variables en Netlify (Enzo).** En el panel de Netlify (no en `netlify.toml`): `MONGODB_URI` con un valor para Production (base de producción) y otro para Branch deploys (base de prueba), y `SAL_LIMITES` (un texto largo al azar, distinto en cada uno).
 - [ ] **Activar el deploy de la rama `dev` (Enzo).** En Netlify, "Branch deploys" para `dev`, para que se publique en `dev--acantilado.netlify.app` con su backend y la base de prueba.
+- [ ] **Comprobar `/api/salud` en `dev--acantilado.netlify.app` (Enzo).** Cuando esté activo el deploy de `dev`: abrir `https://dev--acantilado.netlify.app/api/salud` tiene que mostrar `{"ok":true}` y no la portada. Si muestra la portada, la regla de la SPA le gana a las funciones y hay que resolverlo antes del paso 2.3.
+- [ ] **Bajar el binario de MongoDB para los tests (Enzo).** `mongodb-memory-server` (instalado en el paso 2.1) baja un binario de MongoDB (unos cientos de MB, de los servidores de MongoDB) la primera vez que un test lo usa; npm no corrió su postinstall porque no está en `allowScripts`. Los tests del 2.1 no lo necesitan (mockean el driver), pero los del 2.2 en adelante sí. ¿Lo bajo en el primer test del 2.2, o preferís aprobar el postinstall vos (`npm install-scripts approve mongodb-memory-server`)?
 - [ ] **Crear la cuenta de Abril (Enzo).** Correr `scripts/crear-cuenta.mjs` contra producción (y otra contra prueba, para probar) cuando esté el paso 2.2. Claude no escribe contraseñas.
 - [ ] **Textos de los comentarios (Abril).** Están propuestos en `docs/contenido.md` ("Textos fijos nuevos"): el título del formulario, el aviso al mandarlo y los mensajes de error. Confirmarlos o cambiarlos antes del paso 2.7.
 - [ ] **Lista de malas palabras (Enzo y Abril).** La lista propia en castellano de `netlify/lib/malas-palabras.js`: Claude arma una primera versión en el paso 2.7 y la revisan ustedes.
@@ -204,9 +206,20 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Revisión.** `revisor`: el código sin diferencias; marcó un span de código roto en `docs/backend.md` y texto viejo que contradecía lo resuelto en "Esperando a Enzo". Se corrigieron los dos.
 - **PR.** `feat: decisiones de Abril del 17/12`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.1 · Base del backend (rama `feat/backend-base`)
+
+- **Parte 1, dependencias y configuración (`backend`).** `mongodb` 7.10.1 y `bcryptjs` 3.0.3; `mongodb-memory-server` 12.0.0 para tests (su postinstall no corrió: el binario de MongoDB todavía no se bajó, ver "Esperando a Enzo"). `netlify.toml` suma `[functions] directory = "netlify/functions"`. Vitest pasa a `test.projects`: `sitio` (jsdom, como antes) y `backend` (Node, `tests/backend/`). ESLint con globals de Node para `netlify/` y `tests/backend/`.
+- **Parte 2, el código común (`backend`).** `netlify/lib/db.js` (un cliente por instancia, también con llamadas simultáneas; si falla la conexión, la siguiente reintenta; error claro sin `MONGODB_URI`; fábrica inyectable para los tests), `respuestas.js` (JSON con `Cache-Control: no-store`, errores `{ error }` en español), `estados.js` (`estadoEfectivo`) y `fechas.js` (UTC−3 fijo, sin `Intl`, porque Argentina no tiene horario de verano; "el día" de Argentina; `textoSale`).
+- **Parte 3, la función de salud (`backend`).** `netlify/functions/salud.js`: `GET /api/salud` → `{ ok: true }` sin tocar la base. Otros métodos: 405 con `Allow` (no se usó `config.method`, porque un POST caería en la regla de la SPA y devolvería HTML con 200).
+- **Verificación.** `tester` PASA en las tres partes: 214 tests en 24 archivos (los del backend mockean el driver, sin base real), lint y build; `_redirects` igual. `revisor`: sin diferencias; sugirió sumar 405 y 500 a la tabla de códigos de `docs/backend.md`, y se sumaron. Sin conexiones ni secretos en el repo.
+- **Falta comprobarlo en Netlify:** `/api/salud` en `dev--acantilado.netlify.app`, cuando esté el deploy de `dev` (en "Esperando a Enzo").
+- **PR.** `feat: base del backend (paso 2.1)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: paso 2.1 de la Fase 2 (17/12/2026), en `dev`, sin publicar.** La base del backend: dependencias, conexión a Mongo reutilizada, respuestas, estados, fechas y `GET /api/salud`. 214 tests pasan. Antes del paso 2.2 necesito de vos: la base en Atlas, las variables en Netlify, el deploy de `dev` (y mirar ahí `/api/salud`) y decidir cómo se baja el binario de MongoDB para los tests. **`dev` sigue listo para publicar:** las funciones nuevas no tocan el sitio, y en producción `/api/salud` responde sin base.
 
 **Actualización: las decisiones de Abril (17/12/2026), en `dev`, sin publicar.** Los capítulos 1 y 3 siguen sin título y no hay entregas nuevas (las dos cosas, desde el panel); "Dónde salió a la calle" ya tiene la línea "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.". 171 tests, lint y build pasan. **`dev` está listo para publicar**: sobre lo publicado (`15c9d9e`) suma esa línea y la spec de la Fase 2 (solo docs). Lo resuelto quedó marcado en "Esperando a Enzo".
 
