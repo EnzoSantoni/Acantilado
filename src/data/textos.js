@@ -1,0 +1,18 @@
+// Textos fijos del sitio (copiados de docs/contenido.md). Los párrafos con *…* van en Markdown.
+export const textos = {
+  autora: "Abril Novoa",
+  instagramUrl: "https://www.instagram.com/abby.escritora_acantilado/",
+  instagramBoton: "@abby.escritora_acantilado en Instagram",
+  pieDerechoAutor: "Registrada en la Dirección Nacional del Derecho de Autor.",
+  concepto: [
+    "En el siglo XIX las novelas no salían terminadas. Salían por entregas, un cuaderno por vez, y se leían mientras el autor todavía las estaba escribiendo. Así se publicaron casi todas las que hoy están en los estantes.",
+    "*Acantilado* sale igual. Acá abajo está la primera entrega, completa. Las siguientes aparecen en esta misma página, y aviso por Instagram cuando hay una nueva.",
+  ],
+  instagramCaja: {
+    titulo: "Cómo enterarte de la próxima",
+    parrafo:
+      "Aviso cada entrega nueva por Instagram, y ahí voy contando cómo avanza lo que falta escribir.",
+  },
+  lugaresCierre:
+    "Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.",
+};
