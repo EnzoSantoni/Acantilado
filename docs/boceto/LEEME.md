@@ -19,4 +19,4 @@ Son HTML de una herramienta de diseño (etiquetas `<x-dc>` y estilos en línea):
 Lo que sí se toma del boceto:
 
 - **El texto de los capítulos 1 a 3.** Es la versión final de Abril: `Lectura.dc.html` (capítulo 1, sección `id="cap1"`) y `Final.dc.html` (capítulos 2 y 3, `id="cap2"` e `id="cap3"`). Se extrae con un script (ver `docs/contenido.md`).
-- **Un capítulo por página**, con el link "Continúa en el capítulo N →" al pie, como en `Lectura.dc.html` (ver `docs/entrega.md`).
+- **La página de la entrega con el primer capítulo debajo del índice**, como en `Lectura.dc.html`, y los capítulos siguientes en su propia página; cada uno con el link "Continúa en el capítulo N →" al pie, salvo el último (ver `docs/entrega.md`).

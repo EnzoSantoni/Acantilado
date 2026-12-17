@@ -4,6 +4,8 @@ import { getEntrega } from "../contenido/index.js";
 import BarraSuperior from "../components/BarraSuperior";
 import Portadilla from "../components/Portadilla";
 import IndiceCapitulos from "../components/IndiceCapitulos";
+import Capitulo from "../components/Capitulo";
+import PieCapitulo from "../components/PieCapitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
 
@@ -23,10 +25,12 @@ function Entrega() {
 
   if (!entrega) return <Navigate to="/" replace />;
 
+  const primero = entrega.capitulos[0];
+
   return (
     <>
       <BarraSuperior romano={romano} />
-      <main className="px-6 pb-24 pt-[72px]">
+      <main className="px-6 pt-[72px]">
         <div className="mx-auto max-w-[620px]">
           <Portadilla
             romano={romano}
@@ -34,6 +38,14 @@ function Entrega() {
             fecha={entrega.fecha}
           />
           <IndiceCapitulos entrega={entrega.numero} capitulos={entrega.capitulos} />
+          <div className="mt-[72px]">
+            <Capitulo {...primero} nivel="h2" id="cap1" />
+            <PieCapitulo
+              entrega={entrega}
+              siguiente={entrega.capitulos[1] ?? null}
+              romano={romano}
+            />
+          </div>
         </div>
       </main>
     </>

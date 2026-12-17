@@ -12,10 +12,11 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Línea de introducción en "Dónde salió a la calle" (Abril).** El boceto tiene "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo." y la spec no la pide. No se puso.
 - [ ] **Métricas y la promesa de privacidad (Enzo).** `index.html` tiene Google Analytics (usa cookies) y GoatCounter (no usa). El CLAUDE.md viejo descartaba Google Analytics porque el sitio prometía "sin dejar ningún dato tuyo". Se dejaron los dos como estaban.
 - [ ] **Qué QR se escanea (Enzo).** Con la redirección a `/`, las métricas del sitio ya no distinguen qué QR se escaneó. Si los QR son dinámicos (Hovercode), las estadísticas siguen estando ahí, y el destino de cada QR se puede cambiar a la raíz desde hovercode.com.
-- [ ] **Cómo se publica (Enzo).** El README dice "despliegue continuo", pero Enzo cree que el sitio se subió arrastrando la carpeta. Antes de mergear a `main`, mirar en Netlify si el sitio está conectado al repo.
+- [x] **Cómo se publica (Enzo).** Resuelto: cada push a `main` publica el sitio en Netlify, con `netlify.toml` (rama `feat/capitulo-1-en-entrega`).
+- [ ] **Node 24 en Netlify (Enzo).** `netlify.toml` fija `NODE_VERSION = "24"`. Los ejemplos de la documentación usan versiones más viejas: mirar en el primer deploy con este archivo que Netlify lo acepte.
 - [ ] **Abril como colaboradora del repo (Enzo)**, para que pueda editar los `.md` desde GitHub.
 - [ ] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada.
-- [ ] **Mergear `dev` a `main` y publicar (Enzo)**, antes del sábado 19.
+- [ ] **Mergear `dev` a `main` y publicar (Enzo)**, antes del sábado 19. El 17/12 a las 11:52 `main` se adelantó hasta `dev` en `b6cfce4` (las correcciones) y se subió; lo del primer capítulo en la entrega y `netlify.toml` quedaron después, en `dev`.
 
 - [x] **Permisos de los comandos en Windows (Enzo).** Resuelto el 17/12: `.claude/settings.json` tiene reglas para Bash y para PowerShell, y `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. Ver la Bitácora.
 - [ ] **`gh` no está instalado (Enzo).** `gh auth status` da `gh: command not found` (tampoco está en `C:\Program Files\GitHub CLI`). Según `docs/flujo-git.md` no se instala: cada paso se mergea en local a `dev` con `--no-ff` y se suben las ramas. **Los pull requests quedan para abrir a mano** (o para ignorar, porque ya van a estar mergeados en `dev`).
@@ -147,13 +148,31 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `npm test` 155/155 en 16 archivos, lint y build pasan. No se miró en un navegador.
 - **PR.** `feat: correcciones de la Fase 1 (un capítulo por página, texto final y botón de Instagram)`, para abrir a mano; mergeado en local a `dev`.
 
+### El primer capítulo en la página de la entrega (rama `feat/capitulo-1-en-entrega`)
+
+- **Parte 1, la spec (sesión principal).** `docs/entrega.md`: `/entrega/:n` muestra portadilla, índice y el primer capítulo completo; `/entrega/:n/capitulo/<primero>` redirige ahí; en el índice el primero es el ancla `#cap1`. Rutas en `docs/arquitectura.md`; `docs/diseno.md`, `docs/boceto/LEEME.md` y `docs/plan.md` al día.
+- **Parte 2, el capítulo 1 en `/entrega/:n` (`frontend`).** `src/components/PieCapitulo.jsx` (nuevo): el pie compartido ("Continúa…" o fin y colofón), para no duplicarlo. `Capitulo` recibe `nivel` e `id`: en la página de la entrega el número es `<h2>` (el `<h1>` sigue siendo el título de la entrega) y el `article` tiene `id="cap1"` con `scroll-mt-24`. `PaginaCapitulo` redirige el primer capítulo a `/entrega/n`. `ScrollArriba` no necesitó cambios: con hash no sube. Los capítulos 2 y 3 no cambiaron. `tester` actualizó 6 tests que asumían la estructura anterior.
+- **Parte 3, Netlify (`frontend`).** `netlify.toml` (`npm run build`, `dist`, `NODE_VERSION = "24"`, sin redirecciones; la de los QR sigue en `public/_redirects`, sin cambios). Badge en los dos README. Sección "Publicación" en `docs/arquitectura.md` y la nota en `docs/flujo-git.md`. La sintaxis se chequeó en la documentación de Netlify; que acepte Node 24 queda para el primer deploy (ver "Esperando a Enzo").
+- **Revisión.** `revisor`: sin diferencias de spec. Marcó 96px entre el índice y el capítulo 1; la spec y el boceto piden 72px. Se corrigió (`mt-[72px]`) y volvió a pasar por `tester`. Se aclaró en `docs/plan.md` que este paso reemplaza, para el capítulo 1, lo de las correcciones.
+- **Un cambio externo en el medio.** Mientras se corregía lo de los 72px, desde fuera de la sesión se commiteó ese cambio sin terminar en la rama (`0366edf`, "Commitie para poder ir a main…"), se pasó a `main`, se la adelantó hasta `dev` (`b6cfce4`) y se subió. La sesión no tocó `main`: volvió a la rama y siguió desde ese commit, que trae exactamente el `mt-[72px]` y la nota del plan.
+- **Verificación.** `npm test` 168/168 en 18 archivos, lint y build pasan; `dist/_redirects` igual. No se miró en un navegador.
+- **PR.** `feat: el primer capítulo en la página de la entrega y configuración de Netlify`, para abrir a mano; mergeado en local a `dev`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
 
-**Actualización: correcciones de la Fase 1 (17/12/2026), ya en `dev`.** Detalle en la Bitácora.
+**Actualización: el primer capítulo en la página de la entrega (17/12/2026), ya en `dev` (no en `main`).** Detalle en la Bitácora.
 
-- **Un capítulo por página.** `/entrega/1` es ahora la portada de la entrega (portadilla e índice); cada capítulo está en `/entrega/1/capitulo/1`, `2` y `3`, y cierra con "Continúa en el capítulo N →". El 3 cierra con el fin de la entrega y el colofón. La vista arranca arriba al cambiar de página. `/capitulo/3` (los QR) sigue llevando a la portada, y `_redirects` no cambió.
+- **`/entrega/1`** muestra la portadilla, el índice y debajo el capítulo 1 completo, que cierra con "Continúa en el capítulo 2 →", como `Lectura.dc.html`. "Capítulo 1" del índice baja hasta él; `/entrega/1/capitulo/1` lleva a `/entrega/1`. Los capítulos 2 y 3 siguen en sus páginas, sin cambios. `/capitulo/3` sigue llevando a la portada.
+- **Netlify.** `netlify.toml` y el badge en los README. Mirá en el primer deploy que Netlify acepte Node 24.
+- **`main`.** Está en `b6cfce4` (las correcciones), que se subió el 17/12 a las 11:52. Lo de esta tarea está en `dev`: para publicarlo hay que llevar `dev` a `main` otra vez.
+- **Verificación.** 168 tests, lint y build pasan; `revisor` sin diferencias. Sigue sin mirarse en un navegador.
+- **PR para abrir a mano:** `feat/capitulo-1-en-entrega` (ya mergeada en `dev`).
+
+**Antes: correcciones de la Fase 1 (17/12/2026), en `dev` y en `main`.** Detalle en la Bitácora. Lo de la página de la entrega de este punto quedó reemplazado por la actualización de arriba.
+
+- **Un capítulo por página.** `/entrega/1` era la portada de la entrega (portadilla e índice); cada capítulo estaba en `/entrega/1/capitulo/1`, `2` y `3`, y cierra con "Continúa en el capítulo N →". El 3 cierra con el fin de la entrega y el colofón. La vista arranca arriba al cambiar de página. `/capitulo/3` (los QR) sigue llevando a la portada, y `_redirects` no cambió.
 - **El texto final.** Los capítulos 1 a 3 son los de la maqueta de Abril, extraídos con `scripts/extraer-maqueta.mjs` y verificados contra la maqueta. Los "10 minutos de lectura" siguen valiendo (2.286 palabras). El script viejo de migración ya no escribe nada si no se lo pide explícitamente.
 - **Instagram.** Los dos botones dicen "Seguime en Instagram"; el link es el mismo.
 - **Verificación.** 155 tests, lint y build pasan; `revisor` sin diferencias. Sigue sin mirarse en un navegador: para verlo, `/entrega/1` y sus tres capítulos.
