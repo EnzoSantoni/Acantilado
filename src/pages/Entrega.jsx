@@ -38,7 +38,7 @@ function Entrega() {
             fecha={entrega.fecha}
           />
           <IndiceCapitulos entrega={entrega.numero} capitulos={entrega.capitulos} />
-          <div className="mt-24">
+          <div className="mt-[72px]">
             <Capitulo {...primero} nivel="h2" id="cap1" />
             <PieCapitulo
               entrega={entrega}

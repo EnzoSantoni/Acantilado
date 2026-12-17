@@ -128,6 +128,8 @@ Título del PR: `feat: correcciones de la Fase 1 (un capítulo por página, text
 
 ## El primer capítulo en la página de la entrega (rama `feat/capitulo-1-en-entrega`)
 
+Reemplaza, para el primer capítulo, lo de las correcciones de arriba: `/entrega/:n` ya no es "sin el texto" y `/entrega/1/capitulo/1` redirige a `/entrega/1`.
+
 Mismo ciclo. Al final, `revisor`, merge a `dev` y la entrada en `docs/progreso.md`.
 
 1. **La spec primero** (sesión principal): `docs/entrega.md` y `docs/arquitectura.md` (rutas).
