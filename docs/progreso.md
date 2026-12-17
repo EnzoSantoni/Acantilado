@@ -176,7 +176,7 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 
 - **`/entrega/1`** muestra la portadilla, el índice y debajo el capítulo 1 completo, que cierra con "Continúa en el capítulo 2 →", como `Lectura.dc.html`. "Capítulo 1" del índice baja hasta él; `/entrega/1/capitulo/1` lleva a `/entrega/1`. Los capítulos 2 y 3 siguen en sus páginas, sin cambios. `/capitulo/3` sigue llevando a la portada.
 - **Netlify.** `netlify.toml` y el badge en los README. Mirá en el primer deploy que Netlify acepte Node 24.
-- **`main`.** Está en `b6cfce4` (las correcciones), que se subió el 17/12 a las 11:52. Lo de esta tarea está en `dev`: para publicarlo hay que llevar `dev` a `main` otra vez.
+- **`main`.** Publicado con el PR #1: `main` está en `15c9d9e`.
 - **Verificación.** 168 tests, lint y build pasan; `revisor` sin diferencias. Sigue sin mirarse en un navegador.
 - **PR para abrir a mano:** `feat/capitulo-1-en-entrega` (ya mergeada en `dev`).
 
