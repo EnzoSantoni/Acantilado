@@ -62,6 +62,13 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **`gh`.** No está instalado (`gh: command not found`). Se siguió `docs/flujo-git.md`: merge local a `dev` con `--no-ff` y push de las dos ramas. El PR (`chore: contexto de Claude Code para la versión por entregas`) queda para abrir a mano.
 - **Verificación.** No lleva tests (no se toca código).
 
+### Paso 1 · El sitio viejo a `src/legacy/` (rama `chore/legacy`)
+
+- **Qué se hizo (`frontend`).** Con `git mv` pasaron a `src/legacy/` los componentes, layout, páginas, datos (`chapters.js` sin editar), utils, el `index.css` y el `App.jsx` viejos, y las imágenes de capítulos (`src/legacy/assets/img/`). `src/App.jsx` nuevo: página provisoria en `/`, `/capitulo/:numero` y `*` → `<Navigate to="/" replace />`. `src/index.css` nuevo: solo `@import "tailwindcss";`. `index.html` no se tocó (el favicon se queda en `src/assets/img/`).
+- **Decisiones técnicas.** Se mantuvo la estructura relativa dentro de `legacy/`, así que ningún import interno cambió. Se agregó ya la ruta `*` → `/`, que define `docs/arquitectura.md`. `src/legacy/App.jsx` y `src/legacy/index.css` figuran en Git como archivos nuevos y no como rename, porque los originales se reescribieron en el mismo commit; el resto conserva el historial.
+- **Verificación.** `tester`: PASA (lint y build; ningún archivo fuera de `legacy/` importa de `legacy/`). `revisor`: sin diferencias.
+- **PR.** `chore: mover el sitio viejo a src/legacy`, para abrir a mano (sin `gh`); mergeado en local a `dev` con `--no-ff`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
