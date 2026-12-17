@@ -255,9 +255,21 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA en las tres partes: 249 tests en 27 archivos, contra la base en memoria; lint y build; `_redirects` igual. Ningún script se corrió contra Atlas. `revisor`: sin diferencias; pidió anotar que `--forzar` pisa lo editado desde el panel y que reemplazar la cuenta cierra las sesiones, y dejar los comandos exactos en "Esperando a Enzo". Hecho.
 - **PR.** `feat: datos y migración (paso 2.2)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.3 · API pública (rama `feat/api-publica`)
+
+- **Parte 1, `GET /api/portada` (`backend`).** `netlify/functions/portada.js` y `netlify/lib/lectura.js` (número de ruta, si una entrega o un capítulo se puede leer, buscar una entrega por número). Cada entrega lleva solo los campos de su estado efectivo; borrador y pausado salen como `no-publicado`. Destacados: aprobados y destacados, solo de capítulos que se pueden leer, como mucho 6, los más recientes primero (por `creado`).
+- **Parte 2, `GET /api/entregas/:n` (`backend`).** `netlify/functions/entrega.js`: 404 si la entrega no se puede leer; el índice nunca lleva texto, y el título solo si el capítulo está publicado. `versionVisible` en `lectura.js`: con `cambiosEn` pasado sirve el borrador.
+- **Parte 3, `GET /api/entregas/:n/capitulos/:c` (`backend`).** `netlify/functions/capitulo.js`: texto, `id`, `esUltimo`, `siguiente` (solo número, estado y `publicarEn`) y los comentarios aprobados, del más viejo al más nuevo. 404 si el capítulo o su entrega no se pueden leer, o si el capítulo es de otra entrega.
+- **Decisiones técnicas.** Las tres funciones aceptan GET y HEAD; otro método da 405. Las rutas usan la sintaxis de `URLPattern` de Netlify: `:n` es un solo segmento, así que `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c` no chocan. Si una entrega publicada no tiene `fecha`, se usa `publicarEn`.
+- **Verificación.** `tester` PASA en las tres partes: 348 tests en 31 archivos, contra la base en memoria, con cadenas marcadoras para comprobar que ningún texto ni título de un capítulo que no se puede leer aparece en ninguna respuesta; lint y build; `_redirects` igual. `revisor`: sin diferencias.
+- **Falta comprobarlo en Netlify:** que `/api/portada` responda en `dev--acantilado.netlify.app` cuando la base de prueba esté migrada.
+- **PR.** `feat: API pública (paso 2.3)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: paso 2.3 de la Fase 2 (17/12/2026), en `dev`, sin publicar. Frené antes del 2.4, como pediste.** La API pública lee de la base: `/api/portada`, `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c`, con los estados, la publicación programada y el borrador de cambios; nunca manda un texto o un título que no se puede leer. 348 tests pasan; `revisor` sin diferencias. **Te toca, antes del 2.4:** cargar `SAL_LIMITES`, correr los scripts de la base (comandos en "Esperando a Enzo") y, con la base de prueba migrada, abrir `dev--acantilado.netlify.app/api/salud` y `/api/portada`. `dev` todavía puede publicarse: el sitio no lee la API hasta el 2.4.
 
 **Actualización: paso 2.2 de la Fase 2 (17/12/2026), en `dev`, sin publicar.** Los scripts de la base: índices, migración (el texto de Abril se verifica byte a byte) y la cuenta de Abril. Se prueban contra una base en memoria (MongoDB 7.0.14: la 8.3 no arranca en este Windows 10). **Te toca:** cargar `SAL_LIMITES` en Netlify y correr los scripts con los comandos de "Esperando a Enzo" ("Correr los scripts de la base"), primero en prueba y después en producción. `dev` sigue pudiendo publicarse: el sitio todavía no lee la base.
 
