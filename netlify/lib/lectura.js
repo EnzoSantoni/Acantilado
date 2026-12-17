@@ -35,3 +35,18 @@ export function aIso(fecha) {
   const d = new Date(fecha)
   return Number.isNaN(d.getTime()) ? null : d.toISOString()
 }
+
+/**
+ * La versión de un capítulo que ve el lector: la publicada, o el borrador de
+ * cambios si `cambiosEn` ya llegó. Devuelve { titulo, texto } o null si el
+ * capítulo nunca se publicó.
+ */
+export function versionVisible(capitulo, ahora = new Date()) {
+  if (!capitulo) return null
+  const cuando = capitulo.cambiosEn ? new Date(capitulo.cambiosEn).getTime() : NaN
+  const aplicaCambios =
+    !Number.isNaN(cuando) && cuando <= ahora.getTime() && !!capitulo.borrador
+  const version = aplicaCambios ? capitulo.borrador : capitulo.publicado
+  if (!version) return null
+  return { titulo: version.titulo ?? null, texto: version.texto ?? '' }
+}
