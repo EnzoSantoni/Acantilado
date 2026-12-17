@@ -6,7 +6,7 @@ Claude: leé este archivo al empezar cada sesión y actualizalo al terminar cada
 
 Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las anota acá y sigue.
 
-- [ ] **Texto final de los capítulos 1 a 3 (Abril).** Los `.md` salen del sitio viejo y son provisorios. El boceto del chat de Abril trae otra versión del capítulo 1 (empieza con "A los 18 años aprendí…"). Abril tiene que pegar la versión que va el 19.
+- [x] **Texto final de los capítulos 1 a 3 (Abril).** Resuelto en las correcciones de la Fase 1: el texto sale de la maqueta de Abril (`docs/boceto/`), extraído con script.
 - [ ] **Títulos de los capítulos 1 y 3 (Abril).** En el sitio viejo eran "El efecto del observador" y "Tal vez volvamos a vernos"; la spec nueva los deja sin título. Se siguió la spec.
 - [ ] **¿Entregas "todavía no escritas" en el índice? (Abril).** La explicación del proyecto lo menciona, pero el contenido de la spec solo trae I a III, como "todavía no publicada". El código soporta el estado `sin-escribir`: agregarlo es un dato.
 - [ ] **Línea de introducción en "Dónde salió a la calle" (Abril).** El boceto tiene "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo." y la spec no la pide. No se puso.
@@ -135,9 +135,31 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester`: suite completa PASA, lint y build, `npm test` 133/133 en 15 archivos, sin tests salteados (incluido `dist/_redirects`); nuevo `tests/readme.test.js`. `revisor`: sin diferencias en el paso 8 ni en los pasos 0 a 7.
 - **PR.** `chore: cierre de la fase 1`, para abrir a mano; mergeado en local a `dev`.
 
+### Correcciones de la Fase 1 (rama `feat/correcciones`)
+
+- **Parte 1, la spec (sesión principal).** `docs/entrega.md` reescrito (portada de la entrega y una página por capítulo), rutas en `docs/arquitectura.md`, `docs/contenido.md` (el texto sale de la maqueta de Abril; botón `Seguime en Instagram`; los 10 minutos de lectura se confirman), `docs/diseno.md` y `docs/boceto/LEEME.md` sin lo del scroll único, y la tarea en `docs/plan.md`.
+- **Parte 2, un capítulo por página (`frontend`).** Ruta `/entrega/:n/capitulo/:c` (sin prefijo `/capitulo/`; `_redirects` sin cambios). `/entrega/:n` muestra barra, portadilla e índice con `Link` a cada capítulo. `src/pages/PaginaCapitulo.jsx`: barra, apertura (el número es el único `<h1>`), texto y al pie "Continúa en el capítulo N →" o, en el último, el fin de la entrega y el colofón. `getCapitulo(n, c)` en la capa de contenido. `ScrollArriba` lleva la vista arriba en cada cambio de ruta, salvo con hash (no rompe `/#calle`). Pestaña `Capítulo N · Entrega I · Acantilado`. README actualizados.
+- **Parte 3, el texto final (`contenido`).** `scripts/extraer-maqueta.mjs` toma los `<p>` de la prosa de `#cap1` (`Lectura.dc.html`) y `#cap2`/`#cap3` (`Final.dc.html`), pasa el ornamento a `***` y verifica contra la maqueta. Resultado: 22 párrafos en el 1, 33 y un separador en el 2, 25 en el 3; 2.286 palabras. Sin etiquetas internas ni líneas para escapar. `scripts/migrar-capitulos.mjs` quedó protegido: sin `--sitio-viejo` no escribe nada.
+- **Parte 4, Instagram (`frontend`).** `textos.instagramBoton` = `Seguime en Instagram`; mismo link.
+- **Una FALLA y su arreglo.** En la parte 2, `tester` dio FALLA porque el link "Continúa" no llegaba a 44px de objetivo táctil; `frontend` lo arregló en su intento (`inline-flex min-h-11`) y volvió a pasar.
+- **Revisión.** `revisor`: sin diferencias bloqueantes. Marcó que el pie del capítulo dejaba 72px tras el texto y el boceto deja 96px: se pasó a la spec (`docs/entrega.md`) y al código (`mt-24`), y volvió a pasar por `tester`. También se aclaró en `docs/contenido.md` que el ornamento de la maqueta es ✷ (U+2737) y el sitio dibuja ✧.
+- **Decisiones técnicas.** El link "Continúa" va en `acento` (regla general de links). Al proceso de `contenido` se le colgó un comando en segundo plano; se cortó y se comprobó que el script quedó bien.
+- **Verificación.** `npm test` 155/155 en 16 archivos, lint y build pasan. No se miró en un navegador.
+- **PR.** `feat: correcciones de la Fase 1 (un capítulo por página, texto final y botón de Instagram)`, para abrir a mano; mergeado en local a `dev`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: correcciones de la Fase 1 (17/12/2026), ya en `dev`.** Detalle en la Bitácora.
+
+- **Un capítulo por página.** `/entrega/1` es ahora la portada de la entrega (portadilla e índice); cada capítulo está en `/entrega/1/capitulo/1`, `2` y `3`, y cierra con "Continúa en el capítulo N →". El 3 cierra con el fin de la entrega y el colofón. La vista arranca arriba al cambiar de página. `/capitulo/3` (los QR) sigue llevando a la portada, y `_redirects` no cambió.
+- **El texto final.** Los capítulos 1 a 3 son los de la maqueta de Abril, extraídos con `scripts/extraer-maqueta.mjs` y verificados contra la maqueta. Los "10 minutos de lectura" siguen valiendo (2.286 palabras). El script viejo de migración ya no escribe nada si no se lo pide explícitamente.
+- **Instagram.** Los dos botones dicen "Seguime en Instagram"; el link es el mismo.
+- **Verificación.** 155 tests, lint y build pasan; `revisor` sin diferencias. Sigue sin mirarse en un navegador: para verlo, `/entrega/1` y sus tres capítulos.
+- **PR para abrir a mano:** `feat/correcciones` (ya mergeada en `dev`).
+
+El resumen de abajo es el del cierre de la Fase 1; lo único que cambió de "Qué necesita tu OK" es que el texto final de Abril ya está.
 
 Sesión del 17/12/2026 (la segunda; la primera frenó por permisos, ver la Bitácora).
 
@@ -151,6 +173,6 @@ Sesión del 17/12/2026 (la segunda; la primera frenó por permisos, ver la Bitá
 - **Los pull requests.** `gh` no está instalado, así que, como pide `docs/flujo-git.md`, cada paso se mergeó en local a `dev` con `--no-ff` y se subieron las ramas. No hay PR abiertos: si los querés como registro, se pueden abrir a mano desde las ramas (`chore/contexto-claude`, `chore/legacy`, `chore/tests`, `feat/contenido`, `feat/base-visual`, `feat/rutas-qr`, `feat/portada`, `feat/entrega`, `chore/cierre-fase-1`), aunque ya van a figurar como mergeadas en `dev`.
 - **Qué necesita tu OK (resumen de "Esperando a Enzo").**
   - Antes del sábado 19: mirar el sitio en un navegador; ver en Netlify cómo se publica; mergear `dev` a `main` y publicar; después, probar `acantilado.netlify.app/capitulo/3`.
-  - De Abril: el texto final de los capítulos 1 a 3 (los `.md` son los del sitio viejo), los títulos de los capítulos 1 y 3, si van entregas "todavía no escritas" y la línea de introducción de "Dónde salió a la calle".
+  - De Abril: los títulos de los capítulos 1 y 3, si van entregas "todavía no escritas" y la línea de introducción de "Dónde salió a la calle".
   - Tuyas, sin apuro: métricas y privacidad (Google Analytics y GoatCounter siguen en `index.html`), qué QR se escanea, Abril como colaboradora, los nombres de los botones de GitHub en `contenido/LEEME.md`, el crédito de Pexels, instalar `gh` si querés PR automáticos y las 11 vulnerabilidades de `npm audit`.
 - **Qué no se pudo hacer y por qué.** Nada de la Fase 1 quedó sin hacer. Lo único que no se verificó es lo que necesita un navegador (cómo se ve) y la redirección real de Netlify, que se comprueba recién después de publicar.

@@ -13,7 +13,8 @@ Sitio de **Acantilado**, la novela de Abril Novoa, que sale **por entregas** mie
 Una novela sin terminar no se puede mostrar como si lo estuviera. En una novela por entregas, en cambio, que falte parte de la obra no es un defecto: es el formato. El sitio es **un índice de entregas**: cuáles ya salieron (con su fecha), cuál viene (y en qué mes) y cuáles todavía no están escritas.
 
 - **Portada (`/`):** presentación, índice de entregas y los lugares donde la novela salió a la calle.
-- **Entrega (`/entrega/:n`):** una entrega completa en un solo scroll continuo, con índice de capítulos, el fin de la entrega y un colofón.
+- **Entrega (`/entrega/:n`):** la portada de la entrega, con la portadilla y el índice de capítulos.
+- **Capítulo (`/entrega/:n/capitulo/:c`):** un capítulo por página, con el link al siguiente y, en el último, el fin de la entrega y un colofón.
 - Pensado primero para el celular (desde 360 px de ancho), con contraste alto y foco visible con el teclado.
 
 ## Cómo se edita el texto

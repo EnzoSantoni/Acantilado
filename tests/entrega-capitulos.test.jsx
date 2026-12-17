@@ -15,6 +15,14 @@ vi.mock('../src/contenido/index.js', async (importOriginal) => {
       if (!estado.falso || !e) return e
       return estado.falso(e)
     },
+    getCapitulo: (n, c) => {
+      const e = real.getEntrega(n)
+      if (!e) return null
+      const f = estado.falso ? estado.falso(e) : e
+      const i = f.capitulos.findIndex((x) => String(x.numero) === String(c))
+      if (i === -1) return null
+      return { entrega: f, capitulo: f.capitulos[i], siguiente: f.capitulos[i + 1] ?? null }
+    },
   }
 })
 
@@ -52,59 +60,74 @@ function fragmento(t, desdeInicio) {
 
 const norm = (s) => s.replace(/\s+/g, ' ')
 
-describe('Entrega I: capítulos desde Markdown', () => {
-  it('cada capítulo está en #cap1, #cap2, #cap3 con su número', () => {
-    const { container } = renderEn('/entrega/1')
+const cap = (n) => renderEn(`/entrega/1/capitulo/${n}`)
+
+describe('Entrega I: capítulos desde Markdown, una página por capítulo', () => {
+  it('cada página tiene su número en el h1 y es un article', () => {
     for (const n of [1, 2, 3]) {
-      const el = container.querySelector(`#cap${n}`)
-      expect(el, `#cap${n}`).not.toBeNull()
-      expect(el.querySelector('h2').textContent).toBe(String(n))
+      const { container, unmount } = cap(n)
+      const h1s = screen.getAllByRole('heading', { level: 1 })
+      expect(h1s).toHaveLength(1)
+      expect(h1s[0].textContent).toBe(String(n))
+      expect(container.querySelectorAll('article')).toHaveLength(1)
+      unmount()
     }
   })
 
   it('solo el capítulo 2 tiene título', () => {
-    const { container } = renderEn('/entrega/1')
-    expect(container.querySelector('#cap1').textContent).not.toMatch(/susurrarte/i)
-    expect(container.querySelector('#cap2').textContent.toLowerCase()).toContain(
+    const c1 = cap(1)
+    expect(c1.container.textContent).not.toMatch(/susurrarte/i)
+    c1.unmount()
+    const c2 = cap(2)
+    expect(c2.container.querySelector('article').textContent.toLowerCase()).toContain(
       'la luz puede susurrarte historias',
     )
-    expect(container.querySelector('#cap3').textContent).not.toMatch(/susurrarte/i)
+    c2.unmount()
+    const c3 = cap(3)
+    expect(c3.container.textContent).not.toMatch(/susurrarte/i)
   })
 
   it('hay un ✧ por cada *** de los .md y ningún hr', () => {
-    const { container } = renderEn('/entrega/1')
     md.forEach((t, i) => {
-      const cap = container.querySelector(`#cap${i + 1}`)
-      const esperados = cuentaSeparadores(t)
-      const vistos = (cap.textContent.match(/✧/g) || []).length
-      expect(vistos, `cap ${i + 1}`).toBe(esperados)
-      expect(cap.querySelectorAll('hr')).toHaveLength(0)
+      const { container, unmount } = cap(i + 1)
+      const a = container.querySelector('article')
+      expect((a.textContent.match(/✧/g) || []).length, `cap ${i + 1}`).toBe(cuentaSeparadores(t))
+      expect(container.querySelectorAll('hr')).toHaveLength(0)
+      unmount()
     })
-    const total = md.reduce((a, t) => a + cuentaSeparadores(t), 0)
-    expect(total).toBeGreaterThan(0)
-    expect(container.querySelectorAll('main hr')).toHaveLength(0)
+    expect(md.reduce((a, t) => a + cuentaSeparadores(t), 0)).toBeGreaterThan(0)
   })
 
   it('la prosa llega completa: principio y final de cada .md', () => {
-    const { container } = renderEn('/entrega/1')
     md.forEach((t, i) => {
-      const txt = norm(container.querySelector(`#cap${i + 1}`).textContent)
+      const { container, unmount } = cap(i + 1)
+      const txt = norm(container.querySelector('article').textContent)
       expect(txt).toContain(norm(fragmento(t, true)))
       expect(txt).toContain(norm(fragmento(t, false)))
+      unmount()
     })
   })
 
-  it('sigue habiendo un solo h1', () => {
-    renderEn('/entrega/1')
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  it('cada página muestra solo su capítulo', () => {
+    md.forEach((t, i) => {
+      const { container, unmount } = cap(i + 1)
+      const txt = norm(container.textContent)
+      expect(txt).toContain(norm(fragmento(t, true)))
+      md.forEach((otro, j) => {
+        if (j === i) return
+        expect(txt, `cap ${i + 1} no debe tener texto del ${j + 1}`).not.toContain(norm(fragmento(otro, true)))
+        expect(txt).not.toContain(norm(fragmento(otro, false)))
+      })
+      unmount()
+    })
   })
 
   it('las cursivas *...* salen como em (los .md reales y un caso simulado)', () => {
     md.forEach((t, i) => {
       const n = (t.match(/(^|[^*])\*[^*\s][^*\n]*\*(?!\*)/g) || []).length
       if (n === 0) return
-      const { container, unmount } = renderEn('/entrega/1')
-      expect(container.querySelector(`#cap${i + 1}`).querySelectorAll('em').length).toBeGreaterThanOrEqual(1)
+      const { container, unmount } = cap(i + 1)
+      expect(container.querySelector('article').querySelectorAll('em').length).toBeGreaterThanOrEqual(1)
       unmount()
     })
     estado.falso = (e) => ({
@@ -113,8 +136,8 @@ describe('Entrega I: capítulos desde Markdown', () => {
         i === 0 ? { ...c, texto: 'Una palabra *cursiva* aquí.' } : c,
       ),
     })
-    const { container } = renderEn('/entrega/1')
-    const em = container.querySelector('#cap1 em')
+    const { container } = cap(1)
+    const em = container.querySelector('article em')
     expect(em).not.toBeNull()
     expect(em.textContent).toBe('cursiva')
   })
@@ -128,12 +151,12 @@ describe('Entrega I: capítulos desde Markdown', () => {
           : c,
       ),
     })
-    const { container } = renderEn('/entrega/1')
-    const cap = container.querySelector('#cap1')
-    expect(cap.querySelector('script')).toBeNull()
-    expect(cap.querySelector('b')).toBeNull()
+    const { container } = cap(1)
+    const a = container.querySelector('article')
+    expect(a.querySelector('script')).toBeNull()
+    expect(a.querySelector('b')).toBeNull()
     expect(container.querySelector('script')).toBeNull()
-    expect(cap.textContent).toContain('Antes')
-    expect(cap.textContent).toContain('Después')
+    expect(a.textContent).toContain('Antes')
+    expect(a.textContent).toContain('Después')
   })
 })

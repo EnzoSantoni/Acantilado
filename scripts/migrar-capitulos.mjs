@@ -1,3 +1,7 @@
+// AVISO: este script ya no es la fuente del texto de la novela: ver scripts/extraer-maqueta.mjs.
+// Pisaría los .md con el texto provisorio del sitio viejo, así que no hace nada
+// si no se lo corre con --sitio-viejo.
+//
 // Migra los capítulos 1 a 3 del sitio viejo (src/legacy/data/chapters.js)
 // a contenido/entrega-1/capitulo-N.md, sin reescribir el texto.
 // Única transformación: si un `***` (separador de escena) no tiene una línea
@@ -7,6 +11,12 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+if (!process.argv.includes("--sitio-viejo")) {
+  console.error("Este script ya no es la fuente del texto de la novela: ver scripts/extraer-maqueta.mjs.");
+  console.error("No se escribió nada. Para migrar el sitio viejo de todas formas: node scripts/migrar-capitulos.mjs --sitio-viejo");
+  process.exit(1);
+}
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const origen = join(raiz, "src/legacy/data/chapters.js");

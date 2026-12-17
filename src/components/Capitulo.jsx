@@ -1,22 +1,17 @@
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import SeparadorEscena from "./SeparadorEscena";
-import { textos } from "../data/textos";
 
-const t = textos.entrega;
 const plugins = [remarkBreaks];
 const componentes = { hr: SeparadorEscena };
 
-export default function Capitulo({ numero, titulo, texto, primero }) {
+// Apertura (número como único h1, título si tiene) y texto del capítulo.
+export default function Capitulo({ numero, titulo, texto }) {
   return (
-    <section
-      id={`cap${numero}`}
-      aria-label={`${t.capitulo} ${numero}`}
-      className={`scroll-mt-6 pb-24 pt-[72px] ${primero ? "" : "border-t border-filete"}`}
-    >
-      <h2 className="m-0 text-center text-[44px] font-normal leading-none text-acento">
+    <article>
+      <h1 className="m-0 text-center text-[44px] font-normal leading-none text-acento">
         {numero}
-      </h2>
+      </h1>
       {titulo && (
         <p className="m-0 mt-[14px] text-center text-[15px] uppercase tracking-[0.14em] text-secundario">
           {titulo}
@@ -27,6 +22,6 @@ export default function Capitulo({ numero, titulo, texto, primero }) {
           {texto}
         </ReactMarkdown>
       </div>
-    </section>
+    </article>
   );
 }

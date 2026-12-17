@@ -1,6 +1,8 @@
-Desperté con el mismo flash de luz en el acantilado, y el reflejo de mi mano cubriendo mis ojos. Lentamente llegó a mi nariz una mezcla de alcohol etílico con jazmín. Sentí frío, un frío diferente, del tipo que no viene del aire sino de la soledad de ciertas habitaciones.
+Desperté con el mismo flash de luz en el acantilado, y el reflejo de mi mano cubriendo mis ojos. Lentamente llegó a mi nariz una mezcla de alcohol etílico con jazmín.
 
-Mis ojos pesaban, y en cuanto pude abrirlos lo hice con desconfianza. Me sentía suspendida, como si hubiese saltado por ese acantilado pero siguiera atrapada en la caída. Aun así, el techo blanco fue lo primero que vi. No había estrellas, tampoco esa luz. Solo un ambiente tenue de luces bajas con un silencio abrumador.
+Sentí frío, un frío diferente, del tipo que no viene del aire sino de la soledad de ciertas habitaciones. Mis ojos pesaban, y en cuanto pude abrirlos lo hice con desconfianza. Me sentía suspendida, como si hubiese saltado por ese acantilado pero siguiera atrapada en la caída.
+
+Aun así, el techo blanco fue lo primero que vi. No había estrellas, tampoco esa luz. Solo un ambiente tenue de luces bajas con un silencio abrumador.
 
 Fui recuperando la consciencia en la medida en que le permitía a mi cuerpo volver a sentir. Un dolor sordo venía del pliegue de mi brazo izquierdo, y otro de mi cabeza, tanto que me quejé con la primera puntada.
 
@@ -22,7 +24,7 @@ Asentí despacio con la cabeza.
 
 —Creí que tal vez pudieras necesitar algo de compañía.
 
-Intenté incorporarme, pero al hacer fuerza con mi brazo también presioné la aguja que estaba dentro. El dolor recorrió cada rincón de mi cuerpo como una descarga eléctrica y las lágrimas solo se deslizaron por mis pómulos sin emitir sonido.
+Intenté incorporarme, pero al hacer fuerza con mi brazo también presioné la aguja que estaba dentro. El dolor recorrió cada fracción de mi cuerpo como una descarga eléctrica y las lágrimas solo se deslizaron por mis pómulos sin emitir sonido.
 
 —Estoy bien, ¿sí? —solté con un tono más elevado del que quería—. Solo… el coche se detuvo y… no tenía señal en el móvil.
 

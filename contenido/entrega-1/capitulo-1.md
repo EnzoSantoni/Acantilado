@@ -1,56 +1,43 @@
-Hay una teoría físico-cuántica llamada "El Efecto del Observador", y habla de que el Universo se rige por infinitas posibilidades coexistiendo solapadas al mismo tiempo.
-Eugene Wigner decía que es como si el Universo tuviera muchas versiones posibles de una misma historia, y que solo cuando alguien observa, él elige una de las opciones del guion y la realidad se concreta. En pocas palabras, que el mundo no está definido hasta que alguien lo experimenta.
+A los 18 años aprendí que tenemos la posibilidad de alterar la percepción de la realidad, y que podemos inducir al cerebro a oler un color o a escuchar una imagen.
 
-A los 18 años aprendí que tenemos la posibilidad de alterar la percepción de la realidad al tomar drogas, y que podemos inducir al cerebro a oler un color o a escuchar una imagen. Entonces por un momento, todas esas versiones y mundos diferentes parecen crearse, distorsionarse y mezclarse entre sí. 
-Con el paso de los años entendí que no se necesita una droga para hacerlo. Basta con mirar de verdad para que el mundo titubee.
+Hay una teoría físico-cuántica llamada «El Efecto del Observador», y habla de que el Universo se rige por infinitas posibilidades coexistiendo solapadas al mismo tiempo. Eugene Wigner decía que es como si el Universo tuviera muchas versiones posibles de una misma historia, y no es hasta que alguien observa que él elige una de las opciones del guion y la realidad se concreta. En definitiva, que el mundo no está enteramente definido hasta que alguien lo experimenta.
 
+Tiempo después entendí que no se necesita una droga para hacerlo, porque cuando te detienes a ver el resto del mundo, también se puede ver el momento en que se crean y se distorsionan y se mezclan entre sí todas esas versiones y mundos diferentes.
 
 El pasado 29 de octubre, cuando me detuve, necesité con todas mis fuerzas hablar con Wigner. Quería preguntarle si en algún momento creyó que nuestra forma de observar influye en la historia, o si igual es siempre el Universo el que arroja los dados aleatoriamente para definirla.
 
-No funcionó escribir ni subir el volumen de la música, así que me cubrí con la capucha, subí al coche, metí la llave en el encendido y envolví el volante frío con mis manos.
+No funcionó escribir ni subir el volumen de la música, así que me cubrí con la capucha, subí al coche, metí la llave en el encendido y envolví el volante frío con mis manos. Lo más cercano que tenía eran los acantilados de Beachy Head.
 
-Lo más cercano que tenía eran los acantilados de Beachy Head.
+Conduje hasta que al sol se lo tragó la oscuridad y yo llegué a los pies de donde termina la tierra. Detuve el coche a un costado de la ruta, que quedó inclinado sobre el pasto por la pendiente de la colina, y con los labios inundados por la sal de mis ojos sentí el cuerpo roto. Mi andar era el sonido de cientos de ramas quebrándose.
 
-Conduje hasta que al sol se lo tragó la oscuridad y yo llegué a los pies de donde termina la tierra. Detuve el coche a un costado de la ruta, que quedó inclinado sobre el pasto por la pendiente de la colina, y con los labios inundados por la sal de mis ojos, sentí el cuerpo roto.
-Mi andar era el sonido de cientos de ramas quebrándose.
+Dejando abierta la puerta del coche tras de mí, caminé hasta llegar al borde filoso de piedra y color tiza que se alza a 162 metros de altura. El viento se colaba entre mi pelo, entre mi abrigo, entre mis pensamientos.
 
-Dejé la puerta abierta tras de mí y caminé hasta llegar al borde filoso de piedra y color tiza que se alza a 162 metros de altura. El viento se colaba entre mi pelo, entre mi abrigo, entre mis pensamientos.
+Y supe que mi mente se empeñaba en encontrar algo que me hiciera alejarme de ahí. Recordé la madrugada que Kaelin volvió a Londres. Recordé el llamado. Recordé a Owen. Recordé el diario. A mis padres. El faro. Y recordé lo frío que puede sentirse el aire al respirarlo. Vi mi camino como las marcas que dejan las hormigas en la tierra de tanto recorrer los mismos lugares.
 
-Recordé la madrugada que Kaelin volvió a Londres. Recordé el llamado. Recordé a Owen. Y supe que mi mente se empeñaba en encontrar algo que me hiciera alejarme de ahí. Recordé el diario. A mis padres. El faro. Y recordé lo frío que puede sentirse el aire al respirarlo.
+Y sonreí triste cuando pensé en que no había más daño que pudiera hacerse, porque tenía el control del mundo bajo mis pies. Los acantilados de Beachy Head son muy ventosos, sus ráfagas pueden superar los 100 km/h. Y eso hace más fácil que el calor humano se deshilache entre los dedos. No había luz en el lugar de la piedra, en el verdadero borde del acantilado donde ya no queda lugar para la vida.
 
-Vi mi camino como las marcas que dejan las hormigas en la tierra de tanto recorrer los mismos lugares.
-
-Y sonreí triste cuando pensé en que no había más daño que pudiera hacerse, porque tenía el control del mundo bajo mis pies.
-
-Los acantilados de Beachy Head son muy ventosos, sus ráfagas pueden superar los 100 km/h. Y eso hace más fácil que el calor humano se deshilache entre los dedos.
-
-No había luz en el lugar de la piedra, en el verdadero borde del acantilado donde ya no queda lugar para la vida. Pero me dije que no tenía por qué temer al enfrentar el abismo que tantas veces había enfrentado.
-Ya no quedaban lágrimas. Tenía los brazos paralizados y sólo el azul de la campera se sacudía con violencia como una bandera sin asta.
+Pero me dije que no tenía por qué temer al enfrentar el abismo que tantas veces había enfrentado. Ya no quedaban lágrimas. Tenía los brazos paralizados y solo el azul de la chaqueta se sacudía con violencia como una bandera sin asta.
 
 Mi mente volvió a esa última semana con Owen antes de llegar a East Dean. Volvió al reflejo de sus ojos en mi copa de vino. Volvió al sonido que hacía con su boca cuando discutíamos. Volvió a la mancha que quedó en el sillón.
 
-Las estrellas me vieron desintegrarme como el risco con el golpe de las olas, y ese sonido fue llenando todos los espacios.
-Tomé ventaja del segundo de paz engañosa que suele dar la mente, cerré los ojos y dejé que el viento inclinara mi cuerpo hacia la caída. Mis oídos se taparon. Y el silencio se volvió negro.
+Las estrellas me vieron desintegrarme como el risco con el golpe de las olas, y ese sonido fue llenando todos los espacios. Tomé ventaja del segundo de paz engañosa que suele dar la mente, cerré los ojos y dejé que el viento inclinara mi cuerpo hacia la caída. Mis oídos se taparon. Y el silencio se volvió negro.
 
-Fue en ese momento cuando un fogonazo de luz atravesó mis párpados cerrados, y en una milésima de segundo me hice consciente de mi cuerpo.
-Aún estaba sobre la tierra, así que me detuve afirmando los pies al suelo. Traté de mantener el equilibrio y abrí los ojos buscando distinguir una nube cargada, pero solo las estrellas seguían ahí, con la oscuridad densa, inquebrantable.
+Fue en ese momento cuando un fogonazo de luz atravesó mis párpados cerrados, y en una milésima de segundo me hice consciente de mi cuerpo. Aún estaba sobre la tierra, así que me detuve afirmando los pies al suelo. Traté de mantener el equilibrio y abrí los ojos buscando distinguir una nube cargada, pero solo las estrellas seguían ahí, con la oscuridad densa, inquebrantable.
 
-Entonces volvió a aparecer la luz. Otro flash a segundos del primero, nítido.
+Entonces volvió a aparecer la luz. Otro flash a segundos del primero, nítido. Sentí un nudo en el estómago. Volví a cerrar los ojos, pero la luz apareció otra vez.
 
-Sentí un nudo en el estómago.
-
-Volví a cerrar los ojos, pero la luz apareció otra vez. Sin sonido. Sin tormenta. Sin razón.
+Sin sonido. Sin tormenta. Sin razón.
 
 Intenté apretar los puños y noté que mis manos ya estaban lo suficientemente entumecidas como para hacerlo. Empecé a asustarme. Traté de mover los dedos de los pies dentro de las zapatillas, pero no respondieron. El miedo me sacudió, un escalofrío helado recorrió todo mi cuerpo por la posibilidad de quedar atrapada en ese borde, y me pregunté si era posible que la luz viniese del faro.
 
-Recordé el día que lo conocí, el metro la poca luz, la primera vez que vi su heterocromía.
+Recordé el día que lo conocí, el metro, la poca luz, la primera vez que vi su heterocromía.
 
 Mi respiración empezó a agitarse. Forcé la garganta y grité. Di un grito ahogado, ronco, el grito de una criatura adormecida. Nadie respondió.
-Otra vez, la luz. La vi alumbrar todo el acantilado con claridad, arrastrándose por el agua con un brillo fuera de lo común.
 
-Conseguí recomponer mis piernas y di un paso, no hacia el vacío sino hacia el lugar de donde venía la luz. Logré moverme unos metros lentamente, con la visión borrosa, y fui hacia algo que no supe en ese momento si era real o un espejismo.
+Otra vez, la luz. La vi alumbrar todo el acantilado con claridad, arrastrándose por el agua con un brillo fuera de lo común. Conseguí recomponer mis piernas y di un paso, no hacia el vacío sino hacia el lugar de donde venía la luz.
 
-Al caminar una vez más en contra del viento, el cabello golpeó mi rostro, el césped volvió a acariciarme los tobillos mientras la luz, el flash, recorrió otra vez todo el lugar, y pude verlo iluminarme a mí, al acantilado, al océano, al cielo, y a toda esa oscuridad.
+Logré moverme unos metros lentamente, con la visión borrosa, y fui hacia algo que no supe en ese momento si era real o un espejismo. Al caminar una vez más en contra del viento, el cabello golpeó mi rostro, el césped volvió a acariciarme los tobillos mientras la luz, el flash, recorrió otra vez todo el lugar, y pude verlo iluminarme a mí, al acantilado, al océano, al cielo, y a toda esa oscuridad.
+
 Seguí avanzando hasta que mis piernas se hicieron débiles y no pude sostener el peso de mi cuerpo sobre ellas.
 
 Me desplomé.

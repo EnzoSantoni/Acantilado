@@ -40,5 +40,5 @@ Si cambiás los nombres de los tokens, anotalo en `docs/progreso.md`.
 ## Diferencias con el boceto (ya resueltas: gana esto)
 
 - Entregas no publicadas: el boceto pone el número romano en #B9AE9C, que da 2:1 de contraste y no pasa ni para texto grande. Va en `secundario` (#6B625A).
-- El boceto parte la entrega en dos tableros y pone "Continúa en el capítulo 2 →". En el sitio es **un solo scroll continuo**: ese link no va.
+- El boceto parte la entrega en dos tableros y pone "Continúa en el capítulo 2 →". En el sitio pasa lo mismo: **cada capítulo tiene su página**, y al pie de cada uno, salvo el último, va ese link al siguiente (ver `docs/entrega.md`).
 - El boceto escribe "Fin de la primera entrega". La spec dice "Fin de la entrega N": va "Fin de la entrega I".

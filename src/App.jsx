@@ -1,15 +1,21 @@
 import { Navigate, Route, Routes } from 'react-router'
 import Portada from './pages/Portada.jsx'
 import Entrega from './pages/Entrega.jsx'
+import PaginaCapitulo from './pages/PaginaCapitulo.jsx'
+import ScrollArriba from './components/ScrollArriba.jsx'
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Portada />} />
-      <Route path="/entrega/:n" element={<Entrega />} />
-      <Route path="/capitulo/:numero" element={<Navigate to="/" replace />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <ScrollArriba />
+      <Routes>
+        <Route path="/" element={<Portada />} />
+        <Route path="/entrega/:n" element={<Entrega />} />
+        <Route path="/entrega/:n/capitulo/:c" element={<PaginaCapitulo />} />
+        <Route path="/capitulo/:numero" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   )
 }
 

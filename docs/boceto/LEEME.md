@@ -12,8 +12,11 @@ Son HTML de una herramienta de diseño (etiquetas `<x-dc>` y estilos en línea):
 
 - Tiene la frase "No está terminada: la estoy escribiendo ahora.", que Abril sacó.
 - El número romano de las entregas no publicadas está en un gris que no pasa el contraste.
-- La entrega está partida en dos tableros, con un link "Continúa en el capítulo 2 →". En el sitio es un solo scroll.
 - Dice "Fin de la primera entrega": va "Fin de la entrega I".
 - Tiene una línea de introducción en "Dónde salió a la calle" que la spec no pide. No va, salvo que Abril diga lo contrario.
-- El texto de los capítulos del boceto **no** es la fuente del texto: ver `docs/contenido.md`.
-- Los botones dicen "@[tu cuenta]": el dato real está en `docs/contenido.md`.
+- Los botones dicen "@[tu cuenta]": el texto y el link reales están en `docs/contenido.md`.
+
+Lo que sí se toma del boceto:
+
+- **El texto de los capítulos 1 a 3.** Es la versión final de Abril: `Lectura.dc.html` (capítulo 1, sección `id="cap1"`) y `Final.dc.html` (capítulos 2 y 3, `id="cap2"` e `id="cap3"`). Se extrae con un script (ver `docs/contenido.md`).
+- **Un capítulo por página**, con el link "Continúa en el capítulo N →" al pie, como en `Lectura.dc.html` (ver `docs/entrega.md`).

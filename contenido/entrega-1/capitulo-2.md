@@ -1,18 +1,20 @@
 Hace unos años, un lunes por la mañana salía de la editorial del diario para el que trabajaba —Ash & Papers— hacia la estación del metro. Iba de Londres a Richmond. Llegué al andén con el bolso lleno de preguntas y una entrevista para las once con Estelle Burrows, sobrina de un excombatiente de la Primera Guerra Mundial, Audrey Paul.
 
-Era una mañana transcurrida, el transporte funcionaba con algo de retraso, y por una mezcla del calor que hacía ese día junto con la velocidad de la unidad arrastrándose por las vías al llegar, el helado de un niño cayó justo a centímetros de mis zapatos nuevos. Lo que me hizo suspirar antes de subirme.
+Era una mañana transcurrida, el transporte funcionaba con algo de retraso, y por una mezcla del calor que hacía ese día junto con la velocidad de la unidad arrastrándose por las vías al llegar, el helado de un pequeño cayó justo a centímetros de mis zapatos nuevos. Lo que me hizo suspirar antes de subirme.
 
 Las paredes de ladrillo a los costados de las ventanas pasaban a toda velocidad. Cinco estaciones antes de la mía tomó asiento una silueta encapuchada color azul marino, y segundos después se escuchó un estruendo que hizo frenar al metro en seco. Las luces se apagaron y todos nos hicimos conscientes de que acabábamos de quedar varados bajo tierra, encerrados en un pedazo de chatarra gigante, a oscuras.
 
-Rápido apreté por instinto el bolso contra mis piernas y, a ciegas, metí la mano buscando mi celular. No lo tenía. Las personas en el vagón empezaban a desesperarse, el volumen de sus voces se hacía más alto y una mujer hiperventilaba. Era claustrofóbica. Porque siempre tiene que haber un claustrofóbico en un encierro.
+Rápido apreté por instinto el bolso contra mis piernas y, a ciegas, metí la mano buscando mi móvil. No lo tenía.
+
+Las personas en el vagón empezaban a desesperarse, el volumen de sus voces se hacía más alto y una mujer hiperventilaba. Era claustrofóbica. Porque siempre tiene que haber un claustrofóbico en un encierro.
 
 Mientras, yo rogaba que el pasajero silencioso a mi derecha no tuviera una bomba, y por eso me sobresalté cuando se acercó a mi oreja y con una voz queda me preguntó:
 
 —¿Se te perdió algo?
 
-Para ese momento todos comenzaron a encender sus linternas, flashes blancos girando de un lado a otro creando una escena bastante espectral. El pequeño del helado veía hacia el techo sonriendo por la sombra que todos hacíamos.
+Para ese momento todos comenzaron a encender sus linternas, flashes blancos girando de un lado a otro creando una escena bastante espectral. El pequeño del helado veía hacia el techo sonriendo por la sombra que todos hacíamos. Sacó su móvil del bolsillo y me lo ofreció para llamar a la oficina y preguntar si el mío estaba ahí.
 
-Sacó su móvil del bolsillo y me lo ofreció para llamar a la oficina y preguntar si el mío estaba ahí. Pude verlo a los ojos. Heterocromía.
+Pude verlo a los ojos. Heterocromía.
 
 —Así que ahí está… —soltó al terminar mi llamada—. ¿Qué va a pasar con tu reunión?
 
@@ -56,7 +58,7 @@ Tenía una bonita sonrisa.
 
 ***
 
-Algunos meses después de ese día pedí una pizza doble de queso un sábado por la noche en mi piso. Bajé a buscarla hasta la entrada y me detuve justo antes de cerrar la puerta.
+Algunos meses después de ese día pedí una pizza doble de queso un sábado por la noche en mi departamento. Bajé a buscarla hasta la entrada y me detuve justo antes de cerrar la puerta.
 
 —Espera. —Escuché su voz detrás del casco—. ¿Valió la pena la historia de Estelle?
 
