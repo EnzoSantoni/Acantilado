@@ -62,7 +62,7 @@ El texto de los capítulos 1 a 3 es **el de la maqueta de Abril**, que es la ver
 
 Reemplaza al del sitio viejo (`src/legacy/data/chapters.js`), que fue el texto provisorio de la Fase 1.
 
-- Se extrae con un script, **nunca retipeándolo a mano**. Cada `<p>` del texto es un párrafo del `.md`; un `<p>` que solo tiene el ornamento (`&#10039;`, ✧) es un separador de escena (`***`).
+- Se extrae con un script, **nunca retipeándolo a mano**. Cada `<p>` del texto es un párrafo del `.md`; un `<p>` que solo tiene el ornamento de la maqueta (`&#10039;`, que es ✷, U+2737) es un separador de escena (`***`). El sitio dibuja ese separador como ✧ (U+2727), según `docs/entrega.md`.
 - Lo que no es texto de la novela no va: los números y títulos de capítulo, el link "Continúa en el capítulo 2 →", el fin de la entrega y el colofón.
 - El script compara lo que escribió con la maqueta y falla si no coincide: mismas palabras, mismo orden, misma cantidad de párrafos y de separadores.
 - Los títulos siguen siendo los de la spec: 1 y 3 sin título (`titulo: null`), 2 `La luz puede susurrarte historias`.

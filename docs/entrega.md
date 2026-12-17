@@ -47,7 +47,7 @@ De arriba abajo:
    - 48px de aire antes del texto.
 3. **El texto**: 20px, interlineado 1.75, color #231E1A, 22px entre párrafos.
    - **Separador de escena:** `✧` centrado, #8A4F14, letter-spacing 0.5em.
-4. **Al pie**, según el capítulo:
+4. **Al pie**, después de 96px de aire tras el texto (como en el boceto), según el capítulo:
    - **Si no es el último de la entrega:** un filete, 72px de aire y el link `Continúa en el capítulo N →` (N es el siguiente) a su página, centrado, 17px, con 96px de aire abajo (como en `docs/boceto/Lectura.dc.html`).
    - **Si es el último:** en lugar de ese link, el fin de la entrega y el colofón:
      - **Fin de la entrega**, con filete arriba:

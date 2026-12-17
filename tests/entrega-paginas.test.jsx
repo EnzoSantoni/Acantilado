@@ -58,6 +58,26 @@ describe('Un capítulo por página: navegación', () => {
     expect(spy).toHaveBeenCalledWith(0, 0)
   })
 
+  it('el pie del capítulo tiene 96px de aire arriba (mt-24) en los capítulos 1, 2 y 3', () => {
+    for (const n of [1, 2, 3]) {
+      const { unmount } = renderEn(`/entrega/1/capitulo/${n}`)
+      let el =
+        n < 3
+          ? screen.getByRole('link', { name: /Continúa en el capítulo/ })
+          : screen.getByText(/Fin de la entrega I/)
+      let encontrado = false
+      while (el && el.tagName !== 'MAIN') {
+        if (el.classList.contains('mt-24')) {
+          encontrado = true
+          break
+        }
+        el = el.parentElement
+      }
+      expect(encontrado, `capítulo ${n}`).toBe(true)
+      unmount()
+    }
+  })
+
   it('un solo h1 en la entrega y en cada capítulo', () => {
     for (const r of ['/entrega/1', '/entrega/1/capitulo/1', '/entrega/1/capitulo/2', '/entrega/1/capitulo/3']) {
       const { unmount } = renderEn(r)

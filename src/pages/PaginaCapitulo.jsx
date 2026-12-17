@@ -44,7 +44,7 @@ function PaginaCapitulo() {
         <div className="mx-auto max-w-[620px]">
           <Capitulo {...capitulo} />
           {siguiente ? (
-            <div className="mt-[72px] border-t border-filete pt-[72px] text-center">
+            <div className="mt-24 border-t border-filete pt-[72px] text-center">
               <p className="m-0 pb-24 text-[17px]">
                 <Link
                   to={`/entrega/${entrega.numero}/capitulo/${siguiente.numero}`}
@@ -55,7 +55,7 @@ function PaginaCapitulo() {
               </p>
             </div>
           ) : (
-            <div className="mt-[72px]">
+            <div className="mt-24">
               <FinEntrega romano={romano} cierre={entrega.cierre} />
               <Colofon texto={entrega.colofon} />
             </div>
