@@ -126,6 +126,18 @@ Antes de publicar. Una sola rama, parte por parte, con el mismo ciclo. Al final,
 
 Título del PR: `feat: correcciones de la Fase 1 (un capítulo por página, texto final y botón de Instagram)`
 
+## El primer capítulo en la página de la entrega (rama `feat/capitulo-1-en-entrega`)
+
+Reemplaza, para el primer capítulo, lo de las correcciones de arriba: `/entrega/:n` ya no es "sin el texto" y `/entrega/1/capitulo/1` redirige a `/entrega/1`.
+
+Mismo ciclo. Al final, `revisor`, merge a `dev` y la entrada en `docs/progreso.md`.
+
+1. **La spec primero** (sesión principal): `docs/entrega.md` y `docs/arquitectura.md` (rutas).
+2. **El primer capítulo en `/entrega/:n`** (`frontend`). Barra, portadilla, índice y el primer capítulo completo (apertura, texto y "Continúa en el capítulo N →"), como `docs/boceto/Lectura.dc.html`. `/entrega/:n/capitulo/<primero>` redirige a `/entrega/:n`. En el índice, el primer capítulo es un ancla en la misma página; los demás siguen siendo links a sus páginas. Las páginas de los capítulos 2 y 3 no cambian.
+   - Test: `/entrega/1` muestra la portadilla, el índice y el texto completo del capítulo 1, y "Continúa en el capítulo 2 →" lleva a `/entrega/1/capitulo/2`; `/entrega/1/capitulo/1` termina en `/entrega/1`; el link "Capítulo 1" del índice apunta al capítulo en la misma página; los capítulos 2 y 3 siguen igual; `/capitulo/3` sigue terminando en `/`.
+3. **Netlify** (`frontend`). `netlify.toml` en la raíz (`[build]` `command = "npm run build"`, `publish = "dist"`; `[build.environment]` `NODE_VERSION = "24"`); la regla de los QR sigue en `public/_redirects`. Badge de Netlify arriba de todo en `README.md` y `README.es.md`. En `docs/arquitectura.md` y `docs/flujo-git.md`: cada push a `main` publica el sitio.
+   - Test: el build sigue pasando y `dist/_redirects` no cambió.
+
 ## Fase 2: comentarios con moderación (todavía NO se implementa)
 
 Al final de cada entrega, un formulario sin login: nombre o seudónimo y un comentario. Los comentarios quedan pendientes y solo se publican los que aprueba Abril. En la portada se muestran algunos que ella elige como destacados.

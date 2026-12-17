@@ -1,10 +1,9 @@
 import { useEffect } from "react";
-import { Link, Navigate, useParams } from "react-router";
+import { Navigate, useParams } from "react-router";
 import { getCapitulo, getEntrega } from "../contenido/index.js";
 import BarraSuperior from "../components/BarraSuperior";
 import Capitulo from "../components/Capitulo";
-import FinEntrega from "../components/FinEntrega";
-import Colofon from "../components/Colofon";
+import PieCapitulo from "../components/PieCapitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
 
@@ -17,15 +16,17 @@ function PaginaCapitulo() {
   const capitulo = datos?.capitulo;
   const romano = entrega ? aRomano(entrega.numero) : "";
   const numeroCapitulo = capitulo?.numero;
+  // El primer capítulo vive en la página de la entrega.
+  const esPrimero = entrega ? entrega.capitulos[0].numero === numeroCapitulo : false;
 
   useEffect(() => {
-    if (!entrega) return;
+    if (!entrega || esPrimero) return;
     const anterior = document.title;
     document.title = `${t.capitulo} ${numeroCapitulo} · ${t.rotulo} ${romano} · Acantilado`;
     return () => {
       document.title = anterior;
     };
-  }, [entrega, numeroCapitulo, romano]);
+  }, [entrega, esPrimero, numeroCapitulo, romano]);
 
   if (!datos) {
     return getEntrega(n) ? (
@@ -35,7 +36,7 @@ function PaginaCapitulo() {
     );
   }
 
-  const { siguiente } = datos;
+  if (esPrimero) return <Navigate to={`/entrega/${entrega.numero}`} replace />;
 
   return (
     <>
@@ -43,23 +44,11 @@ function PaginaCapitulo() {
       <main className="px-6 pt-[72px]">
         <div className="mx-auto max-w-[620px]">
           <Capitulo {...capitulo} />
-          {siguiente ? (
-            <div className="mt-24 border-t border-filete pt-[72px] text-center">
-              <p className="m-0 pb-24 text-[17px]">
-                <Link
-                  to={`/entrega/${entrega.numero}/capitulo/${siguiente.numero}`}
-                  className="inline-flex min-h-11 items-center text-acento no-underline hover:text-acento-hover"
-                >
-                  {t.continua} {siguiente.numero} →
-                </Link>
-              </p>
-            </div>
-          ) : (
-            <div className="mt-24">
-              <FinEntrega romano={romano} cierre={entrega.cierre} />
-              <Colofon texto={entrega.colofon} />
-            </div>
-          )}
+          <PieCapitulo
+            entrega={entrega}
+            siguiente={datos.siguiente}
+            romano={romano}
+          />
         </div>
       </main>
     </>

@@ -115,12 +115,15 @@ describe('Entrega I: fin de la entrega y colofón (capítulo 3)', () => {
     }
   })
 
-  it('/entrega/1 ya no muestra texto, fin ni colofón', () => {
+  it('/entrega/1 muestra solo el capítulo 1: sin fin ni colofón, con "Continúa" al 2', () => {
     const { container } = renderEn('/entrega/1')
-    expect(container.querySelector('article')).toBeNull()
+    expect(container.querySelectorAll('article')).toHaveLength(1)
     expect(container.textContent).not.toContain('Fin de la entrega')
     expect(screen.queryByText(COLOFON)).toBeNull()
-    expect(screen.queryByText(/Continúa/)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Continúa en el capítulo 2 →' })).toHaveAttribute(
+      'href',
+      '/entrega/1/capitulo/2',
+    )
   })
 })
 

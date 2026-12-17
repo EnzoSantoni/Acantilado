@@ -5,13 +5,15 @@ import SeparadorEscena from "./SeparadorEscena";
 const plugins = [remarkBreaks];
 const componentes = { hr: SeparadorEscena };
 
-// Apertura (número como único h1, título si tiene) y texto del capítulo.
-export default function Capitulo({ numero, titulo, texto }) {
+// Apertura (número como encabezado, título si tiene) y texto del capítulo.
+// `nivel` es h1 en su propia página y h2 cuando va dentro de la página de la entrega.
+export default function Capitulo({ numero, titulo, texto, nivel = "h1", id }) {
+  const Encabezado = nivel;
   return (
-    <article>
-      <h1 className="m-0 text-center text-[44px] font-normal leading-none text-acento">
+    <article id={id} className={id ? "scroll-mt-24" : undefined}>
+      <Encabezado className="m-0 text-center text-[44px] font-normal leading-none text-acento">
         {numero}
-      </h1>
+      </Encabezado>
       {titulo && (
         <p className="m-0 mt-[14px] text-center text-[15px] uppercase tracking-[0.14em] text-secundario">
           {titulo}
