@@ -257,4 +257,5 @@ La vista previa no tiene endpoint propio: el panel arma la página con el borrad
 - Los tests del backend corren **sin conexión a Atlas**, con una base en memoria (`mongodb-memory-server`). Viven en `tests/backend/`, con entorno `node` de Vitest.
 - Prueban cada función llamando al handler con un `Request` de verdad y un `context` armado por el test, y miran la respuesta y la base.
 - La hora se controla con los temporizadores falsos de Vitest, para probar lo programado sin esperar.
-- La primera vez, `mongodb-memory-server` descarga un binario de MongoDB; después queda en caché.
+- La primera vez, `mongodb-memory-server` descarga un binario de MongoDB; después queda en caché (`node_modules/.cache/`).
+- **La versión está fijada en 7.0.14** (`config.mongodbMemoryServer.version` en `package.json`): la que trae por defecto (8.3) no arranca en Windows 10 (sale con el código 3221225785, una DLL de Windows que falta, aunque el Visual C++ Redistributable está al día). El código solo usa lo que tienen en común 7.0 y la versión de Atlas (índices, `$inc`, `upsert`, TTL). Elegido por simple y reversible: se sube la versión cuando la máquina lo permita.
