@@ -114,6 +114,16 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA en las tres partes y después de la corrección (`tests/portada-*.test.jsx`). `npm test` 97/97, lint y build pasan. No se miró en un navegador.
 - **PR.** `feat: portada con índice de entregas`, para abrir a mano; mergeado en local a `dev`.
 
+### Paso 7 · Página de la entrega (rama `feat/entrega`)
+
+- **Parte 1 (`frontend`).** `BarraSuperior` ("← Acantilado" como `Link` a `/`, "Entrega I"), `Portadilla` (romano, único `<h1>`, "Publicada el 19 de diciembre de 2026") e `IndiceCapitulos` (`<a href="#capN">`). Título de pestaña: `Entrega I · Acantilado`; la portada pone el suyo y la entrega restaura el anterior al desmontar, así no queda el de la entrega al volver por la SPA. Los tres componentes, en archivos propios.
+- **Parte 2 (`frontend`).** `Capitulo` (sección `#capN`, número en `<h2>`, título si tiene) con `react-markdown` + `remark-breaks`, sin HTML crudo; el `hr` de cada `***` se reemplaza por `SeparadorEscena` (✧). Filete al principio de cada capítulo salvo el primero.
+- **Parte 3 (`frontend`).** `FinEntrega` (rótulo, las dos líneas del cierre, botón de Instagram y "Volver al índice de entregas") y `Colofon` (con "Ver todas las noches" → `/#calle`). La portada hace `scrollIntoView` al `hash` al llegar, para que `/#calle` funcione desde otra página con React Router.
+- **Decisiones técnicas.** Donde la spec no fija un valor se siguió el boceto (`Lectura.dc.html`, `Final.dc.html`): 16px entre columnas del índice, 14px entre número y título del capítulo, 44/20/56px en el fin de la entrega, 40/10px en el colofón, links de 17 y 16px. La primera línea del fin de la entrega va en `texto` y la segunda en `parrafo` (la spec da #2B2520 solo a la segunda y el boceto hace lo mismo). El ✧ usa los 22px entre párrafos.
+- **Un dato corregido.** El informe de la migración (paso 3) decía que había cinco `***` en los capítulos 1 a 3; en realidad hay uno solo (capítulo 2). Los otros cuatro del sitio viejo son de los capítulos 5 y 6. El texto migrado está bien: el test lo compara con el original.
+- **Verificación.** `tester` PASA en las tres partes (`tests/entrega-*.test.jsx`, incluido un capítulo simulado con `<script>` y `<b>` que no se renderizan). `npm test` 125/125, lint y build pasan. `revisor`: sin diferencias. No se miró en un navegador.
+- **PR.** `feat: página de entrega con lectura continua`, para abrir a mano; mergeado en local a `dev`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)

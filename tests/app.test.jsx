@@ -29,7 +29,7 @@ describe('App', () => {
   it('/entrega/1 muestra la entrega y no redirige', () => {
     renderEn('/entrega/1')
     expect(
-      screen.getByRole('heading', { name: 'Entrega 1' }),
+      screen.getByRole('heading', { level: 1, name: 'La luz en el acantilado' }),
     ).toBeInTheDocument()
     expect(screen.getByTestId('ubicacion').textContent).toBe('/entrega/1')
   })
