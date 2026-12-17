@@ -1,137 +1,81 @@
-# Acantilado — versión React
+# Acantilado — novela por entregas
 
-## Contexto
+Sitio de *Acantilado*, la novela de Abril Novoa, publicado en https://acantilado.netlify.app. La novela sale por entregas mientras se escribe, como las novelas del siglo XIX: una entrega por mes, de dos o tres capítulos.
 
-Sitio de *Acantilado*, la novela de Abril (mi novia). Ella lo armó en Canva. Yo lo recreo desde cero en React por dos razones: practicar React, React Router y Tailwind, y tener código propio que pueda hostear en Netlify.
+Hay códigos QR pegados en la calle y señaladores impresos que apuntan a este sitio. Por eso la URL y las rutas viejas no se pueden romper nunca.
 
-La novela se reparte capítulo a capítulo mediante QR pegados por Buenos Aires. Cada flyer tiene además tiritas con el QR para arrancar y llevarse a casa. Todo el proyecto gira alrededor de la confianza: quien escanea tiene que sentir que hay una persona real atrás, no una campaña.
+## Reglas que no se negocian
 
-Archivos de referencia (leelos completos antes de proponer nada):
+1. **Nunca toques `main`.** Ni commits, ni merge, ni push, ni `git switch main`. Trabajás en ramas que salen de `dev` y vuelven a `dev` por pull request. Flujo completo: `docs/flujo-git.md`.
+2. **Nunca publiques.** Nada de deploy ni del CLI de Netlify. Publicar lo decide Enzo.
+3. **Las rutas viejas de los QR siguen respondiendo**: redirigen a la portada. Ver `docs/arquitectura.md`.
+4. **El texto de la novela es de Abril.** No se corrige, no se resume, no se "mejora". Vive en `contenido/` como Markdown, nunca dentro de un componente. Nunca uses la palabra "sorteo".
+5. **La spec manda.** Los valores de `docs/` (px, colores, textos) se copian exactos. El boceto es orientativo: si no coincide con la spec, gana la spec.
+6. **Nada de decoración "antigua"**: sin texturas de papel, manchas, sepia, sombras ni bordes ornamentados o redondeados. La época la dan la serif, los números romanos y los filetes.
+7. **Si algo necesita una decisión de Enzo o de Abril, no la tomes.** Anotala en `docs/progreso.md`, en "Esperando a Enzo", y seguí con lo que no dependa de eso. Si lo que falta definir es técnico y reversible, elegí lo más simple y anotá qué elegiste y por qué.
 
-- `referencia/canva-original.html` — el código que generó Canva. **Es la fuente de verdad visual.**
-- `referencia/resumen-proyecto.md` — el documento con todo el proyecto (sitio, QR, flyer, difusión).
+## Mapa de la documentación
 
-Si los dos se contradicen en algo visual o de estructura, manda el HTML.
+Leé solo lo que pide la tarea. Las rutas van entre backticks a propósito: así no se cargan solas al empezar la sesión.
 
-## Cómo quiero trabajar: modo enseñanza
+| Para... | Leé |
+|---|---|
+| Retomar una sesión | `docs/progreso.md` (siempre primero) |
+| Saber qué paso toca y cuándo está terminado | `docs/plan.md` |
+| Entender qué es y por qué está hecho así | `docs/proyecto.md` |
+| Ramas, commits y pull requests | `docs/flujo-git.md` |
+| Carpetas, rutas, redirecciones de los QR y capa de contenido | `docs/arquitectura.md` |
+| Fuente, colores, escala y piezas comunes | `docs/diseno.md` |
+| La portada (`/`) | `docs/portada.md` + `docs/diseno.md` |
+| La página de una entrega (`/entrega/:n`) | `docs/entrega.md` + `docs/diseno.md` |
+| Texto de los capítulos, metadatos y textos fijos | `docs/contenido.md` |
+| Cómo se veía el diseño en el boceto | `docs/boceto/LEEME.md` |
 
-Lo escribo yo. Vos me guiás.
+`referencia/` y `src/legacy/` son del sitio viejo (el recorrido de QR por capítulos). No son fuente de nada del sitio nuevo. `_anterior/` es un archivo viejo de Enzo que está fuera de Git: no lo toques.
 
-- Antes de cada paso, explicame el concepto y comparalo con cómo lo resuelve el original. El HTML de Canva está hecho con JS vanilla (`getElementById`, `classList.toggle`, `addEventListener`), así que es la comparación perfecta para cada cosa que pase a React.
-- Un paso por vez: me das el ejercicio, esperás mi código y lo revisás contra el original. No escribas componentes completos, salvo que yo escriba **MODO RESPUESTA**.
-- No des por sabido el vocabulario: definí cada término nuevo la primera vez que aparece.
-- Una tecnología nueva por vez.
-- Si una librería o su sintaxis cambió de versión (Tailwind 3 → 4, React Router), avisame explícitamente antes de usarla.
-- Si aparece una decisión de diseño o de producto, explicame las opciones y los criterios, pero no la tomes vos. Decido yo, o Abril si es sobre la novela, los textos o la estética.
-- Los textos son de Abril: se copian tal cual, no se reescriben ni se "mejoran". Nunca usar la palabra "sorteo".
+## Agentes y modelos
 
-## Stack
+La sesión principal corre en Opus y **organiza**: lee el plan, crea las ramas, reparte el trabajo, controla lo que vuelve y hace los commits, los PR y los merges. No escribe el código de los pasos: lo delega. Cada agente tiene su modelo fijado en su archivo, para no gastar Opus en lo que no hace falta:
 
-- Vite + React, en JavaScript (sin TypeScript en este proyecto).
-- React Router.
-- Tailwind CSS **v4** con el plugin `@tailwindcss/vite`. Los tokens van en el CSS con `@theme`, no en `tailwind.config.js`.
-  - Ojo: el original usa Tailwind 3.4 por CDN.
-  - Las clases con valores arbitrarios (`bg-[#9C4A35]`, `tracking-[.2em]`) funcionan igual en las dos versiones.
-- `lucide-react` para los íconos (el original usa Lucide).
-- Deploy en Netlify.
-
-## Fidelidad visual (no negociable)
-
-Tiene que ser una réplica exacta del original, en desktop y en celular.
-
-Colores como tokens de `@theme`:
-
-| Token | Hex | Uso |
+| Agente | Modelo | Para qué |
 |---|---|---|
-| papel | `#F4EBDC` | fondo |
-| tinta | `#2B2420` | texto principal |
-| bordo | `#9C4A35` | acento principal |
-| tormenta | `#33424D` | en la paleta oficial; hoy el HTML no lo usa |
-| lavanda | `#9483A6` | borde de "Nota de la autora" |
-| gris-nota | `#6B625B` | textos chicos en cursiva (`rgb(107, 98, 91)` en el HTML) |
-| noche | `#1A1F26` | fondo del modo lectura |
+| `frontend` | Sonnet | escribir el código de cada parte |
+| `contenido` | Sonnet | el texto de la novela y los metadatos |
+| `tester` | Sonnet | escribir y correr los tests de cada parte (no toca la app) |
+| `revisor` | Sonnet | revisar cada paso contra la spec, sin editar |
+| `investigador` | Haiku | buscar en la documentación oficial o en el repo |
 
-Fuentes:
+Para pasarle una parte a un agente alcanza con decirle qué paso y qué parte es: los docs los lee él. Los agentes `Explore` y `general-purpose` están bloqueados porque corren en Opus: para buscar, usá `investigador`.
 
-- **Fraunces** para títulos (clase `display-font` del original): opsz 9..144, pesos 400 a 700.
-- **DM Sans** para el cuerpo: pesos 400 a 700.
+## Cómo se trabaja: parte por parte
 
-**Importante:** en el HTML casi todos los textos tienen un `style` inline (font-size, font-weight, color) que pisa las clases de Tailwind. Por ejemplo, las etiquetas tienen `text-xs` en la clase pero `font-size: 18px` en el style. Los valores que se ven en pantalla son los del `style`, así que la réplica se hace con esos, no con las clases.
+Nunca hagas todo de una. Cada paso del plan tiene su rama, y dentro del paso se avanza **una parte por vez**:
 
-Hay que conservar también todos los detalles del CSS del `<style>` del original:
+1. Creá la rama del paso (ver `docs/flujo-git.md`).
+2. Delegá **una sola parte** en el agente que indica el plan.
+3. Pedile a `tester` que la pruebe. Recién si da PASA, commiteá la parte y seguí con la próxima.
+4. Terminadas todas las partes, `revisor` revisa el paso completo. Lo que marque se corrige y vuelve a pasar por `tester`.
+5. Push de la rama, pull request a `dev` y merge.
+6. Anotá en `docs/progreso.md` qué se hizo, qué se decidió y qué quedó pendiente.
 
-- la textura `paper-grain`;
-- las animaciones `reveal` y `pageIn`;
-- el hover de `chapter-card` y el subrayado animado de `nav-link`;
-- el modo lectura completo.
+## Si algo falla
 
-## Estructura
+Si `tester` da FALLA, el agente que hizo la parte tiene **un solo intento** para arreglarla, y `tester` vuelve a correr. Si sigue fallando, si `revisor` sigue marcando diferencias después de un intento, o si aparece cualquier error que no podés resolver (un build roto, un conflicto de merge, un comando necesario que no está permitido), **frená todo**:
 
-Es la misma del HTML: una sola página de scroll con secciones.
+1. No sigas con ninguna otra parte ni paso.
+2. Dejá la rama sin mergear.
+3. En `docs/progreso.md`, sección "Frenado", anotá el error exacto, qué se intentó, en qué rama y en qué parte quedó.
+4. Commiteá ese `docs/progreso.md` en la rama donde frenaste, completá el "Resumen para la mañana" y terminá la sesión esperando a Enzo.
 
-1. Header sticky, con menú mobile.
-2. Hero (`#inicio`).
-3. Índice de capítulos (`#capitulos`).
-4. Sala de lectura (`#lector`).
-5. Aviso de capítulo bloqueado (`#next-qr-notice`).
-6. Sobre la novela (`#sobre`).
-7. Carta a la autora (`#contacto`).
-8. Footer.
+Una decisión que les toca a Enzo o a Abril no es un error: va a "Esperando a Enzo" y se sigue con lo que no dependa de ella.
 
-Componentes sugeridos: `Header`, `Hero`, `ChapterIndex`, `Reader`, `NextQrNotice`, `About`, `ContactLetter`, `Footer`.
+## Stack y comandos
 
-Los datos de los capítulos van en `src/data/chapters.js`. Los textos editables (como el aviso de capítulo bloqueado) van centralizados, para poder cambiarlos sin tocar los componentes.
+React 19 · Vite 8 · React Router 8 (paquete `react-router`) · Tailwind CSS 4 (tokens con `@theme` en `src/index.css`, sin `tailwind.config.js`). JavaScript, sin TypeScript. Node 22.22 o superior.
 
-## Capítulos: datos
+- `npm install`
+- `npm run build`: tiene que pasar antes de cada commit
+- `npm run lint`
+- `npm run dev`: no lo corras en una sesión sin nadie mirando, porque no termina nunca.
 
-- Solo el **capítulo 1** tiene texto real: es el panel `data-reader="1"` del HTML.
-- Los paneles 2 a 6 son relleno inventado por la IA de Canva (hablan de "Tomás" y "Alma", que no son personajes de la novela). **No usarlos.**
-- Los títulos se toman del índice (`#capitulos`) y quedan marcados como pendientes de confirmar con Abril.
-- El texto de los capítulos 2 a 6 lleva un placeholder visible: `[Texto pendiente]`.
-- Cada capítulo se guarda como `{ numero, slug, titulo, parrafos }`, con el texto como array de párrafos.
-
-## Lógica de desbloqueo (el corazón del proyecto)
-
-- Cada capítulo tiene su propia URL de entrada. Esa URL es la que va a codificar su QR.
-- Si entrás por la URL del capítulo N, podés leer N y todos los anteriores (1 a N). Los posteriores quedan bloqueados.
-  - Ejemplo: entrás por el QR 3 → leés el 3, el 2 y el 1, pero no el 4, el 5 ni el 6.
-- Tocar un capítulo bloqueado, desde el índice o desde "Siguiente capítulo", lleva al aviso `#next-qr-notice`. El texto del aviso es el exacto del HTML.
-- "Capítulo anterior" siempre funciona, hasta llegar al 1.
-- En el original, esto es `Math.min(1, chapter)` con el número escrito a mano en cada una de las 6 copias del sitio. Acá ese número es un dato que sale de la ruta, y hay una sola app.
-- Es un bloqueo de honor, no de seguridad: el texto de los capítulos viaja en el bundle de JS. Está aceptado.
-
-**Decisiones que tenés que plantearme antes de implementar (no las resuelvas vos):**
-
-1. Formato de las URLs: `/capitulo/3`, que cualquiera puede adivinar, o un slug no obvio por capítulo.
-2. Qué muestra la ruta raíz `/` cuando alguien entra sin QR.
-3. Si el progreso se recuerda entre visitas (por ejemplo con localStorage) o depende solo de la URL por la que se entró.
-
-## Formulario "Carta a la autora"
-
-- La interfaz tiene que ser idéntica al original.
-- El original guarda los mensajes con `window.dataSdk`, que es de Canva y acá no existe. Por ahora el envío es simulado; el backend se decide al final.
-- No se pide email ni ningún dato de contacto. Es una decisión de Abril.
-
-## Métricas de visitas
-
-Quiero saber cuántas personas entran al sitio y cuántas leen cada capítulo.
-
-- **Condición:** el sitio promete "sin dejar ningún dato tuyo", así que nada de cookies ni de rastreo personal. Eso descarta Google Analytics.
-- **Candidatos:** GoatCounter o Umami Cloud. La elección es mía.
-- **Ojo con la SPA:** con React Router, cambiar de ruta no recarga la página, así que hay que registrar la visita a mano en cada cambio de ruta. Si no, solo se cuenta la primera entrada.
-- **Para medir "leer":** registrar un evento cuando la persona llega al final del capítulo (IntersectionObserver sobre la nota de cierre).
-- Mostrar o no un contador visible en la página lo decide Abril.
-
-## Orden de trabajo
-
-1. Setup: Vite, Tailwind v4 con los tokens, fuentes, lucide-react y la carpeta `referencia/`.
-2. Maqueta estática, sección por sección, empezando por el Header. El menú mobile se maneja con `useState` en vez de `classList.toggle`. Después de cada sección, comparar con el original en desktop y en celular.
-3. Datos de los capítulos y `Reader`, con el capítulo activo manejado por estado.
-4. React Router y la lógica de desbloqueo.
-5. Modo lectura.
-6. Deploy en Netlify, con el archivo `public/_redirects` que contiene `/* /index.html 200`.
-   - **Esto es crítico.** Sin ese archivo, entrar directo a una ruta (que es exactamente lo que hace un QR) da error 404.
-7. Métricas.
-8. Formulario real.
-9. QR, al final de todo.
-   - Una vez impresos, la URL del deploy **no puede cambiar nunca más**. Nada de renombrar el proyecto en Netlify.
+React Router 8, Vite 8 y Tailwind 4 cambiaron respecto de versiones anteriores: antes de usar una API, chequeá la documentación de la versión instalada.
