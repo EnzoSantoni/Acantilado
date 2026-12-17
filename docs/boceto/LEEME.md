@@ -13,7 +13,6 @@ Son HTML de una herramienta de diseño (etiquetas `<x-dc>` y estilos en línea):
 - Tiene la frase "No está terminada: la estoy escribiendo ahora.", que Abril sacó.
 - El número romano de las entregas no publicadas está en un gris que no pasa el contraste.
 - Dice "Fin de la primera entrega": va "Fin de la entrega I".
-- Tiene una línea de introducción en "Dónde salió a la calle" que la spec no pide. No va, salvo que Abril diga lo contrario.
 - Los botones dicen "@[tu cuenta]": el texto y el link reales están en `docs/contenido.md`.
 
 Lo que sí se toma del boceto:

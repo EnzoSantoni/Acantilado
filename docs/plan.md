@@ -138,6 +138,15 @@ Mismo ciclo. Al final, `revisor`, merge a `dev` y la entrada en `docs/progreso.m
 3. **Netlify** (`frontend`). `netlify.toml` en la raíz (`[build]` `command = "npm run build"`, `publish = "dist"`; `[build.environment]` `NODE_VERSION = "24"`); la regla de los QR sigue en `public/_redirects`. Badge de Netlify arriba de todo en `README.md` y `README.es.md`. En `docs/arquitectura.md` y `docs/flujo-git.md`: cada push a `main` publica el sitio.
    - Test: el build sigue pasando y `dist/_redirects` no cambió.
 
+## Las decisiones de Abril del 17/12 (rama `feat/decisiones-abril`)
+
+Los capítulos 1 y 3 siguen sin título (los pone Abril desde el panel), no se agregan entregas (las crea ella desde el panel) y "Dónde salió a la calle" lleva la línea de introducción del boceto. Mismo ciclo. Al final, `revisor`, merge a `dev` y la entrada en `docs/progreso.md`.
+
+1. **La spec** (sesión principal): `docs/contenido.md`, `docs/portada.md`, `docs/panel.md`, `docs/backend.md` y `docs/boceto/LEEME.md`.
+2. **La línea** (`frontend`). El texto en `src/data/textos.js`; `Lugares.jsx` la muestra entre el título y la lista, como el boceto.
+   - Test: la línea aparece una sola vez, arriba de la lista, con *Acantilado* en cursiva; todo lo demás sigue igual.
+3. **Esperando a Enzo** (sesión principal): marcar lo que quedó resuelto.
+
 ## Fase 2: backend, panel de Abril, comentarios y estadísticas
 
 Spec: `docs/backend.md`, `docs/panel.md`, `docs/comentarios.md`, `docs/estadisticas.md`, más las secciones "Desde la Fase 2" de `docs/portada.md`, `docs/entrega.md` y `docs/contenido.md`. Mismo ciclo que la Fase 1: un paso por vez, una rama por paso que sale de `dev`, una parte por vez, `tester` después de cada parte, `revisor` al final del paso, merge a `dev` y la entrada en `docs/progreso.md`.
