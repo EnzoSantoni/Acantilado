@@ -1,5 +1,6 @@
 // Textos fijos del sitio (copiados de docs/contenido.md). Los párrafos con *…* van en Markdown.
 export const textos = {
+  tituloPestana: "Acantilado — novela por entregas",
   lineaSuperior: "Novela por entregas · Buenos Aires · 2026",
   autora: "Abril Novoa",
   frase: "Una novela que se publica por entregas, mientras se escribe.",
@@ -19,6 +20,13 @@ export const textos = {
   entregasTitulo: "Las entregas",
   entregaProxima: "Todavía no publicada",
   entregaSinEscribir: "Todavía no escrita",
+  entrega: {
+    volver: "← Acantilado",
+    rotulo: "Entrega",
+    publicadaEl: "Publicada el",
+    indiceTitulo: "En esta entrega",
+    capitulo: "Capítulo",
+  },
   lugaresCierre:
     "Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.",
 };
