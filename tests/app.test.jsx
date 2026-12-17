@@ -26,7 +26,22 @@ describe('App', () => {
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/')
   })
 
-  it.each(['/capitulo/1', '/capitulo/3', '/ruta-inexistente'])(
+  it('/entrega/1 muestra la entrega y no redirige', () => {
+    renderEn('/entrega/1')
+    expect(
+      screen.getByRole('heading', { name: 'Entrega 1' }),
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('ubicacion').textContent).toBe('/entrega/1')
+  })
+
+  it.each([
+    '/entrega/2',
+    '/entrega/99',
+    '/entrega/abc',
+    '/capitulo/1',
+    '/capitulo/3',
+    '/ruta-inexistente',
+  ])(
     '%s redirige a la portada',
     (ruta) => {
       renderEn(ruta)
