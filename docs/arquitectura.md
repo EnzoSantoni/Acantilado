@@ -102,7 +102,7 @@ Lee los `.md` con `import.meta.glob` y `query: '?raw'` (chequeá la sintaxis en 
 
 **Validación:** `scripts/validar-contenido.mjs` corre solo antes de cada build (`"prebuild"` en `package.json`) y frena el build, con un mensaje claro en español, si falta un `.md` que figura en `entregas.js` o si se repite un número de entrega. Mejor un build que falla que una entrega rota publicada.
 
-Por qué una capa: en una fase futura el texto podría venir de una API (el panel de Abril). Si todo pasa por acá, ese cambio no toca los componentes.
+Por qué una capa: para que el día que el texto venga de una API (el panel de Abril) ese cambio no toque los componentes.
 
 **Desde la Fase 2** la capa lee de la API (`GET /api/portada`, `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c`) en vez de los `.md`: sus funciones pasan a ser asíncronas y las páginas muestran un estado de carga y uno de error. Los `.md` y `entregas.js` quedan solo como origen de la migración, y `validar-contenido.mjs` sale del `prebuild` (la validación pasa a la API y al panel).
 

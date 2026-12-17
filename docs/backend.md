@@ -143,7 +143,7 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
 
 | Código | Cuándo |
 |---|---|
-| 200 / 201 / 204 | Bien |
+| 200 / 201 / 202 / 204 | Bien (202: recibido y pendiente, como un comentario nuevo) |
 | 400 | Datos inválidos |
 | 401 | Panel sin sesión válida |
 | 404 | No existe o no se puede leer (para el lector, "no publicado" y "no existe" son lo mismo) |
@@ -167,7 +167,7 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
     { numero: 3, titulo, estado: "no-publicado", mesPrevisto }, // borrador o pausado: "Todavía no publicada"
   ],
   lugares: [{ lugar, detalle, fecha }],
-  destacados: [{ nombre, texto, capitulo: { numero, entrega } }],
+  destacados: [{ nombre, texto, capitulo: { numero, entrega } }], // entrega: el número de la entrega
 }
 ```
 
@@ -212,7 +212,7 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `POST /api/panel/sesion` | `{ mail, contrasena }` | 204 y la cookie; 401 si no coincide; 423 si está bloqueada |
 | `GET /api/panel/sesion` | — | `{ mail }` o 401 |
 | `DELETE /api/panel/sesion` | — | 204 y borra la cookie y la sesión |
-| `PUT /api/panel/contrasena` | `{ actual, nueva }` | 204; cierra las demás sesiones |
+| `PUT /api/panel/contrasena` | `{ actual, nueva }` | 204; cierra todas las sesiones salvo la actual |
 | `GET /api/panel/entregas` | — | todas, con estado guardado y efectivo, y cuántos capítulos tiene cada una |
 | `POST /api/panel/entregas` | `{ numero, titulo, … }` | 201 con la entrega (nace `borrador`) |
 | `GET /api/panel/entregas/:id` | — | la entrega con sus capítulos (estado, número, título del borrador) |
@@ -232,13 +232,13 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `PUT /api/panel/comentarios/:id` | `{ estado?, destacado? }` | el comentario |
 | `GET /api/panel/estadisticas` | — | ver `docs/estadisticas.md` |
 | `GET /api/panel/portada` · `PUT /api/panel/portada` | los textos de la portada | el documento |
-| `GET /api/panel/lugares` · `POST` · `PUT /:id` · `DELETE /:id` · `PUT /orden` | un lugar o el orden | la lista |
+| `GET /api/panel/lugares` · `POST` · `PUT /:id` · `DELETE /:id` · `PUT /orden` | un lugar o el orden | la lista (la ruta `orden` se resuelve antes que `:id`) |
 
 La vista previa no tiene endpoint propio: el panel arma la página con el borrador que ya tiene, con los mismos componentes que usa el sitio.
 
 ## Seguridad
 
-- **Sesión de Abril:** al entrar, el backend genera un token al azar (32 bytes), guarda su hash SHA-256 en `sesiones` y manda el token en la cookie `sesion`: `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800` (7 días). Cerrar sesión o cambiar la contraseña borra las sesiones.
+- **Sesión de Abril:** al entrar, el backend genera un token al azar (32 bytes), guarda su hash SHA-256 en `sesiones` y manda el token en la cookie `sesion`: `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800` (7 días). Cerrar sesión borra la sesión actual; cambiar la contraseña borra todas las demás y deja la actual.
 - **Contraseña:** hash con bcrypt (paquete `bcryptjs`, sin compilación nativa en Netlify), costo 12. Nunca se guarda ni se loguea en claro.
 - **Bloqueo temporal:** 5 intentos fallidos seguidos bloquean la cuenta 15 minutos (`423`). Un acierto pone el contador en cero. El mensaje de error no dice si falló el mail o la contraseña.
 - **Sin cuentas de lectores**, sin login y sin mail. El lector no deja ningún dato, salvo nombre y comentario si quiere comentar.

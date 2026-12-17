@@ -178,7 +178,7 @@ Spec: `docs/backend.md`, `docs/panel.md`, `docs/comentarios.md`, `docs/estadisti
 
 1. **Sesión** (`backend`): `netlify/lib/sesion.js` (`exigirSesion`) y `POST`, `GET` y `DELETE /api/panel/sesion`, `PUT /api/panel/contrasena`, con bloqueo temporal y límite de intentos.
 2. **Pantallas** (`frontend`): `/panel` (formulario), `/panel/cuenta` (cambiar la contraseña y salir), la barra y el menú del panel, `noindex` y carga aparte (`lazy`).
-- Test: con la contraseña buena, 204 y una cookie `HttpOnly; Secure; SameSite=Strict` de 7 días; con una mala, 401 sin decir qué falló; al quinto fallo, 423 por 15 minutos; sin cookie o con una vencida, 401; salir y cambiar la contraseña borran las sesiones; la contraseña nunca queda en claro; las pantallas del panel sin sesión llevan al formulario; ningún link del sitio lleva a `/panel`.
+- Test: con la contraseña buena, 204 y una cookie `HttpOnly; Secure; SameSite=Strict` de 7 días; con una mala, 401 sin decir qué falló; al quinto fallo, 423 por 15 minutos; sin cookie o con una vencida, 401; salir borra la sesión actual y cambiar la contraseña borra todas las demás; la contraseña nunca queda en claro; las pantallas del panel sin sesión llevan al formulario; ningún link del sitio lleva a `/panel`.
 
 ### Paso 2.6 · Panel de entregas y capítulos (rama `feat/panel-entregas`)
 

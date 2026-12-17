@@ -60,7 +60,7 @@ Se guarda como `{ capitulo, nombre, texto, estado: "pendiente", destacado: false
 - **Pendientes**, del más viejo al más nuevo, con el capítulo de cada uno. Acciones: **Aprobar** y **Rechazar**.
 - **Aprobados**: se pueden **destacar** (o sacar de destacados) y también rechazar después.
 - **Rechazados**: quedan en su lista por si Abril se arrepiente; se pueden aprobar.
-- `GET /api/panel/comentarios?estado=pendiente|aprobado|rechazado` devuelve `[{ id, nombre, texto, estado, destacado, creado, capitulo: { numero, entrega } }]`.
+- `GET /api/panel/comentarios?estado=pendiente|aprobado|rechazado` devuelve `[{ id, nombre, texto, estado, destacado, creado, capitulo: { numero, entrega } }]` (`entrega` es el número de la entrega).
 - `PUT /api/panel/comentarios/:id` recibe `{ estado?, destacado? }`. Solo un comentario aprobado puede estar destacado: rechazarlo lo saca de destacados.
 
 ## Destacados en la portada
