@@ -15,7 +15,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [x] **Cómo se publica (Enzo).** Resuelto: cada push a `main` publica el sitio en Netlify, con `netlify.toml` (rama `feat/capitulo-1-en-entrega`).
 - [ ] **Node 24 en Netlify (Enzo).** `netlify.toml` fija `NODE_VERSION = "24"`. Los ejemplos de la documentación usan versiones más viejas: mirar en el primer deploy con este archivo que Netlify lo acepte.
 - [ ] **Abril como colaboradora del repo (Enzo)**, para que pueda editar los `.md` desde GitHub.
-- [ ] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada.
+- [x] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada. Resuelto el 17/12: Enzo confirmó que lleva a la portada.
 - [x] **Mergear `dev` a `main` y publicar (Enzo).** Resuelto el 17/12: Enzo mergeó `dev` en `main` con el PR #1 desde GitHub; `main` quedó en `15c9d9e` y el sitio ya muestra el capítulo 1 en `/entrega/1`. Ver la Bitácora.
 - [ ] **Reglas de push a `main` en `.claude/settings.json` (Enzo).** Pasar las seis reglas `git push … main` de `deny` a `ask`, como pide la rama `chore/publicar` (sin mergear). Claude no cambia sus propios permisos: lo hace Enzo. Después se commitea en esa rama, junto con las reglas nuevas de `CLAUDE.md` y `docs/flujo-git.md` (`79f0fb3`), y se mergea a `dev`.
 
@@ -164,7 +164,7 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Qué se publicó.** Enzo mergeó `dev` en `main` con el pull request #1 desde GitHub. `main` quedó en `15c9d9e` ("Merge pull request #1 from EnzoSantoni/dev"), que trae todo lo de `dev` hasta `d29ce9b`: la Fase 1, las correcciones y el primer capítulo en la página de la entrega con `netlify.toml`. Netlify publicó con ese push; Enzo confirmó que el sitio ya muestra el capítulo 1 en `/entrega/1`.
 - **`dev` al día.** `git fetch origin` y `git merge --ff-only origin/main` en `dev`: avance rápido de `d29ce9b` a `15c9d9e`, para que el próximo `git push origin dev:main` no lo rechace.
 - **Las reglas para publicar.** En `chore/publicar` (`79f0fb3`, sin mergear) están las reglas nuevas de `CLAUDE.md` y `docs/flujo-git.md`: `main` solo se toca para publicar, cuando la tarea lo pide, con `git push origin dev:main`. Falta que Enzo pase las seis reglas de push a `main` de `deny` a `ask` en `.claude/settings.json` (Claude no cambia sus propios permisos). Hasta que se mergee esa rama, en `dev` siguen valiendo las reglas viejas.
-- **Pendiente de mirar.** Que Netlify haya buildeado con Node 24 y que `acantilado.netlify.app/capitulo/3` lleve a la portada.
+- **Comprobado.** Enzo confirmó que `acantilado.netlify.app/capitulo/3` lleva a la portada. Falta mirar que Netlify haya buildeado con Node 24.
 
 ## Resumen para la mañana
 
