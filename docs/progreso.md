@@ -29,6 +29,23 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Nadie lo vio todavía: todo se verificó con tests y leyendo el código. Con `npm run dev`, abrir `/`, `/entrega/1`, `/capitulo/3` y el link "Ver todas las noches".
 - [ ] **Crédito "Fotografías: Pexels" (Enzo).** Se sacó de los README porque el sitio nuevo no usa fotos (solo aparecen en `src/legacy/`, `referencia/` y `_anterior/`). Confirmar que no hace falta.
 
+**Fase 2** (spec en `docs/backend.md` y los docs de cada tema; pasos en `docs/plan.md`):
+
+- [ ] **Crear la base en MongoDB Atlas (Enzo).** Un cluster gratis con dos bases, producción y prueba (por ejemplo `acantilado` y `acantilado-prueba`), y un usuario con permiso solo sobre esas dos. En "Network Access" hay que permitir conexiones desde cualquier IP (`0.0.0.0/0`), porque las funciones de Netlify no tienen IP fija; por eso la contraseña del usuario tiene que ser larga. Después, correr `scripts/crear-indices.mjs` en las dos bases y `scripts/migrar-a-base.mjs` primero en prueba y después en producción (paso 2.2).
+- [ ] **Cargar las variables en Netlify (Enzo).** En el panel de Netlify (no en `netlify.toml`): `MONGODB_URI` con un valor para Production (base de producción) y otro para Branch deploys (base de prueba), y `SAL_LIMITES` (un texto largo al azar, distinto en cada uno).
+- [ ] **Activar el deploy de la rama `dev` (Enzo).** En Netlify, "Branch deploys" para `dev`, para que se publique en `dev--acantilado.netlify.app` con su backend y la base de prueba.
+- [ ] **Crear la cuenta de Abril (Enzo).** Correr `scripts/crear-cuenta.mjs` contra producción (y otra contra prueba, para probar) cuando esté el paso 2.2. Claude no escribe contraseñas.
+- [ ] **Textos de los comentarios (Abril).** Están propuestos en `docs/contenido.md` ("Textos fijos nuevos"): el título del formulario, el aviso al mandarlo y los mensajes de error. Confirmarlos o cambiarlos antes del paso 2.7.
+- [ ] **Lista de malas palabras (Enzo y Abril).** La lista propia en castellano de `netlify/lib/malas-palabras.js`: Claude arma una primera versión en el paso 2.7 y la revisan ustedes.
+- [ ] **Lo que eligió Claude en la spec de la Fase 2 (Enzo).** Valores que la tarea no fijaba, elegidos por simples y reversibles, cada uno anotado en su doc:
+  - Acceso (`docs/backend.md`, `docs/panel.md`): bloqueo de 15 minutos después de 5 intentos fallidos; además, 5 intentos de entrar cada 10 minutos por hash; bcrypt con costo 12 (paquete `bcryptjs`); contraseña nueva de 10 caracteres como mínimo; cambiar la contraseña cierra las demás sesiones y deja la actual.
+  - Privacidad y abuso (`docs/backend.md`): el hash de los límites se borra a los 10 minutos ("a los pocos minutos" del pedido); cuerpos de más de 200 KB se rechazan.
+  - Comentarios (`docs/comentarios.md`): nombre de 1 a 60 caracteres y texto de 1 a 2.000; 3 cada 10 minutos por hash; 50 pendientes como mucho por capítulo; en el capítulo, del más viejo al más nuevo; como mucho 6 destacados en la portada, los más recientes primero.
+  - Estadísticas (`docs/estadisticas.md`): "bajó por el texto" = llegó al 25 % del capítulo; el capítulo 1 cuenta sus visitas cuando su texto entra en la pantalla; 120 avisos cada 10 minutos por hash.
+  - Panel (`docs/panel.md`, `docs/backend.md`): autoguardado a los 2 segundos; una versión del historial cada 5 minutos como mucho, las últimas 50; ordenar con botones de subir y bajar; el panel sugiere la lectura a 230 palabras por minuto (la cuenta de la Fase 1).
+  - Desarrollo (`docs/backend.md`): en `npm run dev`, `/api` va por un proxy de Vite a `dev--acantilado.netlify.app`, porque el CLI de Netlify no se usa.
+- [ ] **El pie cuando el capítulo siguiente no está publicado (Enzo y Abril).** La tarea no lo decía. Propuesta en `docs/entrega.md`: en lugar de "Continúa…", una línea en gris sin link (`El capítulo N sale el 15 de febrero` o `El capítulo N todavía no está publicado`), y el fin de la entrega solo en el último capítulo de la entrega. También: el like, los comentarios y el formulario van después del texto y antes de ese pie.
+
 (Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
 
 ## Frenado
@@ -166,9 +183,28 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Las reglas para publicar.** En `chore/publicar` (`79f0fb3`, sin mergear) están las reglas nuevas de `CLAUDE.md` y `docs/flujo-git.md`: `main` solo se toca para publicar, cuando la tarea lo pide, con `git push origin dev:main`. Falta que Enzo pase las seis reglas de push a `main` de `deny` a `ask` en `.claude/settings.json` (Claude no cambia sus propios permisos). Hasta que se mergee esa rama, en `dev` siguen valiendo las reglas viejas.
 - **Comprobado.** Enzo confirmó que `acantilado.netlify.app/capitulo/3` lleva a la portada. Falta mirar que Netlify haya buildeado con Node 24.
 
+### Spec de la Fase 2 (rama `docs/fase-2`)
+
+- **Solo documentación:** no se tocó código ni dependencias.
+- **Docs nuevos:** `docs/backend.md` (dónde corre, las dos bases, la conexión reutilizada, fechas, estados, borrador de cambios, modelo de datos, migración, cada endpoint con lo que recibe y devuelve, seguridad y tests), `docs/panel.md` (pantallas, pensadas para el celular), `docs/comentarios.md` y `docs/estadisticas.md`.
+- **Docs actualizados:** `docs/arquitectura.md` (backend, branch deploy de `dev`, carpetas, rutas `/panel` y `/api`, la capa de contenido que pasa a leer de la API, Google Analytics afuera), `docs/diseno.md` (gris, like, comentarios, campos, panel), `docs/contenido.md` (el contenido sale de la base; textos fijos nuevos), y una sección "Desde la Fase 2" en `docs/portada.md` y `docs/entrega.md`.
+- **Agente `backend`** (Sonnet) y la regla `.claude/rules/backend.md` para `netlify/**` y `tests/backend/**`. `CLAUDE.md` suma los cuatro docs al mapa, el agente a la tabla y el stack de la Fase 2.
+- **`docs/plan.md`:** la Fase 2 en 10 pasos (2.1 a 2.10), en el orden pedido, cada uno con su línea "Test:". Reemplaza las viejas Fase 2 y Fase 3, que ahora entran en esta.
+- **Decisiones técnicas** que la tarea no fijaba: driver oficial `mongodb` sin Mongoose; `bcryptjs` (bcrypt sin compilación nativa); sesión con token al azar guardado como hash en la base, con borrado automático al vencer; `SAL_LIMITES` como segunda variable de entorno, para el hash de los límites; `mongodb-memory-server` para los tests; `GET /api/salud` en el primer paso, para comprobar en `dev--acantilado.netlify.app` que `/api/*` responde antes que la regla de la SPA. Los valores elegidos están en "Esperando a Enzo".
+- **Propuestas para confirmar** (en "Esperando a Enzo"): los textos del formulario de comentarios, la lista de malas palabras y el pie cuando el capítulo siguiente no está publicado.
+- **Revisión.** `revisor` comparó la spec con el pedido: todas las decisiones están, con el mismo sentido. Marcó tres inconsistencias menores (si cambiar la contraseña cierra la sesión actual, el 202 que faltaba en la tabla de códigos y una frase vieja en `docs/arquitectura.md`) y valores elegidos que faltaban en "Esperando a Enzo". Se corrigieron, y se resolvieron sus dudas: el destacado del capítulo 1 enlaza a `/entrega/:n#cap1`, `entrega` es el número y la ruta `orden` de los lugares va antes que `:id`.
+- **PR.** `docs: spec de la Fase 2 (backend, panel, comentarios y estadísticas)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: spec de la Fase 2 (17/12/2026), en `dev` (no publicada; es solo documentación).** Detalle en la Bitácora.
+
+- **Qué hay:** `docs/backend.md`, `docs/panel.md`, `docs/comentarios.md` y `docs/estadisticas.md`, los docs de siempre actualizados, el agente `backend` y la Fase 2 en `docs/plan.md`, en 10 pasos con su test.
+- **Qué necesito de vos antes del paso 2.2:** crear la base en Atlas (dos bases y un usuario), cargar `MONGODB_URI` y `SAL_LIMITES` en Netlify (Production y Branch deploys) y activar el deploy de `dev`. El paso 2.1 no depende de eso.
+- **Qué tenés que confirmar (vos o Abril):** los textos del formulario de comentarios, la lista de malas palabras, el pie cuando el capítulo siguiente no está publicado y los valores que elegí (todo en "Esperando a Enzo").
+- **Sigue pendiente:** `chore/publicar`, sin mergear, espera tu cambio de `.claude/settings.json`.
 
 **Publicado el 17/12/2026:** `main` está en `15c9d9e` (PR #1), con todo lo de `dev`. `dev` quedó en el mismo commit. `chore/publicar` espera el cambio de `.claude/settings.json`.
 

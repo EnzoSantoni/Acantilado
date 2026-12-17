@@ -65,3 +65,36 @@ Título de la pestaña: `Capítulo N · Entrega I · Acantilado`.
 ## Notas
 
 - El texto de los capítulos se renderiza desde Markdown (ver `docs/contenido.md`); nunca como HTML crudo.
+
+## Desde la Fase 2
+
+Todo lo de arriba sigue valiendo; los datos salen de la API (`docs/backend.md`) y se suman los estados, el like y los comentarios.
+
+### Índice de una entrega, según el estado de cada capítulo
+
+- **Publicado:** link normal, como hoy (`Capítulo N` en `acento` y el título si tiene).
+- **El resto**, en gris (`secundario`, #6B625A, también `Capítulo N`), **sin link y sin título**: solo `Capítulo N` y, en la columna del título, el estado:
+  - programado → `Sale el 15 de febrero` (la fecha de Argentina, sin el año);
+  - borrador → `Próximamente`;
+  - pausado → `No disponible por ahora`.
+
+### El primer capítulo en la página de la entrega
+
+Si el primer capítulo **no** se puede leer, la página de la entrega muestra solo la barra, la portadilla y el índice, como en las correcciones de la Fase 1, y su ítem del índice queda en gris sin ancla.
+
+### Al final de cada capítulo
+
+Después del texto, en este orden, antes del pie:
+
+1. **El botón de like** (`docs/estadisticas.md`), centrado, con 48px de aire arriba.
+2. **Los comentarios aprobados** de ese capítulo, si hay, y **el formulario** (`docs/comentarios.md`), con 72px de aire arriba.
+3. **El pie**, como arriba (filete, "Continúa…" o el fin de la entrega y el colofón).
+
+### El pie si el capítulo siguiente no se puede leer
+
+- **"Continúa en el capítulo N →" va solo si el siguiente se puede leer.** Si no, en su lugar va una línea en gris, sin link, con el mismo cuerpo de 17px: `El capítulo N sale el 15 de febrero` si está programado, o `El capítulo N todavía no está publicado` si no.
+- **El fin de la entrega y el colofón van solo en el último capítulo de la entrega**, no en el último publicado.
+
+### Redirecciones
+
+Siguen igual. "No existe" y "no se puede leer" son lo mismo: la API devuelve 404 y la página redirige como hoy (entrega → `/`; capítulo → `/entrega/:n`). Mientras carga, la página no muestra nada que después cambie de lugar; si la API falla, un mensaje (`docs/contenido.md`).

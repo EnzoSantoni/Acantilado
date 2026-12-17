@@ -118,3 +118,29 @@ Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historia
 | Encuentros de lectura, CABA | (sin detalle) | Próximamente |
 
 Cierre de la sección: `Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.`
+
+## Desde la Fase 2
+
+### De dónde sale el contenido
+
+**Todo el contenido sale de la base de datos** (`docs/backend.md`): entregas, capítulos, textos de la portada y lugares. Abril lo escribe y lo edita desde el panel (`docs/panel.md`), no desde GitHub.
+
+- `scripts/migrar-a-base.mjs` lleva lo de hoy (`contenido/entrega-1/*.md`, `src/data/entregas.js` y los textos de la portada de `src/data/textos.js`) a la base **sin cambiar una letra del texto de Abril**, y lo verifica contra los archivos.
+- Después de la migración, `contenido/` queda como archivo de la Entrega I; no se vuelve a leer. `contenido/LEEME.md` pasa a decir eso y a mandar a la guía del panel.
+- **El formato del texto no cambia:** Markdown, cursiva con `*…*`, separador `***` con una línea en blanco antes y otra después, párrafos separados por una línea en blanco. El editor del panel escribe exactamente eso.
+- Los textos que **no** son de Abril (rótulos, botones, mensajes) siguen en `src/data/textos.js`.
+- Las fechas las carga Abril en hora de Argentina y se muestran sin el año cuando es una fecha corta (`Sale el 15 de febrero`).
+
+### Textos fijos nuevos
+
+Propuesta para la Fase 2 (los textos marcados con "a confirmar" están en "Esperando a Enzo" en `docs/progreso.md`):
+
+- Estados en gris: `Sale el {día} de {mes}` · `Próximamente` · `No disponible por ahora` · `Todavía no publicada` (como hoy).
+- Pie de un capítulo cuyo siguiente no se puede leer: `El capítulo {N} sale el {día} de {mes}` · `El capítulo {N} todavía no está publicado`.
+- Portada, sección de destacados: `Lo que dicen los lectores`.
+- Comentarios, rótulo de la sección: `Comentarios`.
+- Formulario (a confirmar): título `Dejale un comentario a Abril`; campos `Nombre o seudónimo` y `Comentario`; botón `Enviar`.
+- Aviso al mandarlo (a confirmar): `Gracias. Tu comentario va a aparecer acá cuando Abril lo apruebe.`
+- Errores del formulario (a confirmar): `Revisá el nombre y el comentario: no pueden quedar vacíos ni ser tan largos.` · `Tu comentario tiene palabras que no se publican. Revisalo y probá de nuevo.` · `Mandaste varios comentarios seguidos. Probá de nuevo en unos minutos.` · `No se pudo mandar. Probá de nuevo en un rato.`
+- Like, etiqueta accesible: `Me gustó este capítulo`.
+- Si la API falla al cargar una página: `No se pudo cargar. Probá de nuevo en un rato.`
