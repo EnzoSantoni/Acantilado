@@ -16,7 +16,8 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Node 24 en Netlify (Enzo).** `netlify.toml` fija `NODE_VERSION = "24"`. Los ejemplos de la documentación usan versiones más viejas: mirar en el primer deploy con este archivo que Netlify lo acepte.
 - [ ] **Abril como colaboradora del repo (Enzo)**, para que pueda editar los `.md` desde GitHub.
 - [ ] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada.
-- [ ] **Mergear `dev` a `main` y publicar (Enzo)**, antes del sábado 19. El 17/12 a las 11:52 `main` se adelantó hasta `dev` en `b6cfce4` (las correcciones) y se subió; lo del primer capítulo en la entrega y `netlify.toml` quedaron después, en `dev`.
+- [x] **Mergear `dev` a `main` y publicar (Enzo).** Resuelto el 17/12: Enzo mergeó `dev` en `main` con el PR #1 desde GitHub; `main` quedó en `15c9d9e` y el sitio ya muestra el capítulo 1 en `/entrega/1`. Ver la Bitácora.
+- [ ] **Reglas de push a `main` en `.claude/settings.json` (Enzo).** Pasar las seis reglas `git push … main` de `deny` a `ask`, como pide la rama `chore/publicar` (sin mergear). Claude no cambia sus propios permisos: lo hace Enzo. Después se commitea en esa rama, junto con las reglas nuevas de `CLAUDE.md` y `docs/flujo-git.md` (`79f0fb3`), y se mergea a `dev`.
 
 - [x] **Permisos de los comandos en Windows (Enzo).** Resuelto el 17/12: `.claude/settings.json` tiene reglas para Bash y para PowerShell, y `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. Ver la Bitácora.
 - [ ] **`gh` no está instalado (Enzo).** `gh auth status` da `gh: command not found` (tampoco está en `C:\Program Files\GitHub CLI`). Según `docs/flujo-git.md` no se instala: cada paso se mergea en local a `dev` con `--no-ff` y se suben las ramas. **Los pull requests quedan para abrir a mano** (o para ignorar, porque ya van a estar mergeados en `dev`).
@@ -158,11 +159,20 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `npm test` 168/168 en 18 archivos, lint y build pasan; `dist/_redirects` igual. No se miró en un navegador.
 - **PR.** `feat: el primer capítulo en la página de la entrega y configuración de Netlify`, para abrir a mano; mergeado en local a `dev`.
 
+### Publicación del 17/12/2026
+
+- **Qué se publicó.** Enzo mergeó `dev` en `main` con el pull request #1 desde GitHub. `main` quedó en `15c9d9e` ("Merge pull request #1 from EnzoSantoni/dev"), que trae todo lo de `dev` hasta `d29ce9b`: la Fase 1, las correcciones y el primer capítulo en la página de la entrega con `netlify.toml`. Netlify publicó con ese push; Enzo confirmó que el sitio ya muestra el capítulo 1 en `/entrega/1`.
+- **`dev` al día.** `git fetch origin` y `git merge --ff-only origin/main` en `dev`: avance rápido de `d29ce9b` a `15c9d9e`, para que el próximo `git push origin dev:main` no lo rechace.
+- **Las reglas para publicar.** En `chore/publicar` (`79f0fb3`, sin mergear) están las reglas nuevas de `CLAUDE.md` y `docs/flujo-git.md`: `main` solo se toca para publicar, cuando la tarea lo pide, con `git push origin dev:main`. Falta que Enzo pase las seis reglas de push a `main` de `deny` a `ask` en `.claude/settings.json` (Claude no cambia sus propios permisos). Hasta que se mergee esa rama, en `dev` siguen valiendo las reglas viejas.
+- **Pendiente de mirar.** Que Netlify haya buildeado con Node 24 y que `acantilado.netlify.app/capitulo/3` lleve a la portada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
 
-**Actualización: el primer capítulo en la página de la entrega (17/12/2026), ya en `dev` (no en `main`).** Detalle en la Bitácora.
+**Publicado el 17/12/2026:** `main` está en `15c9d9e` (PR #1), con todo lo de `dev`. `dev` quedó en el mismo commit. `chore/publicar` espera el cambio de `.claude/settings.json`.
+
+**Actualización: el primer capítulo en la página de la entrega (17/12/2026), publicado con el PR #1.** Detalle en la Bitácora.
 
 - **`/entrega/1`** muestra la portadilla, el índice y debajo el capítulo 1 completo, que cierra con "Continúa en el capítulo 2 →", como `Lectura.dc.html`. "Capítulo 1" del índice baja hasta él; `/entrega/1/capitulo/1` lleva a `/entrega/1`. Los capítulos 2 y 3 siguen en sus páginas, sin cambios. `/capitulo/3` sigue llevando a la portada.
 - **Netlify.** `netlify.toml` y el badge en los README. Mirá en el primer deploy que Netlify acepte Node 24.
