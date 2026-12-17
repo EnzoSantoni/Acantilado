@@ -12,6 +12,11 @@ function renderPortada() {
   )
 }
 
+function listaIndice() {
+  const h = screen.getByRole('heading', { level: 2, name: 'Las entregas' })
+  return within(h.closest('section')).getByRole('list')
+}
+
 describe('textos.js: índice (spec)', () => {
   it('textos nuevos exactos', () => {
     expect(textos.entregasTitulo).toBe('Las entregas')
@@ -28,7 +33,7 @@ describe('Portada: índice de entregas', () => {
 
   it('tiene tres filas con romanos I, II y III', () => {
     renderPortada()
-    const items = within(screen.getByRole('list')).getAllByRole('listitem')
+    const items = within(listaIndice()).getAllByRole('listitem')
     expect(items).toHaveLength(3)
     expect(items[0]).toHaveTextContent('I')
     expect(within(items[1]).getByText('II')).toBeInTheDocument()
@@ -53,7 +58,7 @@ describe('Portada: índice de entregas', () => {
 
   it('II y III no son links y dicen "Todavía no publicada" con su mes', () => {
     renderPortada()
-    const items = within(screen.getByRole('list')).getAllByRole('listitem')
+    const items = within(listaIndice()).getAllByRole('listitem')
     for (const [i, mes, rango] of [
       [1, 'Febrero', 'Capítulos 4 a 6'],
       [2, 'Marzo', 'Capítulos 7 a 9'],
