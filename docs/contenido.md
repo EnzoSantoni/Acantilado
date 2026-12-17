@@ -98,7 +98,7 @@ Una guía corta, en palabras simples, sin jerga: dónde están los capítulos, c
 | II | (sin título) | `proxima` | Febrero | Capítulos 4 a 6 |
 | III | (sin título) | `proxima` | Marzo | Capítulos 7 a 9 |
 
-Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los "10 minutos de lectura" se calcularon con el texto del sitio viejo (unas 2.300 palabras); con el texto de la maqueta hay que recontarlos, y si cambian lo decide Abril.
+Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los "10 minutos de lectura" siguen valiendo con el texto de la maqueta: 2.286 palabras, unos 9,9 minutos a 230 palabras por minuto.
 
 ### Entrega I: fin de la entrega (`cierre`)
 
