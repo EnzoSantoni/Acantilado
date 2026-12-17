@@ -1,6 +1,6 @@
 # Páginas de una entrega (`/entrega/:n` y `/entrega/:n/capitulo/:c`)
 
-Una entrega tiene dos clases de página: la **portada de la entrega** (`/entrega/:n`), con la portadilla y el índice, y una **página por capítulo** (`/entrega/:n/capitulo/:c`). El texto de cada capítulo se lee en su propia página, no en un solo scroll.
+Una entrega tiene dos clases de página: la **página de la entrega** (`/entrega/:n`), con la portadilla, el índice y **el primer capítulo completo**, como en `docs/boceto/Lectura.dc.html`; y una **página por cada capítulo siguiente** (`/entrega/:n/capitulo/:c`, del segundo en adelante). Cada capítulo tiene una sola página.
 
 Contenedor de las dos: ancho máximo 620px, padding 72px 24px. Textos exactos en `docs/contenido.md`.
 
@@ -8,6 +8,7 @@ Redirecciones:
 
 - Si `n` no existe o la entrega no está publicada, las dos páginas redirigen a `/`.
 - Si `c` no es un capítulo de esa entrega, la página de capítulo redirige a `/entrega/:n`.
+- Si `c` es el **primer** capítulo de la entrega (`/entrega/1/capitulo/1`), también redirige a `/entrega/:n`: ese capítulo vive en la página de la entrega.
 - La ruta de capítulo **no puede empezar con `/capitulo/`**: esa es la ruta de los QR viejos, que redirige a la portada (ver `docs/arquitectura.md`).
 
 Al pasar de una página a otra, la vista arranca arriba de todo.
@@ -19,7 +20,7 @@ Al pasar de una página a otra, la vista arranca arriba de todo.
 - izquierda: link `← Acantilado` (16px) a `/`;
 - derecha: `Entrega I`, en versalitas con letter-spacing 0.2em.
 
-## Portada de la entrega (`/entrega/:n`)
+## Página de la entrega (`/entrega/:n`)
 
 De arriba abajo:
 
@@ -30,13 +31,14 @@ De arriba abajo:
    - `Publicada el 19 de diciembre de 2026`: 15px, letter-spacing 0.14em, mayúsculas, #6B625A.
 3. **Índice de los capítulos de esta entrega**, entre dos filetes, con padding 24px arriba y abajo:
    - rótulo `En esta entrega`, en versalitas con letter-spacing 0.2em;
-   - un ítem por capítulo, 19px, que es un link (`Link` del router) a la página del capítulo (`/entrega/1/capitulo/1`, `/entrega/1/capitulo/2`…): `Capítulo N` en una columna fija de 100px, color #8A4F14, y al lado el título si tiene.
-
-Esta página **no** muestra el texto de los capítulos, ni el fin de la entrega, ni el colofón.
+   - un ítem por capítulo, 19px: `Capítulo N` en una columna fija de 100px, color #8A4F14, y al lado el título si tiene;
+   - el ítem del **primer** capítulo baja hasta él en esta misma página (ancla `#cap1`); los demás son links (`Link` del router) a sus páginas (`/entrega/1/capitulo/2`, `/entrega/1/capitulo/3`…).
+4. **El primer capítulo, completo**, en una sección con `id="cap1"`: la apertura, el texto y el pie, con los mismos valores que la página de un capítulo (abajo). La única diferencia: acá el número del capítulo es un `<h2>`, porque el `<h1>` de esta página es el título de la entrega. Al saltar al ancla, el número no puede quedar pegado al borde de arriba (`scroll-margin-top`).
+   - Su pie es `Continúa en el capítulo 2 →`, a `/entrega/1/capitulo/2`. Si la entrega tuviera un solo capítulo, su pie sería el fin de la entrega y el colofón.
 
 Título de la pestaña: `Entrega I · Acantilado`.
 
-## Página de un capítulo (`/entrega/:n/capitulo/:c`)
+## Página de un capítulo (`/entrega/:n/capitulo/:c`, del segundo en adelante)
 
 De arriba abajo:
 

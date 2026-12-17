@@ -36,12 +36,12 @@ referencia/                material del sitio viejo (Canva)
 | Ruta | Qué hace |
 |---|---|
 | `/` | Portada |
-| `/entrega/:n` | Portada de la entrega: portadilla e índice de capítulos (sin el texto). Si `n` no existe o no está publicada, redirige a `/` |
-| `/entrega/:n/capitulo/:c` | Un capítulo de la entrega, en su propia página. Si la entrega no existe o no está publicada, redirige a `/`; si `c` no es un capítulo de esa entrega, a `/entrega/:n` |
+| `/entrega/:n` | Página de la entrega: portadilla, índice de capítulos y el primer capítulo completo. Si `n` no existe o no está publicada, redirige a `/` |
+| `/entrega/:n/capitulo/:c` | Un capítulo de la entrega, del segundo en adelante, en su propia página. Si la entrega no existe o no está publicada, redirige a `/`; si `c` no es un capítulo de esa entrega, o es el primero (que vive en `/entrega/:n`), a `/entrega/:n` |
 | `/capitulo/:numero` | Ruta de los QR viejos: redirige a `/` |
 | cualquier otra | Redirige a `/` |
 
-La ruta de los capítulos va anidada en la entrega y **nunca empieza con `/capitulo/`**: ese prefijo es de los QR viejos y la regla de `_redirects` lo manda a la portada. Esa regla no se toca. Al cambiar de página, la vista arranca arriba de todo. Detalle de las páginas en `docs/entrega.md`.
+La ruta de los capítulos va anidada en la entrega y **nunca empieza con `/capitulo/`**: ese prefijo es de los QR viejos y la regla de `_redirects` lo manda a la portada. Esa regla no se toca. Al cambiar de página, la vista arranca arriba de todo (salvo si la URL trae un ancla, como `/#calle` o `#cap1`). Detalle de las páginas en `docs/entrega.md`.
 
 ## Redirección de los QR viejos (dos capas)
 
