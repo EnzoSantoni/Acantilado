@@ -20,6 +20,8 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [x] **Permisos de los comandos en Windows (Enzo).** Resuelto el 17/12: `.claude/settings.json` tiene reglas para Bash y para PowerShell, y `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. Ver la Bitácora.
 - [ ] **`gh` no está instalado (Enzo).** `gh auth status` da `gh: command not found` (tampoco está en `C:\Program Files\GitHub CLI`). Según `docs/flujo-git.md` no se instala: cada paso se mergea en local a `dev` con `--no-ff` y se suben las ramas. **Los pull requests quedan para abrir a mano** (o para ignorar, porque ya van a estar mergeados en `dev`).
 
+- [ ] **Vulnerabilidades de `npm audit` (Enzo).** Después del paso 2, `npm audit` informa 11 (4 moderate, 5 high, 2 critical); ya había avisos con las dependencias del sitio viejo, antes de instalar Vitest. No se corrió `npm audit fix` porque puede cambiar versiones de dependencias. Conviene mirarlo con calma, sin apuro antes del 19 (lo que viaja al navegador es solo el bundle).
+
 (Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
 
 ## Frenado
@@ -68,6 +70,14 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Decisiones técnicas.** Se mantuvo la estructura relativa dentro de `legacy/`, así que ningún import interno cambió. Se agregó ya la ruta `*` → `/`, que define `docs/arquitectura.md`. `src/legacy/App.jsx` y `src/legacy/index.css` figuran en Git como archivos nuevos y no como rename, porque los originales se reescribieron en el mismo commit; el resto conserva el historial.
 - **Verificación.** `tester`: PASA (lint y build; ningún archivo fuera de `legacy/` importa de `legacy/`). `revisor`: sin diferencias.
 - **PR.** `chore: mover el sitio viejo a src/legacy`, para abrir a mano (sin `gh`); mergeado en local a `dev` con `--no-ff`.
+
+### Paso 2 · Tests automáticos (rama `chore/tests`)
+
+- **Qué se hizo (`tester`).** `investigador` buscó en el registry de npm y en vitest.dev las versiones compatibles con Vite 8 y React 19. Se instalaron como devDependencies `vitest` 5.1.2 (peer `vite ^8.0.0`), `jsdom` 31.3.0, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2 y `@testing-library/jest-dom` 8.0.0. Script `"test": "vitest run"`.
+- **Decisiones técnicas.** Se usó **Vitest** (no hizo falta el plan B de scripts de Node). La config va en el bloque `test` de `vite.config.js` (importa `defineConfig` de `vitest/config`), con `environment: 'jsdom'`, `setupFiles: ['./tests/setup.js']` e `include: ['tests/**/*.test.{js,jsx}']`. Sin `globals`: el setup registra `afterEach(cleanup)` e importa `@testing-library/jest-dom/vitest`.
+- **Tests.** `tests/app.test.jsx`: `/` renderiza el `<h1>`; `/capitulo/1`, `/capitulo/3` y una ruta inexistente terminan en `/` (con `MemoryRouter`).
+- **Verificación.** `npm test` 4/4, lint y build pasan. `revisor`: sin diferencias.
+- **PR.** `chore: tests automáticos`, para abrir a mano; mergeado en local a `dev`.
 
 ## Resumen para la mañana
 
