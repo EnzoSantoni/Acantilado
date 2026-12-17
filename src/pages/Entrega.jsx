@@ -4,6 +4,7 @@ import { getEntrega } from "../contenido/index.js";
 import BarraSuperior from "../components/BarraSuperior";
 import Portadilla from "../components/Portadilla";
 import IndiceCapitulos from "../components/IndiceCapitulos";
+import Capitulo from "../components/Capitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
 
@@ -34,7 +35,10 @@ function Entrega() {
             fecha={entrega.fecha}
           />
           <IndiceCapitulos capitulos={entrega.capitulos} />
-          {/* Parte 2: capítulos (secciones con id="capN"). Parte 3: fin de la entrega y colofón. */}
+          {entrega.capitulos.map((c, i) => (
+            <Capitulo key={c.numero} {...c} primero={i === 0} />
+          ))}
+          {/* Parte 3: fin de la entrega y colofón. */}
         </div>
       </main>
     </>
