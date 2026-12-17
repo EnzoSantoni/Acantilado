@@ -20,6 +20,8 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [x] **Permisos de los comandos en Windows (Enzo).** Resuelto el 17/12: `.claude/settings.json` tiene reglas para Bash y para PowerShell, y `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. Ver la Bitácora.
 - [ ] **`gh` no está instalado (Enzo).** `gh auth status` da `gh: command not found` (tampoco está en `C:\Program Files\GitHub CLI`). Según `docs/flujo-git.md` no se instala: cada paso se mergea en local a `dev` con `--no-ff` y se suben las ramas. **Los pull requests quedan para abrir a mano** (o para ignorar, porque ya van a estar mergeados en `dev`).
 
+- [ ] **Si Abril reemplaza el texto de un capítulo (Abril).** Cada `***` necesita una línea en blanco antes y otra después. En el capítulo 2 del sitio viejo había uno pegado al texto y la migración le agregó la línea en blanco (fue el único cambio).
+- [ ] **Botones de GitHub en `contenido/LEEME.md` (Enzo).** La guía nombra los botones en inglés ("Edit this file", "Propose changes"). Confirmar que coinciden con lo que ve Abril.
 - [ ] **Vulnerabilidades de `npm audit` (Enzo).** Después del paso 2, `npm audit` informa 11 (4 moderate, 5 high, 2 critical); ya había avisos con las dependencias del sitio viejo, antes de instalar Vitest. No se corrió `npm audit fix` porque puede cambiar versiones de dependencias. Conviene mirarlo con calma, sin apuro antes del 19 (lo que viaja al navegador es solo el bundle).
 
 (Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
@@ -78,6 +80,15 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Tests.** `tests/app.test.jsx`: `/` renderiza el `<h1>`; `/capitulo/1`, `/capitulo/3` y una ruta inexistente terminan en `/` (con `MemoryRouter`).
 - **Verificación.** `npm test` 4/4, lint y build pasan. `revisor`: sin diferencias.
 - **PR.** `chore: tests automáticos`, para abrir a mano; mergeado en local a `dev`.
+
+### Paso 3 · Contenido (rama `feat/contenido`)
+
+- **Parte 1, migración (`contenido`).** `scripts/migrar-capitulos.mjs` lee `src/legacy/data/chapters.js` como texto, extrae `parrafos` de los capítulos 1 a 3, pasa CRLF a LF, recorta solo el principio y el final, escribe `contenido/entrega-1/capitulo-{1,2,3}.md` y verifica la igualdad. **Única transformación:** en el capítulo 2 se agregó una línea en blanco después de un `***` que estaba pegado al texto siguiente (`docs/contenido.md` pide línea en blanco antes y después). Los espacios al final de línea, comillas, rayas y cursivas quedaron tal cual. No hubo que escapar ninguna línea. Se instalaron `react-markdown` ^10.1.0 y `remark-breaks` ^4.0.0.
+- **Parte 2, metadatos y capa (`contenido`).** `src/data/entregas.js` (`entregas` y `lugares`), `src/data/textos.js` (textos fijos) y `src/contenido/index.js` con `getEntregas()` y `getEntrega(n)`. Lee los `.md` con `import.meta.glob('/contenido/entrega-*/*.md', { query: '?raw', import: 'default', eager: true })` y devuelve el texto con LF (el repo tiene `core.autocrlf`). `getEntrega` acepta el número como string.
+- **Parte 3, validación y guía (`contenido`).** `scripts/validar-contenido.mjs` en `"prebuild"`: frena el build si falta o está vacío un `.md`, si se repite un número de entrega o de capítulo, si un estado no es `publicada`/`proxima`/`sin-escribir` o si una entrega publicada no tiene capítulos. Acepta un archivo de datos alternativo (primer argumento o `VALIDAR_ENTREGAS`) para probarlo sin tocar el repo. `contenido/LEEME.md`: guía para Abril.
+- **Decisiones técnicas.** Los textos fijos van en un archivo aparte, `src/data/textos.js` (la arquitectura permite elegir). El párrafo del concepto guarda `*Acantilado*` como Markdown: la portada lo tiene que renderizar con `react-markdown`.
+- **Verificación.** `tester` PASA en las tres partes; el test de migración compara de forma independiente contra el sitio viejo (incluidos los espacios al final de línea). `npm test` 25/25, lint y build pasan. `revisor`: sin diferencias.
+- **PR.** `feat: capa de contenido con capítulos en Markdown`, para abrir a mano; mergeado en local a `dev`.
 
 ## Resumen para la mañana
 
