@@ -24,6 +24,9 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Botones de GitHub en `contenido/LEEME.md` (Enzo).** La guía nombra los botones en inglés ("Edit this file", "Propose changes"). Confirmar que coinciden con lo que ve Abril.
 - [ ] **Vulnerabilidades de `npm audit` (Enzo).** Después del paso 2, `npm audit` informa 11 (4 moderate, 5 high, 2 critical); ya había avisos con las dependencias del sitio viejo, antes de instalar Vitest. No se corrió `npm audit fix` porque puede cambiar versiones de dependencias. Conviene mirarlo con calma, sin apuro antes del 19 (lo que viaja al navegador es solo el bundle).
 
+- [ ] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Nadie lo vio todavía: todo se verificó con tests y leyendo el código. Con `npm run dev`, abrir `/`, `/entrega/1`, `/capitulo/3` y el link "Ver todas las noches".
+- [ ] **Crédito "Fotografías: Pexels" (Enzo).** Se sacó de los README porque el sitio nuevo no usa fotos (solo aparecen en `src/legacy/`, `referencia/` y `_anterior/`). Confirmar que no hace falta.
+
 (Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
 
 ## Frenado
@@ -124,13 +127,30 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA en las tres partes (`tests/entrega-*.test.jsx`, incluido un capítulo simulado con `<script>` y `<b>` que no se renderizan). `npm test` 125/125, lint y build pasan. `revisor`: sin diferencias. No se miró en un navegador.
 - **PR.** `feat: página de entrega con lectura continua`, para abrir a mano; mergeado en local a `dev`.
 
+### Paso 8 · Cierre de la fase (rama `chore/cierre-fase-1`)
+
+- **Pasada de celular y accesibilidad (`frontend`).** Revisó el código y las clases de la portada, la entrega y todos los componentes (sin navegador). No encontró problemas reales: nada desborda a 360px por las medidas, todos los links y botones tienen 44px, foco visible global, un solo `<h1>` por página y `<h2>` sin saltos, links reales, `lang="es"`, sin grises más claros que `secundario` ni `opacity`. No se cambió código.
+- **Observaciones que quedaron como están** (`revisor`: ninguna contradice la spec): el `<h2>` de cada capítulo es solo el número (la sección tiene `aria-label="Capítulo N"`); el botón de Instagram abre una pestaña nueva sin avisarlo (el texto del botón lo fija la spec); las filas publicadas del índice no cambian de color en hover (la spec da hover a "los links" y no a las filas).
+- **README (`frontend`).** `README.md` y `README.es.md` reescritos para el sitio nuevo: qué es, cómo se edita el texto (`contenido/LEEME.md`), comandos, build en `dist/` con `_redirects` (sin decir cómo se publica), la redirección de los QR viejos y "La versión anterior" (el recorrido de QR, código en `src/legacy/`). Se sacaron las secciones del sitio viejo, incluido el crédito "Fotografías: Pexels".
+- **Verificación.** `tester`: suite completa PASA, lint y build, `npm test` 133/133 en 15 archivos, sin tests salteados (incluido `dist/_redirects`); nuevo `tests/readme.test.js`. `revisor`: sin diferencias en el paso 8 ni en los pasos 0 a 7.
+- **PR.** `chore: cierre de la fase 1`, para abrir a mano; mergeado en local a `dev`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
 
-- Qué quedó hecho: casi nada. Se leyeron `CLAUDE.md`, `progreso.md`, `plan.md` y `flujo-git.md`, y se comprobó con `git status` que solo hay archivos de contexto sin commitear, como esperaba el paso 0. No hay ramas, commits, push ni PR nuevos, y `main` no se tocó.
-- Cómo verlo: no hay nada para ver todavía. Este archivo no está commiteado: está en la copia de trabajo, junto con el resto de `docs/`.
-- Qué necesita tu OK (resumen de "Esperando a Enzo"):
-  - Lo que destraba la noche: arreglar los permisos para que los comandos se puedan ejecutar con PowerShell, con reglas `PowerShell(...)` o pasando a Bash (detalle en "Frenado").
-  - Lo que ya estaba anotado: el texto final y los títulos de Abril, las entregas sin escribir, la línea de "Dónde salió a la calle", las métricas, los QR, cómo se publica, Abril como colaboradora, la prueba en Netlify y el merge a `main` antes del sábado 19.
-- Qué no se pudo hacer y por qué: toda la Fase 1, del paso 0 al 8. El trabajo frenó en el primer comando de escritura (`git switch -c dev`), porque la herramienta PowerShell no tiene permiso en modo "don't ask". Con eso arreglado, la próxima sesión puede arrancar desde el paso 0 tal como está en el plan. Ojo con el plazo: el sábado 19 es en dos días.
+Sesión del 17/12/2026 (la segunda; la primera frenó por permisos, ver la Bitácora).
+
+- **Qué quedó hecho: la Fase 1 completa, pasos 0 a 8.** Cada paso en su rama, parte por parte, con `tester` en PASA antes de cada commit y `revisor` sin diferencias antes de cada merge. Todo está en `dev` (local y en GitHub); `main` no se tocó y no se publicó nada.
+  - El sitio viejo está en `src/legacy/`, sin rutas.
+  - El texto de los capítulos 1 a 3 está en `contenido/entrega-1/*.md`, idéntico al del sitio viejo salvo una línea en blanco después del `***` del capítulo 2 (la pide el formato). El build se frena si falta un `.md`.
+  - Portada (`/`) y entrega (`/entrega/1`) según la spec; `/capitulo/*` y cualquier otra ruta llevan a la portada (en `_redirects`, con 302, y en React Router).
+  - 133 tests automáticos con Vitest; `npm run lint`, `npm run build` y `npm test` pasan.
+  - README en los dos idiomas, al sitio nuevo.
+- **Cómo verlo.** `git switch dev`, `npm install` y `npm run dev`, y abrir `/`, `/entrega/1` y `/capitulo/3`. **Nadie lo miró en un navegador todavía**: conviene hacerlo antes de publicar, sobre todo con el celular o a 360px. El detalle de cada paso está en la Bitácora.
+- **Los pull requests.** `gh` no está instalado, así que, como pide `docs/flujo-git.md`, cada paso se mergeó en local a `dev` con `--no-ff` y se subieron las ramas. No hay PR abiertos: si los querés como registro, se pueden abrir a mano desde las ramas (`chore/contexto-claude`, `chore/legacy`, `chore/tests`, `feat/contenido`, `feat/base-visual`, `feat/rutas-qr`, `feat/portada`, `feat/entrega`, `chore/cierre-fase-1`), aunque ya van a figurar como mergeadas en `dev`.
+- **Qué necesita tu OK (resumen de "Esperando a Enzo").**
+  - Antes del sábado 19: mirar el sitio en un navegador; ver en Netlify cómo se publica; mergear `dev` a `main` y publicar; después, probar `acantilado.netlify.app/capitulo/3`.
+  - De Abril: el texto final de los capítulos 1 a 3 (los `.md` son los del sitio viejo), los títulos de los capítulos 1 y 3, si van entregas "todavía no escritas" y la línea de introducción de "Dónde salió a la calle".
+  - Tuyas, sin apuro: métricas y privacidad (Google Analytics y GoatCounter siguen en `index.html`), qué QR se escanea, Abril como colaboradora, los nombres de los botones de GitHub en `contenido/LEEME.md`, el crédito de Pexels, instalar `gh` si querés PR automáticos y las 11 vulnerabilidades de `npm audit`.
+- **Qué no se pudo hacer y por qué.** Nada de la Fase 1 quedó sin hacer. Lo único que no se verificó es lo que necesita un navegador (cómo se ve) y la redirección real de Netlify, que se comprueba recién después de publicar.
