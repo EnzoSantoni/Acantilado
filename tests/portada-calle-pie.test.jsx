@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import Portada from '../src/pages/Portada.jsx'
+import { textos } from '../src/data/textos.js'
+import { getLugares } from '../src/contenido/index.js'
+
+function renderPortada() {
+  return render(
+    <MemoryRouter>
+      <Portada />
+    </MemoryRouter>,
+  )
+}
+
+const URL_IG = 'https://www.instagram.com/abby.escritora_acantilado/'
+
+describe('Portada: caja de Instagram', () => {
+  it('título y párrafo exactos', () => {
+    renderPortada()
+    expect(screen.getByRole('heading', { level: 2, name: 'Cómo enterarte de la próxima' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Aviso cada entrega nueva por Instagram, y ahí voy contando cómo avanza lo que falta escribir.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('hay un solo botón de Instagram, con el link correcto y pestaña nueva', () => {
+    renderPortada()
+    const links = screen.getAllByRole('link').filter((a) => /instagram/i.test(a.getAttribute('href')))
+    expect(links).toHaveLength(1)
+    expect(links[0]).toHaveAttribute('href', URL_IG)
+    expect(links[0]).toHaveAttribute('target', '_blank')
+    expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(links[0]).toHaveTextContent('@abby.escritora_acantilado en Instagram')
+  })
+
+  it('no hay formulario de mail', () => {
+    const { container } = renderPortada()
+    expect(container.querySelector('form')).toBeNull()
+    expect(container.querySelector('input')).toBeNull()
+  })
+})
+
+describe('Portada: Dónde salió a la calle', () => {
+  it('título y sección con id="calle"', () => {
+    const { container } = renderPortada()
+    const h = screen.getByRole('heading', { level: 2, name: 'Dónde salió a la calle' })
+    expect(h).toBeInTheDocument()
+    const seccion = container.querySelector('#calle')
+    expect(seccion).not.toBeNull()
+    expect(seccion).toContainElement(h)
+  })
+
+  it('tres lugares con detalle y fecha exactos', () => {
+    const { container } = renderPortada()
+    const items = within(container.querySelector('#calle')).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('Palermo y Belgrano')
+    expect(items[0]).toHaveTextContent('Códigos QR pegados en la calle')
+    expect(items[0]).toHaveTextContent('Nov 2026')
+    expect(items[1]).toHaveTextContent('Noche de las Librerías, avenida Corrientes')
+    expect(items[1]).toHaveTextContent('Entrega I · hojas numeradas 1 a 200')
+    expect(items[1]).toHaveTextContent('19 dic 2026')
+    expect(items[2]).toHaveTextContent('Encuentros de lectura, CABA')
+    expect(items[2]).toHaveTextContent('Próximamente')
+    expect(items[2].textContent).toBe('Encuentros de lectura, CABAPróximamente')
+  })
+
+  it('sin números romanos y sin links en las filas', () => {
+    const { container } = renderPortada()
+    const calle = container.querySelector('#calle')
+    expect(within(calle).queryByRole('link')).toBeNull()
+    for (const it of within(calle).getAllByRole('listitem')) {
+      expect(it.textContent).not.toMatch(/^(I|II|III)(?![a-zA-Záéíóú])/)
+    }
+  })
+
+  it('línea de cierre exacta', () => {
+    renderPortada()
+    expect(
+      screen.getByText(
+        'Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('no aparece la introducción del boceto', () => {
+    const { container } = renderPortada()
+    expect(container.textContent).not.toMatch(/se reparte en mano/i)
+  })
+})
+
+describe('Portada: pie y estructura', () => {
+  it('pie con el texto exacto', () => {
+    renderPortada()
+    const pie = screen.getByRole('contentinfo')
+    expect(pie.textContent).toBe('Registrada en la Dirección Nacional del Derecho de Autor.')
+  })
+
+  it('un solo h1 y dos listas', () => {
+    renderPortada()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getAllByRole('list')).toHaveLength(2)
+  })
+
+  it('no aparece "sorteo"', () => {
+    const { container } = renderPortada()
+    expect(container.textContent).not.toMatch(/sorteo/i)
+  })
+})
+
+describe('Capa de contenido: lugares', () => {
+  it('getLugares() devuelve los tres', () => {
+    const l = getLugares()
+    expect(l).toHaveLength(3)
+    expect(l.map((x) => x.lugar)).toEqual([
+      'Palermo y Belgrano',
+      'Noche de las Librerías, avenida Corrientes',
+      'Encuentros de lectura, CABA',
+    ])
+    expect(l[2].detalle).toBeFalsy()
+  })
+
+  it('textos fijos exactos', () => {
+    expect(textos.lugaresTitulo).toBe('Dónde salió a la calle')
+    expect(textos.pieDerechoAutor).toBe('Registrada en la Dirección Nacional del Derecho de Autor.')
+    expect(textos.instagramUrl).toBe(URL_IG)
+  })
+
+  it('ningún componente ni página importa data/entregas directo', () => {
+    const archivos = []
+    const recorrer = (dir) => {
+      for (const n of readdirSync(dir)) {
+        const p = join(dir, n)
+        if (statSync(p).isDirectory()) recorrer(p)
+        else if (/\.jsx?$/.test(n)) archivos.push(p)
+      }
+    }
+    recorrer('src/components')
+    recorrer('src/pages')
+    expect(archivos.length).toBeGreaterThan(0)
+    for (const f of archivos) {
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/data\/entregas/)
+    }
+  })
+})

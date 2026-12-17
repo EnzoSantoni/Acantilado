@@ -1,4 +1,4 @@
-import { entregas } from "../data/entregas.js";
+import { entregas, lugares } from "../data/entregas.js";
 
 // Vite 8: query '?raw' + import 'default' devuelve el texto de cada archivo.
 const archivos = import.meta.glob("/contenido/entrega-*/*.md", {
@@ -26,4 +26,8 @@ export function getEntrega(numero) {
   });
 
   return { ...entrega, capitulos };
+}
+
+export function getLugares() {
+  return lugares;
 }

@@ -1,6 +1,8 @@
 // Textos fijos del sitio (copiados de docs/contenido.md). Los párrafos con *…* van en Markdown.
 export const textos = {
+  lineaSuperior: "Novela por entregas · Buenos Aires · 2026",
   autora: "Abril Novoa",
+  frase: "Una novela que se publica por entregas, mientras se escribe.",
   instagramUrl: "https://www.instagram.com/abby.escritora_acantilado/",
   instagramBoton: "@abby.escritora_acantilado en Instagram",
   pieDerechoAutor: "Registrada en la Dirección Nacional del Derecho de Autor.",
@@ -13,6 +15,10 @@ export const textos = {
     parrafo:
       "Aviso cada entrega nueva por Instagram, y ahí voy contando cómo avanza lo que falta escribir.",
   },
+  lugaresTitulo: "Dónde salió a la calle",
+  entregasTitulo: "Las entregas",
+  entregaProxima: "Todavía no publicada",
+  entregaSinEscribir: "Todavía no escrita",
   lugaresCierre:
     "Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.",
 };
