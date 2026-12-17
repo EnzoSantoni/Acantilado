@@ -8,12 +8,12 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 
 - [x] **Texto final de los capítulos 1 a 3 (Abril).** Resuelto en las correcciones de la Fase 1: el texto sale de la maqueta de Abril (`docs/boceto/`), extraído con script.
 - [x] **Títulos de los capítulos 1 y 3 (Abril).** Resuelto el 17/12: siguen sin título; más adelante los pone ella desde el panel (`docs/panel.md`, editor de un capítulo).
-- [x] **¿Entregas "todavía no escritas" en el índice? (Abril).** Resuelto el 17/12: no se agregan entregas ahora; las crea ella desde el panel. La explicación del proyecto lo menciona, pero el contenido de la spec solo trae I a III, como "todavía no publicada". El código soporta el estado `sin-escribir`: agregarlo es un dato.
+- [x] **¿Entregas "todavía no escritas" en el índice? (Abril).** Resuelto el 17/12: no se agregan entregas ahora; las crea ella desde el panel.
 - [x] **Línea de introducción en "Dónde salió a la calle" (Abril).** Resuelto el 17/12: va, como en el boceto ("*Acantilado* se reparte en mano. Estos son los lugares donde estuvo."), arriba de la lista (rama `feat/decisiones-abril`).
-- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). `index.html` tiene Google Analytics (usa cookies) y GoatCounter (no usa). El CLAUDE.md viejo descartaba Google Analytics porque el sitio prometía "sin dejar ningún dato tuyo". Se dejaron los dos como estaban.
+- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). Hasta el paso 2.8, `index.html` sigue con los dos.
 - [ ] **Qué QR se escanea (Enzo).** Con la redirección a `/`, las métricas del sitio ya no distinguen qué QR se escaneó. Si los QR son dinámicos (Hovercode), las estadísticas siguen estando ahí, y el destino de cada QR se puede cambiar a la raíz desde hovercode.com.
 - [x] **Cómo se publica (Enzo).** Resuelto: cada push a `main` publica el sitio en Netlify, con `netlify.toml` (rama `feat/capitulo-1-en-entrega`).
-- [x] **Node 24 en Netlify (Enzo).** Resuelto: el deploy con `netlify.toml` funcionó. `netlify.toml` fija `NODE_VERSION = "24"`. Los ejemplos de la documentación usan versiones más viejas: mirar en el primer deploy con este archivo que Netlify lo acepte.
+- [x] **Node 24 en Netlify (Enzo).** Resuelto: el deploy con `netlify.toml` (`NODE_VERSION = "24"`) funcionó.
 - [ ] **Abril como colaboradora del repo (Enzo)**, para que pueda editar los `.md` desde GitHub.
 - [x] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada. Resuelto el 17/12: Enzo confirmó que lleva a la portada.
 - [x] **Mergear `dev` a `main` y publicar (Enzo).** Resuelto el 17/12: Enzo mergeó `dev` en `main` con el PR #1 desde GitHub; `main` quedó en `15c9d9e` y el sitio ya muestra el capítulo 1 en `/entrega/1`. Ver la Bitácora.
@@ -26,7 +26,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Botones de GitHub en `contenido/LEEME.md` (Enzo).** La guía nombra los botones en inglés ("Edit this file", "Propose changes"). Confirmar que coinciden con lo que ve Abril.
 - [ ] **Vulnerabilidades de `npm audit` (Enzo).** Después del paso 2, `npm audit` informa 11 (4 moderate, 5 high, 2 critical); ya había avisos con las dependencias del sitio viejo, antes de instalar Vitest. No se corrió `npm audit fix` porque puede cambiar versiones de dependencias. Conviene mirarlo con calma, sin apuro antes del 19 (lo que viaja al navegador es solo el bundle).
 
-- [x] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Resuelto: Enzo lo miró en el celular. Nadie lo vio todavía: todo se verificó con tests y leyendo el código. Con `npm run dev`, abrir `/`, `/entrega/1`, `/capitulo/3` y el link "Ver todas las noches".
+- [x] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Resuelto: Enzo lo miró en el celular.
 - [ ] **Crédito "Fotografías: Pexels" (Enzo).** Se sacó de los README porque el sitio nuevo no usa fotos (solo aparecen en `src/legacy/`, `referencia/` y `_anterior/`). Confirmar que no hace falta.
 
 **Fase 2** (spec en `docs/backend.md` y los docs de cada tema; pasos en `docs/plan.md`):
@@ -195,9 +195,20 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Revisión.** `revisor` comparó la spec con el pedido: todas las decisiones están, con el mismo sentido. Marcó tres inconsistencias menores (si cambiar la contraseña cierra la sesión actual, el 202 que faltaba en la tabla de códigos y una frase vieja en `docs/arquitectura.md`) y valores elegidos que faltaban en "Esperando a Enzo". Se corrigieron, y se resolvieron sus dudas: el destacado del capítulo 1 enlaza a `/entrega/:n#cap1`, `entrega` es el número y la ruta `orden` de los lugares va antes que `:id`.
 - **PR.** `docs: spec de la Fase 2 (backend, panel, comentarios y estadísticas)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
+### Las decisiones de Abril del 17/12 (rama `feat/decisiones-abril`)
+
+- **Las decisiones.** Los capítulos 1 y 3 siguen sin título (los pone Abril desde el panel); no se agregan entregas (las crea ella desde el panel); "Dónde salió a la calle" lleva la línea de introducción del boceto.
+- **Parte 1, la spec (sesión principal).** `docs/contenido.md` (las tres decisiones y el texto de la línea), `docs/portada.md` (la línea entre el título y la lista: 19px, 1.7, #2B2520, 20px abajo, como el boceto), `docs/boceto/LEEME.md` (ya no figura como diferencia), `docs/panel.md` (Abril pone, cambia o saca el título de cualquier capítulo, también de uno publicado, y las entregas nuevas nacen desde el panel; la línea suma a los textos de la portada) y `docs/backend.md` (`calleIntro` en el documento `portada` y en `GET /api/portada`). La tarea en `docs/plan.md`.
+- **Parte 2, la línea (`frontend`).** `lugaresIntro` en `src/data/textos.js`, en Markdown como el concepto; `Lugares.jsx` la muestra con `react-markdown` (sin HTML crudo) entre el título y la lista. `tester` PASA: 171 tests en 18 archivos (4 nuevos; se sacó el que exigía que la línea no estuviera), lint y build; `dist/_redirects` igual.
+- **Parte 3 (sesión principal).** En "Esperando a Enzo", resueltos: las tres decisiones de Abril, "Node 24 en Netlify", "Mirar el sitio en un navegador" y "Métricas y la promesa de privacidad".
+- **Revisión.** `revisor`: el código sin diferencias; marcó un span de código roto en `docs/backend.md` y texto viejo que contradecía lo resuelto en "Esperando a Enzo". Se corrigieron los dos.
+- **PR.** `feat: decisiones de Abril del 17/12`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: las decisiones de Abril (17/12/2026), en `dev`, sin publicar.** Los capítulos 1 y 3 siguen sin título y no hay entregas nuevas (las dos cosas, desde el panel); "Dónde salió a la calle" ya tiene la línea "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.". 171 tests, lint y build pasan. **`dev` está listo para publicar**: sobre lo publicado (`15c9d9e`) suma esa línea y la spec de la Fase 2 (solo docs). Lo resuelto quedó marcado en "Esperando a Enzo".
 
 **Actualización: spec de la Fase 2 (17/12/2026), en `dev` (no publicada; es solo documentación).** Detalle en la Bitácora.
 

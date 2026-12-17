@@ -104,7 +104,7 @@ Historial para volver atrás. `{ _id, capitulo: ObjectId, titulo, texto, guardad
 
 ### `portada`
 
-Un solo documento con los textos editables de la portada: `{ _id: "portada", lineaSuperior, frase, concepto: ["…", "…"], cajaTitulo, cajaParrafo, calleIntro, calleCierre, pie, actualizada }. `concepto` y `calleIntro` son Markdown de una línea (cursiva con `*…*`, como hoy).`. Los textos que no son de Abril (rótulos, el texto del botón, el link a Instagram) siguen en `src/data/textos.js`.
+Un solo documento con los textos editables de la portada: `{ _id: "portada", lineaSuperior, frase, concepto: ["…", "…"], cajaTitulo, cajaParrafo, calleIntro, calleCierre, pie, actualizada }`. `concepto` y `calleIntro` son Markdown de una línea (cursiva con `*…*`, como hoy). Los textos que no son de Abril (rótulos, el texto del botón, el link a Instagram) siguen en `src/data/textos.js`.
 
 ### `lugares`
 
