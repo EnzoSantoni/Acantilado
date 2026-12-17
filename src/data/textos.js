@@ -7,6 +7,7 @@ export const textos = {
   instagramUrl: "https://www.instagram.com/abby.escritora_acantilado/",
   instagramBoton: "Seguime en Instagram",
   pieDerechoAutor: "Registrada en la Dirección Nacional del Derecho de Autor.",
+  lugaresIntro: "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.",
   concepto: [
     "En el siglo XIX las novelas no salían terminadas. Salían por entregas, un cuaderno por vez, y se leían mientras el autor todavía las estaba escribiendo. Así se publicaron casi todas las que hoy están en los estantes.",
     "*Acantilado* sale igual. Acá abajo está la primera entrega, completa. Las siguientes aparecen en esta misma página, y aviso por Instagram cuando hay una nueva.",

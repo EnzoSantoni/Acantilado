@@ -93,10 +93,6 @@ describe('Portada: Dónde salió a la calle', () => {
     ).toBeInTheDocument()
   })
 
-  it('no aparece la introducción del boceto', () => {
-    const { container } = renderPortada()
-    expect(container.textContent).not.toMatch(/se reparte en mano/i)
-  })
 })
 
 describe('Portada: pie y estructura', () => {
@@ -151,5 +147,46 @@ describe('Capa de contenido: lugares', () => {
     for (const f of archivos) {
       expect(readFileSync(f, 'utf8'), f).not.toMatch(/data\/entregas/)
     }
+  })
+})
+
+describe('Portada: línea de introducción de "Dónde salió a la calle"', () => {
+  const TEXTO = 'Acantilado se reparte en mano. Estos son los lugares donde estuvo.'
+
+  it('aparece una sola vez, dentro de #calle, entre el título y la lista', () => {
+    const { container } = renderPortada()
+    const norm = (s) => s.replace(/\s+/g, ' ').trim()
+    const ps = [...container.querySelectorAll('p')].filter((p) => norm(p.textContent) === TEXTO)
+    expect(ps).toHaveLength(1)
+    expect(container.textContent.split('se reparte en mano').length - 1).toBe(1)
+    const calle = container.querySelector('#calle')
+    const p = ps[0]
+    expect(calle).toContainElement(p)
+    const h = within(calle).getByRole('heading', { level: 2 })
+    const ul = calle.querySelector('ul')
+    expect(h.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(p.compareDocumentPosition(ul) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('"Acantilado" va en cursiva y los asteriscos no se ven', () => {
+    const { container } = renderPortada()
+    const em = container.querySelector('#calle p em')
+    expect(em).not.toBeNull()
+    expect(em).toHaveTextContent(/^Acantilado$/)
+    expect(container.querySelector('#calle').textContent).not.toContain('*')
+  })
+
+  it('el párrafo tiene 19px, interlineado 1.7, color parrafo y mb-5', () => {
+    const { container } = renderPortada()
+    const p = container.querySelector('#calle p em').closest('p')
+    expect(p).toHaveClass('text-[19px]', 'leading-[1.7]', 'text-parrafo', 'mb-5')
+  })
+
+  it('el cierre y las filas siguen iguales', () => {
+    const { container } = renderPortada()
+    const calle = container.querySelector('#calle')
+    expect(within(calle).getAllByRole('listitem')).toHaveLength(getLugares().length)
+    expect(calle).toHaveTextContent(textos.lugaresCierre)
+    expect(textos.lugaresIntro).toBe('*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.')
   })
 })
