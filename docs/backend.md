@@ -136,7 +136,7 @@ Los índices (únicos y TTL) los crea `scripts/crear-indices.mjs`, que se corre 
 - Estados: la Entrega I y sus capítulos quedan `publicado`, con su fecha; II y III quedan `borrador`, con su `mesPrevisto`.
 - Se corre primero contra la base de prueba. Contra producción lo corre Enzo.
 
-`scripts/crear-cuenta.mjs` crea la cuenta de Abril: pide el mail y la contraseña por la terminal (no por argumentos, para que no queden en el historial) y guarda el hash. Lo corre Enzo, nunca Claude.
+`scripts/crear-cuenta.mjs` crea la cuenta de Abril: pide el mail y la contraseña por la terminal (no por argumentos, para que no queden en el historial) y guarda el hash. Si la cuenta ya existe, pide confirmación, la reemplaza y borra todas las sesiones (nadie sigue adentro con la contraseña vieja). El mail se guarda en minúsculas y sin espacios, y el login lo compara igual. La contraseña va de 10 caracteres a 72 bytes (bcrypt ignora lo que pasa de 72). Lo corre Enzo, nunca Claude.
 
 ## Endpoints
 
