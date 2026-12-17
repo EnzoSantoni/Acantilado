@@ -98,6 +98,12 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA en las dos partes (`tests/base-visual.test.js`, `tests/piezas-comunes.test.jsx`). `npm test` 60/60, lint y build pasan. `revisor`: sin diferencias.
 - **PR.** `feat: base visual con EB Garamond, paleta y piezas comunes`, para abrir a mano; mergeado en local a `dev`.
 
+### Paso 5 · Rutas y QR (rama `feat/rutas-qr`)
+
+- **Qué se hizo (`frontend`).** `src/App.jsx`: `/` → `Portada`, `/entrega/:n` → `Entrega`, `/capitulo/:numero` y `*` → `<Navigate to="/" replace />`. `src/pages/Portada.jsx` y `src/pages/Entrega.jsx`, todavía mínimas. `Entrega` llama a `getEntrega(n)` (capa de contenido) y, si da `null` (no existe, no está publicada o no es un número), redirige a `/`. `public/_redirects`: `/capitulo/*  /  302` y después `/*  /index.html  200`.
+- **Verificación.** `tester` PASA: `tests/app.test.jsx` (rutas y redirecciones, incluida `/entrega/abc`) y `tests/redirects.test.js` (`public/_redirects` exacto; en `dist/_redirects` la regla de los QR va antes que la de la SPA; este último se saltea si no hay `dist/`, así que conviene correr `npm run build` antes de `npm test`). `npm test` 66/66, lint y build pasan. `revisor`: sin diferencias.
+- **PR.** `feat: rutas nuevas y redirección de los QR viejos`, para abrir a mano; mergeado en local a `dev`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
