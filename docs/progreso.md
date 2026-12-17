@@ -31,12 +31,42 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 
 **Fase 2** (spec en `docs/backend.md` y los docs de cada tema; pasos en `docs/plan.md`):
 
-- [ ] **Crear la base en MongoDB Atlas (Enzo).** Un cluster gratis con dos bases, producción y prueba (por ejemplo `acantilado` y `acantilado-prueba`), y un usuario con permiso solo sobre esas dos. En "Network Access" hay que permitir conexiones desde cualquier IP (`0.0.0.0/0`), porque las funciones de Netlify no tienen IP fija; por eso la contraseña del usuario tiene que ser larga. Después, correr `scripts/crear-indices.mjs` en las dos bases y `scripts/migrar-a-base.mjs` primero en prueba y después en producción (paso 2.2).
-- [ ] **Cargar las variables en Netlify (Enzo).** En el panel de Netlify (no en `netlify.toml`): `MONGODB_URI` con un valor para Production (base de producción) y otro para Branch deploys (base de prueba), y `SAL_LIMITES` (un texto largo al azar, distinto en cada uno).
+- [x] **Crear la base en MongoDB Atlas (Enzo).** Resuelto el 17/12: cluster gratis en un proyecto solo de Acantilado, con acceso desde cualquier IP; bases `acantilado` (producción) y `acantilado-prueba` (prueba), tomadas del nombre al final de `MONGODB_URI`. Lo que sigue (índices, migración y cuenta) está en "Correr los scripts de la base".
+- [x] **Cargar `MONGODB_URI` en Netlify (Enzo).** Resuelto el 17/12: Production → `acantilado`; Deploy Previews y Branch deploys → `acantilado-prueba`.
+- [ ] **Cargar `SAL_LIMITES` en Netlify (Enzo).** Claude generó dos valores (`crypto.randomBytes(32).toString("hex")`) y los pasó por el chat, sin guardarlos en ningún archivo: uno para Production y otro para Deploy Previews y Branch deploys.
 - [ ] **Activar el deploy de la rama `dev` (Enzo).** En Netlify, "Branch deploys" para `dev`, para que se publique en `dev--acantilado.netlify.app` con su backend y la base de prueba.
 - [ ] **Comprobar `/api/salud` en `dev--acantilado.netlify.app` (Enzo).** Cuando esté activo el deploy de `dev`: abrir `https://dev--acantilado.netlify.app/api/salud` tiene que mostrar `{"ok":true}` y no la portada. Si muestra la portada, la regla de la SPA le gana a las funciones y hay que resolverlo antes del paso 2.3.
-- [ ] **Bajar el binario de MongoDB para los tests (Enzo).** `mongodb-memory-server` (instalado en el paso 2.1) baja un binario de MongoDB (unos cientos de MB, de los servidores de MongoDB) la primera vez que un test lo usa; npm no corrió su postinstall porque no está en `allowScripts`. Los tests del 2.1 no lo necesitan (mockean el driver), pero los del 2.2 en adelante sí. ¿Lo bajo en el primer test del 2.2, o preferís aprobar el postinstall vos (`npm install-scripts approve mongodb-memory-server`)?
-- [ ] **Crear la cuenta de Abril (Enzo).** Correr `scripts/crear-cuenta.mjs` contra producción (y otra contra prueba, para probar) cuando esté el paso 2.2. Claude no escribe contraseñas.
+- [x] **Bajar el binario de MongoDB para los tests (Enzo).** Resuelto el 17/12: Enzo pidió los tests del paso 2.2 contra la base en memoria, así que `mongodb-memory-server` baja el binario de MongoDB en el primer test que lo usa.
+- [ ] **Correr los scripts de la base y crear la cuenta de Abril (Enzo).** Los scripts del paso 2.2 ya están en `dev`. Claude no los corre contra Atlas ni escribe contraseñas. Desde Git Bash, en la carpeta del repo y en este orden:
+  1. Traer `dev` e instalar:
+     ```bash
+     git switch dev && git pull && npm install
+     ```
+  2. Cargar la conexión de **prueba** sin que quede en el historial ni en pantalla (pegá el `MONGODB_URI` que termina en `/acantilado-prueba` y Enter):
+     ```bash
+     read -rsp "MONGODB_URI de prueba: " MONGODB_URI && export MONGODB_URI && echo
+     ```
+  3. Índices, migración y cuenta en prueba (cada script dice en qué base está: tiene que decir `acantilado-prueba`):
+     ```bash
+     node scripts/crear-indices.mjs
+     node scripts/migrar-a-base.mjs
+     winpty node scripts/crear-cuenta.mjs
+     ```
+     `crear-cuenta` pide el mail y la contraseña de Abril (dos veces, mínimo 10 caracteres). Con `winpty` la contraseña no se ve al escribirla; si `winpty` no está, corrélo desde PowerShell con la misma variable cargada.
+  4. Lo mismo en **producción** (el URI que termina en `/acantilado`; tiene que decir `acantilado`):
+     ```bash
+     read -rsp "MONGODB_URI de producción: " MONGODB_URI && export MONGODB_URI && echo
+     node scripts/crear-indices.mjs
+     node scripts/migrar-a-base.mjs
+     winpty node scripts/crear-cuenta.mjs
+     ```
+  5. Borrar la variable de la terminal:
+     ```bash
+     unset MONGODB_URI
+     ```
+  - Correrlos de nuevo no duplica nada. **No uses `--forzar` en `migrar-a-base` una vez que Abril empiece a editar desde el panel:** reemplaza entregas, capítulos, lugares y portada completos con lo de los archivos y pisa sus cambios.
+  - `crear-cuenta` sobre una cuenta que ya existe pide confirmación, la reemplaza y cierra todas las sesiones abiertas de Abril.
+  - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev` desde que entre el paso 2.4** (ver `docs/flujo-git.md`).
 - [ ] **Textos de los comentarios (Abril).** Están propuestos en `docs/contenido.md` ("Textos fijos nuevos"): el título del formulario, el aviso al mandarlo y los mensajes de error. Confirmarlos o cambiarlos antes del paso 2.7.
 - [ ] **Lista de malas palabras (Enzo y Abril).** La lista propia en castellano de `netlify/lib/malas-palabras.js`: Claude arma una primera versión en el paso 2.7 y la revisan ustedes.
 - [ ] **Lo que eligió Claude en la spec de la Fase 2 (Enzo).** Valores que la tarea no fijaba, elegidos por simples y reversibles, cada uno anotado en su doc:
@@ -215,9 +245,21 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Falta comprobarlo en Netlify:** `/api/salud` en `dev--acantilado.netlify.app`, cuando esté el deploy de `dev` (en "Esperando a Enzo").
 - **PR.** `feat: base del backend (paso 2.1)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.2 · Datos y migración (rama `feat/datos`)
+
+- **Antes del paso (sesión principal).** Enzo creó la base en Atlas y cargó `MONGODB_URI` en Netlify: se marcaron resueltos. `docs/backend.md`: la base sale del nombre al final de `MONGODB_URI` (`acantilado` y `acantilado-prueba`); el código usa `client.db()` sin nombre. `docs/flujo-git.md`: desde que el paso 2.4 entra a `dev`, `dev` no se publica hasta que producción esté migrada y la cuenta de Abril creada. Los dos valores de `SAL_LIMITES` se generaron con `crypto.randomBytes(32)` y se pasaron por el chat, sin guardarlos en ningún archivo.
+- **Parte 1, índices (`backend`).** `scripts/crear-indices.mjs`: únicos (`entregas.numero`, `capitulos.numero`, `estadisticas {destino, dia}`), TTL (`sesiones.venceEl` a 0 s, `limites.creado` a 600 s) y de consulta (capítulos por entrega, comentarios, versiones, lugares), con nombres fijos para que se pueda correr dos veces. Helper de tests `tests/backend/ayuda/base-memoria.js`.
+- **Frenazo resuelto en la parte 1.** La base en memoria no arrancaba: MongoDB 8.3 (el que trae `mongodb-memory-server`) sale con el código 3221225785 en este Windows 10, con el Visual C++ Redistributable al día (14.52). Se fijó la versión en 7.0.14 (`config.mongodbMemoryServer.version` en `package.json`, anotado en `docs/backend.md`) y arranca. El primer test con base mostró además que el script imprimía la traza completa con un URI mal formado: `backend` lo corrigió (un intento) y `tester` volvió a dar PASA.
+- **Parte 2, migración (`contenido`).** `scripts/migrar-a-base.mjs`: valida todo antes de escribir, guarda el texto de cada `.md` en `publicado` y `borrador`, lo relee y lo compara byte a byte (CRLF→LF); si algo no coincide deshace lo de esa corrida. Idempotente; `--forzar` reemplaza conservando los `_id`. Entrega I y sus capítulos `publicado` (19/12/2026 en hora de Argentina), II y III `borrador` con su mes; lugares con `orden`; portada con `calleIntro`.
+- **Parte 3, cuenta (`backend`).** `scripts/crear-cuenta.mjs`: mail y contraseña por la terminal (sin eco, dos veces), bcrypt costo 12, mail en minúsculas, de 10 caracteres a 72 bytes; al reemplazar la cuenta pide confirmación y borra las sesiones.
+- **Verificación.** `tester` PASA en las tres partes: 249 tests en 27 archivos, contra la base en memoria; lint y build; `_redirects` igual. Ningún script se corrió contra Atlas. `revisor`: sin diferencias; pidió anotar que `--forzar` pisa lo editado desde el panel y que reemplazar la cuenta cierra las sesiones, y dejar los comandos exactos en "Esperando a Enzo". Hecho.
+- **PR.** `feat: datos y migración (paso 2.2)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: paso 2.2 de la Fase 2 (17/12/2026), en `dev`, sin publicar.** Los scripts de la base: índices, migración (el texto de Abril se verifica byte a byte) y la cuenta de Abril. Se prueban contra una base en memoria (MongoDB 7.0.14: la 8.3 no arranca en este Windows 10). **Te toca:** cargar `SAL_LIMITES` en Netlify y correr los scripts con los comandos de "Esperando a Enzo" ("Correr los scripts de la base"), primero en prueba y después en producción. `dev` sigue pudiendo publicarse: el sitio todavía no lee la base.
 
 **Actualización: paso 2.1 de la Fase 2 (17/12/2026), en `dev`, sin publicar.** La base del backend: dependencias, conexión a Mongo reutilizada, respuestas, estados, fechas y `GET /api/salud`. 214 tests pasan. Antes del paso 2.2 necesito de vos: la base en Atlas, las variables en Netlify, el deploy de `dev` (y mirar ahí `/api/salud`) y decidir cómo se baja el binario de MongoDB para los tests. **`dev` sigue listo para publicar:** las funciones nuevas no tocan el sitio, y en producción `/api/salud` responde sin base.
 

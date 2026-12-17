@@ -16,7 +16,8 @@ El sitio deja de llevar el texto en el bundle: todo el contenido sale de una bas
 | `acantilado.netlify.app` | `main` | producción |
 | `dev--acantilado.netlify.app` | `dev` (branch deploy) | prueba |
 
-- La conexión va en la variable de entorno **`MONGODB_URI`**, con un valor para **Production** y otro para **Branch deploys**. Se carga **en el panel de Netlify**, no en `netlify.toml`: las funciones no ven las variables de ese archivo.
+- **La base sale del nombre que va al final de `MONGODB_URI`**, después de `.mongodb.net/`: `acantilado` en producción y `acantilado-prueba` en prueba. El código no nombra la base: usa la del URI (`client.db()` sin nombre). Las dos están en el mismo cluster gratis, en un proyecto de Atlas solo de Acantilado.
+- La conexión va en la variable de entorno **`MONGODB_URI`**, con un valor para **Production** (`…mongodb.net/acantilado`) y otro para **Deploy Previews y Branch deploys** (`…mongodb.net/acantilado-prueba`). Se carga **en el panel de Netlify**, no en `netlify.toml`: las funciones no ven las variables de ese archivo.
 - Igual, con dos valores: **`SAL_LIMITES`**, un secreto largo al azar para el hash de los límites (ver "Seguridad").
 - La rama `dev` se publica en `dev--acantilado.netlify.app` con su backend y la base de prueba. Ahí se prueba todo antes de publicar.
 - Los scripts (`scripts/`) leen `MONGODB_URI` del entorno de quien los corre. Nunca se escribe una conexión en un archivo del repo.
@@ -135,7 +136,7 @@ Los índices (únicos y TTL) los crea `scripts/crear-indices.mjs`, que se corre 
 - Estados: la Entrega I y sus capítulos quedan `publicado`, con su fecha; II y III quedan `borrador`, con su `mesPrevisto`.
 - Se corre primero contra la base de prueba. Contra producción lo corre Enzo.
 
-`scripts/crear-cuenta.mjs` crea la cuenta de Abril: pide el mail y la contraseña por la terminal (no por argumentos, para que no queden en el historial) y guarda el hash. Lo corre Enzo, nunca Claude.
+`scripts/crear-cuenta.mjs` crea la cuenta de Abril: pide el mail y la contraseña por la terminal (no por argumentos, para que no queden en el historial) y guarda el hash. Si la cuenta ya existe, pide confirmación, la reemplaza y borra todas las sesiones (nadie sigue adentro con la contraseña vieja). El mail se guarda en minúsculas y sin espacios, y el login lo compara igual. La contraseña va de 10 caracteres a 72 bytes (bcrypt ignora lo que pasa de 72). Lo corre Enzo, nunca Claude.
 
 ## Endpoints
 
@@ -256,4 +257,5 @@ La vista previa no tiene endpoint propio: el panel arma la página con el borrad
 - Los tests del backend corren **sin conexión a Atlas**, con una base en memoria (`mongodb-memory-server`). Viven en `tests/backend/`, con entorno `node` de Vitest.
 - Prueban cada función llamando al handler con un `Request` de verdad y un `context` armado por el test, y miran la respuesta y la base.
 - La hora se controla con los temporizadores falsos de Vitest, para probar lo programado sin esperar.
-- La primera vez, `mongodb-memory-server` descarga un binario de MongoDB; después queda en caché.
+- La primera vez, `mongodb-memory-server` descarga un binario de MongoDB; después queda en caché (`node_modules/.cache/`).
+- **La versión está fijada en 7.0.14** (`config.mongodbMemoryServer.version` en `package.json`): la que trae por defecto (8.3) no arranca en Windows 10 (sale con el código 3221225785, una DLL de Windows que falta, aunque el Visual C++ Redistributable está al día). El código solo usa lo que tienen en común 7.0 y la versión de Atlas (índices, `$inc`, `upsert`, TTL). Elegido por simple y reversible: se sube la versión cuando la máquina lo permita.

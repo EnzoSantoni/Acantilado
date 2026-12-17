@@ -1,6 +1,11 @@
 {
   "name": "acantilado",
   "private": true,
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "7.0.14"
+    }
+  },
   "version": "0.0.0",
   "type": "module",
   "scripts": {
