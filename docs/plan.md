@@ -110,6 +110,22 @@ Tiene que estar lista para publicar antes del sábado 19 de diciembre.
 
 **Acá termina lo que se hace sin Enzo.** Mergear `dev` a `main` y publicar lo hace él.
 
+## Correcciones de la Fase 1 (rama `feat/correcciones`)
+
+Antes de publicar. Una sola rama, parte por parte, con el mismo ciclo. Al final, `revisor`, merge a `dev` y la entrada en `docs/progreso.md`.
+
+1. **La spec primero** (sesión principal). Pasar los cambios a `docs/entrega.md`, `docs/arquitectura.md` (rutas), `docs/contenido.md` (de dónde sale el texto y el texto del botón de Instagram), `docs/diseno.md` y `docs/boceto/LEEME.md`, y sumar esta sección.
+   - Test: no lleva (solo docs).
+2. **Un capítulo por página** (`frontend`). Leé `docs/entrega.md` y `docs/arquitectura.md` (Rutas).
+   - Ruta nueva `/entrega/:n/capitulo/:c` (nunca con prefijo `/capitulo/`; la regla de `_redirects` no se toca). `/entrega/:n` queda como portada de la entrega (barra, portadilla e índice con links a cada capítulo, sin el texto). La página de capítulo: barra, apertura, texto y, al pie, "Continúa en el capítulo N →" o, en el último, el fin de la entrega y el colofón. La vista arranca arriba al cambiar de página. Pestaña `Capítulo N · Entrega I · Acantilado`. Capítulo ajeno → `/entrega/:n`; entrega inexistente o no publicada → `/`.
+   - Test: el índice lleva a `/entrega/1/capitulo/1`, `2` y `3`; cada página muestra solo su capítulo; la 1 y la 2 terminan en "Continúa en el capítulo …" hacia la siguiente; la 3 tiene "Fin de la entrega I" y el colofón; `/entrega/1/capitulo/9` termina en `/entrega/1`; `/capitulo/3` sigue terminando en `/`.
+3. **El texto final** (`contenido`). Leé `docs/contenido.md` (De dónde sale el texto). Un script extrae los capítulos 1 a 3 de la maqueta de Abril (`docs/boceto/Lectura.dc.html` y `Final.dc.html`) a `contenido/entrega-1/*.md`, reemplazando el texto del sitio viejo.
+   - Test: en cada capítulo, el texto de los `.md` es idéntico al de los `<p>` de la maqueta: mismas palabras, mismo orden, misma cantidad de párrafos y de separadores.
+4. **El botón de Instagram** (`frontend`). Texto `Seguime en Instagram`, en la portada y en el fin de la entrega. El link no cambia.
+   - Test: los dos botones dicen "Seguime en Instagram" y llevan a `https://www.instagram.com/abby.escritora_acantilado/`.
+
+Título del PR: `feat: correcciones de la Fase 1 (un capítulo por página, texto final y botón de Instagram)`
+
 ## Fase 2: comentarios con moderación (todavía NO se implementa)
 
 Al final de cada entrega, un formulario sin login: nombre o seudónimo y un comentario. Los comentarios quedan pendientes y solo se publican los que aprueba Abril. En la portada se muestran algunos que ella elige como destacados.

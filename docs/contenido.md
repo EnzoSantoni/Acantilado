@@ -53,15 +53,19 @@ Técnico: se renderiza con `react-markdown` y `remark-breaks` (para que un Enter
 
 Cuidado: una línea que empiece con `- `, `+ `, `# `, `> ` o un número con punto y espacio (`1945. `) se convierte en lista, título o cita. Si aparece, se escapa con una barra invertida (`1945\. `) y se anota en `docs/progreso.md`.
 
-## De dónde sale el texto de la Entrega I (provisorio)
+## De dónde sale el texto de la Entrega I
 
-El texto de los capítulos 1 a 3 sale del sitio viejo (`chapters.js`, que en el paso 1 se mueve a `src/legacy/data/`). Es provisorio: Abril lo va a reemplazar con la versión que va el 19.
+El texto de los capítulos 1 a 3 es **el de la maqueta de Abril**, que es la versión final:
 
-- Se migra con un script (`scripts/migrar-capitulos.mjs`), **nunca reescribiéndolo a mano**. `chapters.js` importa imágenes `.jpeg`, así que Node no lo puede importar directo: leelo como texto y extraé los `parrafos`.
-- El script compara lo que escribió con el original y falla si no es idéntico (ignorando espacios al principio y al final).
-- El formato del sitio viejo es compatible: un salto de línea es un salto de línea, una línea en blanco separa párrafos, `***` es el separador y `*…*` es cursiva.
-- El boceto del chat de Abril trae otra versión del capítulo 1 (empieza con "A los 18 años aprendí…"). **No la uses.**
-- En el sitio viejo los capítulos 1 y 3 tenían título; en la spec nueva no. Va la spec (`titulo: null`).
+- capítulo 1: `docs/boceto/Lectura.dc.html`, sección `id="cap1"`;
+- capítulos 2 y 3: `docs/boceto/Final.dc.html`, secciones `id="cap2"` e `id="cap3"`.
+
+Reemplaza al del sitio viejo (`src/legacy/data/chapters.js`), que fue el texto provisorio de la Fase 1.
+
+- Se extrae con un script, **nunca retipeándolo a mano**. Cada `<p>` del texto es un párrafo del `.md`; un `<p>` que solo tiene el ornamento (`&#10039;`, ✧) es un separador de escena (`***`).
+- Lo que no es texto de la novela no va: los números y títulos de capítulo, el link "Continúa en el capítulo 2 →", el fin de la entrega y el colofón.
+- El script compara lo que escribió con la maqueta y falla si no coincide: mismas palabras, mismo orden, misma cantidad de párrafos y de separadores.
+- Los títulos siguen siendo los de la spec: 1 y 3 sin título (`titulo: null`), 2 `La luz puede susurrarte historias`.
 
 ## `contenido/LEEME.md` (para Abril)
 
@@ -70,7 +74,7 @@ Una guía corta, en palabras simples, sin jerga: dónde están los capítulos, c
 ## Textos fijos
 
 - Autora: `Abril Novoa`
-- Instagram: `https://www.instagram.com/abby.escritora_acantilado/`. Texto del botón: `@abby.escritora_acantilado en Instagram`. Se abre en una pestaña nueva (`target="_blank"` con `rel="noopener noreferrer"`).
+- Instagram: `https://www.instagram.com/abby.escritora_acantilado/`. Texto del botón: `Seguime en Instagram` (el mismo en la portada y en el fin de la entrega). Se abre en una pestaña nueva (`target="_blank"` con `rel="noopener noreferrer"`).
 - Pie de la portada: `Registrada en la Dirección Nacional del Derecho de Autor.`
 
 ### Portada: los dos párrafos del concepto
@@ -94,7 +98,7 @@ Una guía corta, en palabras simples, sin jerga: dónde están los capítulos, c
 | II | (sin título) | `proxima` | Febrero | Capítulos 4 a 6 |
 | III | (sin título) | `proxima` | Marzo | Capítulos 7 a 9 |
 
-Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los tres caps. del sitio viejo suman unas 2.300 palabras: los 10 minutos de lectura cierran.
+Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los "10 minutos de lectura" se calcularon con el texto del sitio viejo (unas 2.300 palabras); con el texto de la maqueta hay que recontarlos, y si cambian lo decide Abril.
 
 ### Entrega I: fin de la entrega (`cierre`)
 
