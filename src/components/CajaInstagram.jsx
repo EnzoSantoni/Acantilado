@@ -11,7 +11,7 @@ export default function CajaInstagram() {
       <h2 id="titulo-instagram" className="m-0 text-[26px] font-medium text-texto">
         {textos.instagramCaja.titulo}
       </h2>
-      <p className="m-0 mt-3 mb-6 text-[18px] leading-[1.6] text-parrafo">
+      <p className="m-0 mt-4 mb-4 text-[18px] leading-[1.6] text-parrafo">
         {textos.instagramCaja.parrafo}
       </p>
       <BotonInstagram />

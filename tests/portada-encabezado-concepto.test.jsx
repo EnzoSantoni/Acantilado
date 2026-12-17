@@ -38,6 +38,15 @@ describe('Portada: encabezado y concepto', () => {
     expect(screen.getByText(FRASE)).toBeInTheDocument()
   })
 
+  it('el <header> contiene el h1, la autora y la frase', () => {
+    const { container } = renderPortada()
+    const header = container.querySelector('header')
+    expect(header).not.toBeNull()
+    expect(header.querySelector('h1')).toHaveTextContent('Acantilado')
+    expect(header).toHaveTextContent('Abril Novoa')
+    expect(header).toHaveTextContent(FRASE)
+  })
+
   it('hay un solo h1 con el título', () => {
     renderPortada()
     const h1s = screen.getAllByRole('heading', { level: 1 })

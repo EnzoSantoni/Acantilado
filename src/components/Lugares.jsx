@@ -8,7 +8,7 @@ export default function Lugares() {
   const lugares = getLugares();
   return (
     <section id="calle" aria-labelledby="titulo-calle">
-      <Versalitas as="h2" id="titulo-calle" className="m-0 mb-5 block font-semibold">
+      <Versalitas as="h2" id="titulo-calle" className="m-0 mb-3 block font-semibold">
         {textos.lugaresTitulo}
       </Versalitas>
       <ul className="m-0 list-none p-0">
@@ -28,7 +28,7 @@ export default function Lugares() {
           </li>
         ))}
       </ul>
-      <p className="m-0 mt-6 text-[19px] leading-[1.7] text-parrafo">{textos.lugaresCierre}</p>
+      <p className="m-0 mt-5 text-[19px] leading-[1.7] text-parrafo">{textos.lugaresCierre}</p>
     </section>
   );
 }
