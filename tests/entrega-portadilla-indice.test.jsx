@@ -48,7 +48,7 @@ describe('Entrega I: barra, portadilla e índice', () => {
     expect(within(nav).getByText('En esta entrega')).toBeInTheDocument()
     const links = within(nav).getAllByRole('link')
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '/entrega/1/capitulo/1',
+      '#cap1',
       '/entrega/1/capitulo/2',
       '/entrega/1/capitulo/3',
     ])

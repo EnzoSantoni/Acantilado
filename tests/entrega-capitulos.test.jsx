@@ -60,7 +60,8 @@ function fragmento(t, desdeInicio) {
 
 const norm = (s) => s.replace(/\s+/g, ' ')
 
-const cap = (n) => renderEn(`/entrega/1/capitulo/${n}`)
+// El capítulo 1 vive en /entrega/1; los demás, en su propia página.
+const cap = (n) => renderEn(n === 1 ? '/entrega/1' : `/entrega/1/capitulo/${n}`)
 
 describe('Entrega I: capítulos desde Markdown, una página por capítulo', () => {
   it('cada página tiene su número en el h1 y es un article', () => {
@@ -68,7 +69,13 @@ describe('Entrega I: capítulos desde Markdown, una página por capítulo', () =
       const { container, unmount } = cap(n)
       const h1s = screen.getAllByRole('heading', { level: 1 })
       expect(h1s).toHaveLength(1)
-      expect(h1s[0].textContent).toBe(String(n))
+      if (n === 1) {
+        expect(h1s[0].textContent).not.toBe('1')
+        const h2 = container.querySelector('article h2')
+        expect(h2.textContent).toBe('1')
+      } else {
+        expect(h1s[0].textContent).toBe(String(n))
+      }
       expect(container.querySelectorAll('article')).toHaveLength(1)
       unmount()
     }
@@ -76,7 +83,7 @@ describe('Entrega I: capítulos desde Markdown, una página por capítulo', () =
 
   it('solo el capítulo 2 tiene título', () => {
     const c1 = cap(1)
-    expect(c1.container.textContent).not.toMatch(/susurrarte/i)
+    expect(c1.container.querySelector('article').textContent).not.toMatch(/susurrarte/i)
     c1.unmount()
     const c2 = cap(2)
     expect(c2.container.querySelector('article').textContent.toLowerCase()).toContain(
@@ -104,6 +111,20 @@ describe('Entrega I: capítulos desde Markdown, una página por capítulo', () =
       const txt = norm(container.querySelector('article').textContent)
       expect(txt).toContain(norm(fragmento(t, true)))
       expect(txt).toContain(norm(fragmento(t, false)))
+      unmount()
+    })
+  })
+
+  it('cada capítulo muestra tantos párrafos como bloques de texto tiene su .md', () => {
+    md.forEach((t, i) => {
+      const bloques = t
+        .split(/\n\s*\n/)
+        .map((b) => b.trim())
+        .filter((b) => b && b !== '***').length
+      const { container, unmount } = cap(i + 1)
+      expect(container.querySelectorAll('article p').length, `cap ${i + 1}`).toBe(
+        bloques + (i === 1 ? 1 : 0), // el capítulo 2 suma el párrafo del título
+      )
       unmount()
     })
   })
