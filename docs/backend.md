@@ -16,7 +16,8 @@ El sitio deja de llevar el texto en el bundle: todo el contenido sale de una bas
 | `acantilado.netlify.app` | `main` | producción |
 | `dev--acantilado.netlify.app` | `dev` (branch deploy) | prueba |
 
-- La conexión va en la variable de entorno **`MONGODB_URI`**, con un valor para **Production** y otro para **Branch deploys**. Se carga **en el panel de Netlify**, no en `netlify.toml`: las funciones no ven las variables de ese archivo.
+- **La base sale del nombre que va al final de `MONGODB_URI`**, después de `.mongodb.net/`: `acantilado` en producción y `acantilado-prueba` en prueba. El código no nombra la base: usa la del URI (`client.db()` sin nombre). Las dos están en el mismo cluster gratis, en un proyecto de Atlas solo de Acantilado.
+- La conexión va en la variable de entorno **`MONGODB_URI`**, con un valor para **Production** (`…mongodb.net/acantilado`) y otro para **Deploy Previews y Branch deploys** (`…mongodb.net/acantilado-prueba`). Se carga **en el panel de Netlify**, no en `netlify.toml`: las funciones no ven las variables de ese archivo.
 - Igual, con dos valores: **`SAL_LIMITES`**, un secreto largo al azar para el hash de los límites (ver "Seguridad").
 - La rama `dev` se publica en `dev--acantilado.netlify.app` con su backend y la base de prueba. Ahí se prueba todo antes de publicar.
 - Los scripts (`scripts/`) leen `MONGODB_URI` del entorno de quien los corre. Nunca se escribe una conexión en un archivo del repo.
