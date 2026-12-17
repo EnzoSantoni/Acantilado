@@ -138,16 +138,80 @@ Mismo ciclo. Al final, `revisor`, merge a `dev` y la entrada en `docs/progreso.m
 3. **Netlify** (`frontend`). `netlify.toml` en la raíz (`[build]` `command = "npm run build"`, `publish = "dist"`; `[build.environment]` `NODE_VERSION = "24"`); la regla de los QR sigue en `public/_redirects`. Badge de Netlify arriba de todo en `README.md` y `README.es.md`. En `docs/arquitectura.md` y `docs/flujo-git.md`: cada push a `main` publica el sitio.
    - Test: el build sigue pasando y `dist/_redirects` no cambió.
 
-## Fase 2: comentarios con moderación (todavía NO se implementa)
+## Fase 2: backend, panel de Abril, comentarios y estadísticas
 
-Al final de cada entrega, un formulario sin login: nombre o seudónimo y un comentario. Los comentarios quedan pendientes y solo se publican los que aprueba Abril. En la portada se muestran algunos que ella elige como destacados.
+Spec: `docs/backend.md`, `docs/panel.md`, `docs/comentarios.md`, `docs/estadisticas.md`, más las secciones "Desde la Fase 2" de `docs/portada.md`, `docs/entrega.md` y `docs/contenido.md`. Mismo ciclo que la Fase 1: un paso por vez, una rama por paso que sale de `dev`, una parte por vez, `tester` después de cada parte, `revisor` al final del paso, merge a `dev` y la entrada en `docs/progreso.md`.
 
-Incluye lo mínimo del panel: el acceso de Abril (`/panel`, una sola cuenta) y la pantalla para aprobar, ocultar o destacar comentarios. Sin ese acceso no hay quién apruebe.
+- El backend lo escribe el agente `backend`; el sitio y el panel, `frontend`; la migración del texto, `contenido`.
+- **Los tests del backend corren sin conexión a Atlas**, con una base en memoria (`mongodb-memory-server`), en `tests/backend/`.
+- Ningún paso se conecta a Atlas ni corre scripts contra una base real: eso lo hace Enzo (ver "Esperando a Enzo" en `docs/progreso.md`).
+- Lo que se puede mirar en `dev--acantilado.netlify.app` lo mira Enzo; los pasos no dependen de eso para seguir.
 
-Decisiones pendientes: dónde corre el backend, dónde se guardan los comentarios y dónde va exactamente el formulario.
+### Paso 2.1 · Base del backend (rama `feat/backend-base`)
 
-## Fase 3: el panel completo (todavía NO se implementa)
+1. **Dependencias y configuración** (`backend`): `mongodb`, `bcryptjs` y, para tests, `mongodb-memory-server`. `netlify.toml` suma `[functions] directory = "netlify/functions"` (sin variables). Vitest corre `tests/backend/` con entorno `node`.
+2. **El código común** (`backend`): `netlify/lib/db.js` (una conexión por instancia, `MONGODB_URI`), `respuestas.js` (JSON, errores en español, `Cache-Control: no-store`), `estados.js` (`estadoEfectivo`) y `fechas.js` (Argentina ↔ UTC, "el día" de Argentina).
+3. **Una función de salud** (`backend`): `GET /api/salud` → `{ ok: true }` sin tocar la base, para comprobar en `dev--acantilado.netlify.app` que `/api/*` responde antes que la regla de la SPA.
+- Test: la conexión se crea una sola vez aunque se llame muchas veces; `estadoEfectivo` da `publicado` para un `programado` con fecha pasada y `programado` con fecha futura, y nunca cambia los otros estados; las fechas de Argentina pasan bien a UTC y "el día" cambia a la medianoche de Argentina; `GET /api/salud` responde 200 con JSON; lint y build pasan; `public/_redirects` sin cambios.
 
-En el mismo `/panel`: cargar y ordenar capítulos, y activar o desactivar entregas, sin depender de Enzo.
+### Paso 2.2 · Datos y migración (rama `feat/datos`)
 
-Decisión pendiente: si el texto pasa a vivir en una base de datos o sigue en los `.md` y el panel los guarda en GitHub.
+1. **Índices** (`backend`): `scripts/crear-indices.mjs` (únicos, TTL de `sesiones` y `limites`, `{ destino, dia }` de `estadisticas`).
+2. **Migración** (`contenido`): `scripts/migrar-a-base.mjs`, según `docs/backend.md`. Idempotente, con `--forzar`, y verifica contra los `.md`.
+3. **Cuenta** (`backend`): `scripts/crear-cuenta.mjs`, que pide mail y contraseña por la terminal y guarda el hash bcrypt.
+- Test: contra la base en memoria, la migración deja la Entrega I `publicado` con sus 3 capítulos y II y III en `borrador` con su mes; el texto de cada capítulo en la base es idéntico al `.md`; correrla dos veces no duplica nada; si un texto no coincide, falla sin dejar nada a medias; los lugares y los textos de la portada quedan iguales a los de `src/data/`; `crear-cuenta` guarda un hash que valida con bcrypt y nunca la contraseña.
+
+### Paso 2.3 · API pública (rama `feat/api-publica`)
+
+1. **`GET /api/portada`** (`backend`).
+2. **`GET /api/entregas/:n`** (`backend`).
+3. **`GET /api/entregas/:n/capitulos/:c`** (`backend`), con el borrador de cambios programado.
+- Test: lo publicado sale; lo programado con fecha pasada sale como publicado y con fecha futura no; borrador y pausado no salen; **ningún texto ni título de un capítulo que no se puede leer aparece en ninguna respuesta**; un capítulo publicado de una entrega no publicada da 404; el índice trae el estado de cada capítulo, sin título si no está publicado; `cambiosEn` pasado sirve el borrador y futuro la versión publicada; `siguiente` y `esUltimo` son correctos; las respuestas llevan `Cache-Control: no-store`.
+
+### Paso 2.4 · El sitio lee de la API (rama `feat/sitio-api`)
+
+1. **La capa de contenido** (`frontend`): `src/contenido/` lee de la API (asíncrona), con estados de carga y de error. Proxy de Vite de `/api` a `dev--acantilado.netlify.app` para `npm run dev`. `validar-contenido.mjs` sale del `prebuild`.
+2. **Portada y entrega con estados** (`frontend`): las entregas y capítulos no publicados en gris con su texto ("Sale el…", "Próximamente", "No disponible por ahora"), el pie cuando el siguiente no se puede leer, y el primer capítulo no publicado en la página de la entrega (`docs/portada.md`, `docs/entrega.md`).
+- Test: con la API simulada, la portada y las páginas de entrega y capítulo muestran lo mismo que hoy con los datos de la Entrega I (los tests de la Fase 1 siguen pasando, adaptados a la carga asíncrona); cada estado se ve en gris, sin link y sin título, con su texto exacto; un 404 de la API redirige como hoy; un error muestra el mensaje; `/capitulo/3` sigue terminando en `/`; el build no incluye el texto de los capítulos.
+
+### Paso 2.5 · Acceso de Abril (rama `feat/panel-acceso`)
+
+1. **Sesión** (`backend`): `netlify/lib/sesion.js` (`exigirSesion`) y `POST`, `GET` y `DELETE /api/panel/sesion`, `PUT /api/panel/contrasena`, con bloqueo temporal y límite de intentos.
+2. **Pantallas** (`frontend`): `/panel` (formulario), `/panel/cuenta` (cambiar la contraseña y salir), la barra y el menú del panel, `noindex` y carga aparte (`lazy`).
+- Test: con la contraseña buena, 204 y una cookie `HttpOnly; Secure; SameSite=Strict` de 7 días; con una mala, 401 sin decir qué falló; al quinto fallo, 423 por 15 minutos; sin cookie o con una vencida, 401; salir y cambiar la contraseña borran las sesiones; la contraseña nunca queda en claro; las pantallas del panel sin sesión llevan al formulario; ningún link del sitio lleva a `/panel`.
+
+### Paso 2.6 · Panel de entregas y capítulos (rama `feat/panel-entregas`)
+
+1. **API de entregas** (`backend`): crear, editar, cambiar el estado o programarlo y borrar.
+2. **API de capítulos** (`backend`): crear, autoguardado del borrador, estado, publicar cambios (en el momento o en una fecha), ordenar, borrar, versiones y restaurar.
+3. **Pantallas de entregas** (`frontend`): `/panel/entregas` y `/panel/entregas/:id`.
+4. **Editor** (`frontend`): `/panel/capitulos/:id`, con Cursiva, Separador de escena, autoguardado, historial y vista previa.
+- Test: cada endpoint sin sesión da 401; las reglas de borrar (no con capítulos publicados; un capítulo publicado hay que pausarlo antes); ordenar renumera dentro del rango; el autoguardado no cambia lo que ve el lector en un capítulo publicado hasta "Publicar cambios"; las versiones se guardan como mucho cada 5 minutos y se conservan 50; restaurar va al borrador; los botones del editor escriben `*…*` y `***` con sus líneas en blanco; la vista previa usa los mismos componentes del sitio; las fechas se cargan en hora de Argentina.
+
+### Paso 2.7 · Comentarios (rama `feat/comentarios`)
+
+1. **API** (`backend`): `POST /api/comentarios`, con el filtro de malas palabras, el campo trampa, los largos y los límites; y la moderación en `/api/panel/comentarios`.
+2. **En el capítulo** (`frontend`): los aprobados y el formulario, al final de cada capítulo.
+3. **En el panel** (`frontend`): `/panel/comentarios`, con pendientes, aprobar, rechazar y destacar.
+4. **En la portada** (`frontend`): "Lo que dicen los lectores".
+- Test: un comentario nuevo queda pendiente y no se ve en ningún lado hasta aprobarlo; el aviso al mandarlo; el campo trampa lleno responde 202 y no guarda; las malas palabras, los largos y el límite de cantidad se rechazan con su mensaje; debajo de cada capítulo salen solo sus aprobados, y sin aprobados la sección no aparece pero el formulario sí; los destacados salen en la portada entre "Las entregas" y la caja, como mucho 6, y sin destacados la sección no aparece; los comentarios se muestran como texto plano; no se guarda ninguna IP.
+
+### Paso 2.8 · Estadísticas (rama `feat/estadisticas`)
+
+1. **API** (`backend`): `POST /api/estadisticas` y `PUT /api/likes/:capitulo`, y el resumen en `GET /api/panel/estadisticas`.
+2. **En el navegador** (`frontend`): `src/estadisticas/` y el botón de like al final de cada capítulo.
+3. **En el panel** (`frontend`): `/panel/estadisticas` y los números al lado de cada capítulo.
+4. **Sin Google Analytics** (`frontend`): sacarlo de `index.html`; GoatCounter queda.
+- Test: con temporizadores falsos, una visita cuenta a los 10 segundos y no antes; una lectura a los 30 segundos si además bajó al 25 %; con la página oculta el tiempo no corre; cada cosa cuenta una vez por navegador, capítulo y día, y otro día vuelve a contar; las marcas de 25, 50, 75 y 100 %; el like suma y desmarcarlo resta, nunca baja de cero, y no se muestra ningún número en el sitio; los avisos no mandan nada que identifique al lector; `localStorage` guarda solo qué contó y qué día; `index.html` no tiene Google Analytics y sí GoatCounter.
+
+### Paso 2.9 · Portada y lugares (rama `feat/panel-portada`)
+
+1. **API** (`backend`): `/api/panel/portada` y `/api/panel/lugares` (agregar, editar, borrar y ordenar).
+2. **Pantalla** (`frontend`): `/panel/portada`.
+- Test: sin sesión, 401; editar un texto de la portada cambia lo que devuelve `GET /api/portada`; agregar, editar, borrar y ordenar lugares; un lugar sin detalle muestra solo el lugar; los textos que no son de Abril siguen en `src/data/textos.js`.
+
+### Paso 2.10 · Cierre y guía para Abril (rama `chore/cierre-fase-2`)
+
+1. **Guía de uso para Abril** (`frontend`): `docs/guia-abril.md`, en palabras simples y sin jerga, pensada para leer en el celular: entrar, crear una entrega y un capítulo, escribir (cursiva y separador), programar y publicar, publicar cambios, volver a una versión, moderar y destacar comentarios, leer las estadísticas, editar la portada y los lugares, y qué hacer si algo no anda. `contenido/LEEME.md` pasa a mandar a esta guía.
+2. **README y progreso** (sesión principal): los README con el backend y el panel, y `docs/progreso.md`.
+- Test: la guía nombra cada pantalla y cada botón como se llaman en el panel (los busca en el código); lint, build y todos los tests pasan; `revisor` compara la Fase 2 completa con su spec.

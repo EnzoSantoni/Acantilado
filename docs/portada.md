@@ -22,6 +22,22 @@ Contenedor: ancho máximo 720px, padding 72px 24px 96px, 56px entre secciones. T
 9. **Dónde salió a la calle** (con `id="calle"`). Título de sección en versalitas, peso 600. Mismas filas que el índice pero sin número romano, con título 20px y padding 20px: lugar (título), formato (subtítulo) y fecha (derecha). Si un lugar no tiene formato, va solo el lugar. Cierra con una línea en prosa: 19px, interlineado 1.7, #2B2520.
 10. **Pie:** una línea, 16px, #6B625A, centrada.
 
+## Desde la Fase 2
+
+Todo lo de arriba sigue valiendo; los datos salen de `GET /api/portada` (`docs/backend.md`) y cambia esto:
+
+- **Las entregas, según su estado:**
+  - **Publicada:** link normal, como hoy.
+  - **Programada:** en gris (`secundario`) y sin link. Título: el de la entrega o el rango. Subtítulo: `Sale el 15 de febrero` (la fecha de Argentina, sin el año). Derecha: el mes de esa fecha.
+  - **Las demás (borrador o pausada):** en gris y sin link, como hoy: `Todavía no publicada` y el mes previsto.
+  - El estado `sin-escribir` (`Todavía no escrita`) deja de existir: las entregas sin escribir son borradores.
+- **"Lo que dicen los lectores"**, una sección nueva **entre "Las entregas" y la caja "Cómo enterarte de la próxima"**, con los comentarios que Abril marcó como destacados (`docs/comentarios.md`). **Sin destacados, la sección no aparece.**
+  - Título de sección `Lo que dicen los lectores`, en versalitas, peso 600, como "Las entregas".
+  - Cada comentario, con un filete arriba (y otro abajo del último), padding 22px arriba y abajo: el texto **en cursiva**, 19px, interlineado 1.7, color `parrafo`; debajo, el **nombre en versalitas** y, separado por ` · `, `Capítulo N` como link a ese capítulo (en `acento`).
+  - Como mucho 6, los más recientes primero.
+- **Los textos de Abril** (línea superior, frase, concepto, caja, cierre de "Dónde salió a la calle" y pie) y la lista de lugares salen de la base: los edita ella desde el panel.
+- Se cuenta la visita a la portada (`docs/estadisticas.md`).
+
 ## Notas
 
 - Todo sale de `src/contenido/`, nunca escrito a mano en el componente: si mañana se publica la Entrega II, la portada cambia sola.

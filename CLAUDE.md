@@ -30,6 +30,10 @@ Leé solo lo que pide la tarea. Las rutas van entre backticks a propósito: así
 | La página de una entrega (`/entrega/:n`) | `docs/entrega.md` + `docs/diseno.md` |
 | Texto de los capítulos, metadatos y textos fijos | `docs/contenido.md` |
 | Cómo se veía el diseño en el boceto | `docs/boceto/LEEME.md` |
+| Backend (Fase 2): funciones, base, modelo de datos, estados, endpoints y seguridad | `docs/backend.md` |
+| El panel de Abril (`/panel`) | `docs/panel.md` + `docs/backend.md` |
+| Comentarios de los lectores | `docs/comentarios.md` |
+| Estadísticas propias y el botón de like | `docs/estadisticas.md` |
 
 `referencia/` y `src/legacy/` son del sitio viejo (el recorrido de QR por capítulos). No son fuente de nada del sitio nuevo. `_anterior/` es un archivo viejo de Enzo que está fuera de Git: no lo toques.
 
@@ -39,7 +43,8 @@ La sesión principal corre en Opus y **organiza**: lee el plan, crea las ramas, 
 
 | Agente | Modelo | Para qué |
 |---|---|---|
-| `frontend` | Sonnet | escribir el código de cada parte |
+| `frontend` | Sonnet | escribir el código del sitio y del panel en cada parte |
+| `backend` | Sonnet | escribir el backend de la Fase 2 (funciones de Netlify, base y scripts de la base) |
 | `contenido` | Sonnet | el texto de la novela y los metadatos |
 | `tester` | Sonnet | escribir y correr los tests de cada parte (no toca la app) |
 | `revisor` | Sonnet | revisar cada paso contra la spec, sin editar |
@@ -71,11 +76,11 @@ Una decisión que les toca a Enzo o a Abril no es un error: va a "Esperando a En
 
 ## Stack y comandos
 
-React 19 · Vite 8 · React Router 8 (paquete `react-router`) · Tailwind CSS 4 (tokens con `@theme` en `src/index.css`, sin `tailwind.config.js`). JavaScript, sin TypeScript. Node 22.22 o superior.
+React 19 · Vite 8 · React Router 8 (paquete `react-router`) · Tailwind CSS 4 (tokens con `@theme` en `src/index.css`, sin `tailwind.config.js`). JavaScript, sin TypeScript. Node 22.22 o superior. Desde la Fase 2: funciones de Netlify en Node y MongoDB Atlas (driver `mongodb`), con tests sobre una base en memoria (ver `docs/backend.md`).
 
 - `npm install`
 - `npm run build`: tiene que pasar antes de cada commit
 - `npm run lint`
 - `npm run dev`: no lo corras en una sesión sin nadie mirando, porque no termina nunca.
 
-React Router 8, Vite 8 y Tailwind 4 cambiaron respecto de versiones anteriores: antes de usar una API, chequeá la documentación de la versión instalada.
+React Router 8, Vite 8, Tailwind 4 y Netlify Functions cambiaron respecto de versiones anteriores: antes de usar una API, chequeá la documentación de la versión instalada.

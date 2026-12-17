@@ -29,6 +29,17 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Nadie lo vio todavía: todo se verificó con tests y leyendo el código. Con `npm run dev`, abrir `/`, `/entrega/1`, `/capitulo/3` y el link "Ver todas las noches".
 - [ ] **Crédito "Fotografías: Pexels" (Enzo).** Se sacó de los README porque el sitio nuevo no usa fotos (solo aparecen en `src/legacy/`, `referencia/` y `_anterior/`). Confirmar que no hace falta.
 
+**Fase 2** (spec en `docs/backend.md` y los docs de cada tema; pasos en `docs/plan.md`):
+
+- [ ] **Crear la base en MongoDB Atlas (Enzo).** Un cluster gratis con dos bases, producción y prueba (por ejemplo `acantilado` y `acantilado-prueba`), y un usuario con permiso solo sobre esas dos. En "Network Access" hay que permitir conexiones desde cualquier IP (`0.0.0.0/0`), porque las funciones de Netlify no tienen IP fija; por eso la contraseña del usuario tiene que ser larga. Después, correr `scripts/crear-indices.mjs` en las dos bases y `scripts/migrar-a-base.mjs` primero en prueba y después en producción (paso 2.2).
+- [ ] **Cargar las variables en Netlify (Enzo).** En el panel de Netlify (no en `netlify.toml`): `MONGODB_URI` con un valor para Production (base de producción) y otro para Branch deploys (base de prueba), y `SAL_LIMITES` (un texto largo al azar, distinto en cada uno).
+- [ ] **Activar el deploy de la rama `dev` (Enzo).** En Netlify, "Branch deploys" para `dev`, para que se publique en `dev--acantilado.netlify.app` con su backend y la base de prueba.
+- [ ] **Crear la cuenta de Abril (Enzo).** Correr `scripts/crear-cuenta.mjs` contra producción (y otra contra prueba, para probar) cuando esté el paso 2.2. Claude no escribe contraseñas.
+- [ ] **Textos de los comentarios (Abril).** Están propuestos en `docs/contenido.md` ("Textos fijos nuevos"): el título del formulario, el aviso al mandarlo y los mensajes de error. Confirmarlos o cambiarlos antes del paso 2.7.
+- [ ] **Lista de malas palabras (Enzo y Abril).** La lista propia en castellano de `netlify/lib/malas-palabras.js`: Claude arma una primera versión en el paso 2.7 y la revisan ustedes.
+- [ ] **Lo que eligió Claude en la spec de la Fase 2 (Enzo).** Valores técnicos que la tarea no fijaba, elegidos por simples y reversibles, todos anotados en los docs: bloqueo de 15 minutos después de 5 intentos; comentarios de 1 a 60 caracteres el nombre y de 1 a 2.000 el texto, 3 cada 10 minutos; como mucho 6 destacados en la portada; "bajó por el texto" = llegó al 25 % del capítulo; el capítulo 1 cuenta sus visitas cuando su texto entra en la pantalla; una versión del historial cada 5 minutos como mucho, las últimas 50.
+- [ ] **El pie cuando el capítulo siguiente no está publicado (Enzo y Abril).** La tarea no lo decía. Propuesta en `docs/entrega.md`: en lugar de "Continúa…", una línea en gris sin link (`El capítulo N sale el 15 de febrero` o `El capítulo N todavía no está publicado`), y el fin de la entrega solo en el último capítulo de la entrega. También: el like, los comentarios y el formulario van después del texto y antes de ese pie.
+
 (Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
 
 ## Frenado
