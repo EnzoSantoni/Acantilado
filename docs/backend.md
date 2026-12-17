@@ -147,10 +147,12 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
 | 400 | Datos inválidos |
 | 401 | Panel sin sesión válida |
 | 404 | No existe o no se puede leer (para el lector, "no publicado" y "no existe" son lo mismo) |
+| 405 | Método no permitido (con el encabezado `Allow`) |
 | 409 | Conflicto (por ejemplo, número de entrega repetido) |
 | 413 | Cuerpo demasiado grande |
 | 423 | Cuenta bloqueada por intentos fallidos |
 | 429 | Demasiados pedidos |
+| 500 | Error interno (mensaje genérico en español, sin detalles) |
 
 ### API pública (sin sesión)
 
