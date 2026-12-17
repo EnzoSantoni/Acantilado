@@ -90,6 +90,14 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA en las tres partes; el test de migración compara de forma independiente contra el sitio viejo (incluidos los espacios al final de línea). `npm test` 25/25, lint y build pasan. `revisor`: sin diferencias.
 - **PR.** `feat: capa de contenido con capítulos en Markdown`, para abrir a mano; mergeado en local a `dev`.
 
+### Paso 4 · Base visual (rama `feat/base-visual`)
+
+- **Parte 1 (`frontend`).** `index.html`: `<html lang="es">` sin las clases viejas; título, `description` y Open Graph exactos (más `og:type`, `og:locale` es_AR, `og:site_name` y `og:url`); EB Garamond desde Google Fonts (`ital,wght@0,400;0,500;0,600;1,400`, `display=swap`, con `preconnect`). El formulario `carta`, Google Analytics, GoatCounter y el favicon quedaron igual. `src/index.css`: los nueve colores de `docs/diseno.md` en `@theme` más `acento-hover` (#5E350C, el hover de los links que pide la spec), `--font-serif` y `--font-sans` como `"EB Garamond", Georgia, serif`, estilos base y `:focus-visible` con outline de 2px en `acento`.
+- **Parte 2 (`frontend`).** `src/utils/romanos.js` (`aRomano`, 1 a 3999) y en `src/components/`: `Versalitas` (props `as`, `espaciado` = `normal` 0.22em / `medio` 0.2em / `corto` 0.14em), `Filete` y `BotonInstagram` (link y texto desde `src/data/textos.js`, pestaña nueva, `min-h-11`).
+- **Decisiones técnicas.** Fuente por Google Fonts con `<link>` (lo que pide la spec, sin dependencias nuevas). Las variantes de espaciado van en un mapa de clases completas porque Tailwind 4 no detecta clases armadas dinámicamente. `Filete` es un `div` decorativo (`role="presentation"`) y no un `<hr>`.
+- **Verificación.** `tester` PASA en las dos partes (`tests/base-visual.test.js`, `tests/piezas-comunes.test.jsx`). `npm test` 60/60, lint y build pasan. `revisor`: sin diferencias.
+- **PR.** `feat: base visual con EB Garamond, paleta y piezas comunes`, para abrir a mano; mergeado en local a `dev`.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
