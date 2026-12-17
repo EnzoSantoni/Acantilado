@@ -4,6 +4,10 @@
 
 Una SPA estática en React y Vite, publicada en Netlify. En esta fase no hay backend: el texto viaja en el bundle.
 
+## Publicación
+
+Cada push a `main` publica el sitio en Netlify, con la configuración de `netlify.toml` en la raíz: `npm run build`, carpeta `dist/` y `NODE_VERSION = "24"`. Las redirecciones no van ahí: siguen en `public/_redirects`. Por eso nadie toca `main` salvo Enzo (ver `docs/flujo-git.md`).
+
 ## Stack (versiones instaladas)
 
 React 19 · Vite 8 · React Router 8 (`react-router`) · Tailwind CSS 4 (`@tailwindcss/vite`) · React Compiler (preset de Babel en `vite.config.js`). JavaScript. Node 22.22 o superior. En la Fase 1 se suman `react-markdown` y `remark-breaks`.
