@@ -7,13 +7,13 @@ Claude: leé este archivo al empezar cada sesión y actualizalo al terminar cada
 Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las anota acá y sigue.
 
 - [x] **Texto final de los capítulos 1 a 3 (Abril).** Resuelto en las correcciones de la Fase 1: el texto sale de la maqueta de Abril (`docs/boceto/`), extraído con script.
-- [ ] **Títulos de los capítulos 1 y 3 (Abril).** En el sitio viejo eran "El efecto del observador" y "Tal vez volvamos a vernos"; la spec nueva los deja sin título. Se siguió la spec.
-- [ ] **¿Entregas "todavía no escritas" en el índice? (Abril).** La explicación del proyecto lo menciona, pero el contenido de la spec solo trae I a III, como "todavía no publicada". El código soporta el estado `sin-escribir`: agregarlo es un dato.
-- [ ] **Línea de introducción en "Dónde salió a la calle" (Abril).** El boceto tiene "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo." y la spec no la pide. No se puso.
-- [ ] **Métricas y la promesa de privacidad (Enzo).** `index.html` tiene Google Analytics (usa cookies) y GoatCounter (no usa). El CLAUDE.md viejo descartaba Google Analytics porque el sitio prometía "sin dejar ningún dato tuyo". Se dejaron los dos como estaban.
+- [x] **Títulos de los capítulos 1 y 3 (Abril).** Resuelto el 17/12: siguen sin título; más adelante los pone ella desde el panel (`docs/panel.md`, editor de un capítulo).
+- [x] **¿Entregas "todavía no escritas" en el índice? (Abril).** Resuelto el 17/12: no se agregan entregas ahora; las crea ella desde el panel. La explicación del proyecto lo menciona, pero el contenido de la spec solo trae I a III, como "todavía no publicada". El código soporta el estado `sin-escribir`: agregarlo es un dato.
+- [x] **Línea de introducción en "Dónde salió a la calle" (Abril).** Resuelto el 17/12: va, como en el boceto ("*Acantilado* se reparte en mano. Estos son los lugares donde estuvo."), arriba de la lista (rama `feat/decisiones-abril`).
+- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). `index.html` tiene Google Analytics (usa cookies) y GoatCounter (no usa). El CLAUDE.md viejo descartaba Google Analytics porque el sitio prometía "sin dejar ningún dato tuyo". Se dejaron los dos como estaban.
 - [ ] **Qué QR se escanea (Enzo).** Con la redirección a `/`, las métricas del sitio ya no distinguen qué QR se escaneó. Si los QR son dinámicos (Hovercode), las estadísticas siguen estando ahí, y el destino de cada QR se puede cambiar a la raíz desde hovercode.com.
 - [x] **Cómo se publica (Enzo).** Resuelto: cada push a `main` publica el sitio en Netlify, con `netlify.toml` (rama `feat/capitulo-1-en-entrega`).
-- [ ] **Node 24 en Netlify (Enzo).** `netlify.toml` fija `NODE_VERSION = "24"`. Los ejemplos de la documentación usan versiones más viejas: mirar en el primer deploy con este archivo que Netlify lo acepte.
+- [x] **Node 24 en Netlify (Enzo).** Resuelto: el deploy con `netlify.toml` funcionó. `netlify.toml` fija `NODE_VERSION = "24"`. Los ejemplos de la documentación usan versiones más viejas: mirar en el primer deploy con este archivo que Netlify lo acepte.
 - [ ] **Abril como colaboradora del repo (Enzo)**, para que pueda editar los `.md` desde GitHub.
 - [x] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada. Resuelto el 17/12: Enzo confirmó que lleva a la portada.
 - [x] **Mergear `dev` a `main` y publicar (Enzo).** Resuelto el 17/12: Enzo mergeó `dev` en `main` con el PR #1 desde GitHub; `main` quedó en `15c9d9e` y el sitio ya muestra el capítulo 1 en `/entrega/1`. Ver la Bitácora.
@@ -26,7 +26,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Botones de GitHub en `contenido/LEEME.md` (Enzo).** La guía nombra los botones en inglés ("Edit this file", "Propose changes"). Confirmar que coinciden con lo que ve Abril.
 - [ ] **Vulnerabilidades de `npm audit` (Enzo).** Después del paso 2, `npm audit` informa 11 (4 moderate, 5 high, 2 critical); ya había avisos con las dependencias del sitio viejo, antes de instalar Vitest. No se corrió `npm audit fix` porque puede cambiar versiones de dependencias. Conviene mirarlo con calma, sin apuro antes del 19 (lo que viaja al navegador es solo el bundle).
 
-- [ ] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Nadie lo vio todavía: todo se verificó con tests y leyendo el código. Con `npm run dev`, abrir `/`, `/entrega/1`, `/capitulo/3` y el link "Ver todas las noches".
+- [x] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Resuelto: Enzo lo miró en el celular. Nadie lo vio todavía: todo se verificó con tests y leyendo el código. Con `npm run dev`, abrir `/`, `/entrega/1`, `/capitulo/3` y el link "Ver todas las noches".
 - [ ] **Crédito "Fotografías: Pexels" (Enzo).** Se sacó de los README porque el sitio nuevo no usa fotos (solo aparecen en `src/legacy/`, `referencia/` y `_anterior/`). Confirmar que no hace falta.
 
 **Fase 2** (spec en `docs/backend.md` y los docs de cada tema; pasos en `docs/plan.md`):
