@@ -165,9 +165,9 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
   entregas: [
     // publicada
     { numero: 1, titulo, estado: "publicado", fecha, rango, lectura },
-    // no publicada: sin rango de lectura ni nada que no se muestre
-    { numero: 2, titulo, estado: "programado", publicarEn },   // "Sale el 15 de febrero"
-    { numero: 3, titulo, estado: "no-publicado", mesPrevisto }, // borrador o pausado: "Todavía no publicada"
+    // no publicada: sin lectura ni nada que no se muestre; `rango` sí, porque es el título si no tiene (docs/portada.md)
+    { numero: 2, titulo, rango, estado: "programado", publicarEn },   // "Sale el 15 de febrero"
+    { numero: 3, titulo, rango, estado: "no-publicado", mesPrevisto }, // borrador o pausado: "Todavía no publicada"
   ],
   lugares: [{ lugar, detalle, fecha }],
   destacados: [{ nombre, texto, capitulo: { numero, entrega } }], // entrega: el número de la entrega

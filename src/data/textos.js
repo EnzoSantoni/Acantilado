@@ -32,6 +32,11 @@ export const textos = {
     volverIndice: "Volver al índice de entregas",
     verNoches: "Ver todas las noches",
   },
+  carga: {
+    cargando: "Cargando…",
+    error: "No se pudo cargar. Probá de nuevo en un rato.",
+    reintentar: "Probar de nuevo",
+  },
   lugaresCierre:
     "Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.",
 };

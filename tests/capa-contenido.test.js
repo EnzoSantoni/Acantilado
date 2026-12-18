@@ -1,29 +1,50 @@
-import { describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { getEntregas, getEntrega } from "../src/contenido/index.js";
+import { getCapitulo, getEntrega, getPortada } from "../src/contenido/index.js";
+import { instalarApi } from "./ayuda/api-simulada.js";
 import { entregas, lugares } from "../src/data/entregas.js";
 import { textos } from "../src/data/textos.js";
 
-describe("capa de contenido", () => {
-  it("getEntregas devuelve I, II y III en orden con sus estados", () => {
-    const e = getEntregas();
-    expect(e.map((x) => x.numero)).toEqual([1, 2, 3]);
-    expect(e.map((x) => x.estado)).toEqual(["publicada", "proxima", "proxima"]);
+describe("capa de contenido (lee de la API)", () => {
+  beforeEach(() => {
+    instalarApi();
   });
-  it("getEntrega(1) trae los 3 capítulos con texto en LF", () => {
-    const e = getEntrega(1);
-    expect(e.capitulos).toHaveLength(3);
+  it("getPortada devuelve I, II y III en orden con sus estados", async () => {
+    const p = await getPortada();
+    expect(p.entregas.map((x) => x.numero)).toEqual([1, 2, 3]);
+    expect(p.entregas.map((x) => x.estado)).toEqual(["publicada", "proxima", "proxima"]);
+    expect(p.entregas[0]).toMatchObject({
+      fecha: "19 de diciembre de 2026",
+      fechaCorta: "19 de diciembre",
+      rango: "Capítulos 1 a 3",
+      lectura: "10 minutos de lectura",
+    });
+    expect(p.entregas.map((x) => x.mesPrevisto)).toEqual([null, "Febrero", "Marzo"]);
+    expect(p.lugares).toHaveLength(3);
+  });
+  it("getEntrega(1) trae el índice de los 3 capítulos y la fecha en texto", async () => {
+    const e = await getEntrega(1);
     expect(e.capitulos.map((c) => c.numero)).toEqual([1, 2, 3]);
-    for (const c of e.capitulos) {
-      expect(c.texto.length).toBeGreaterThan(0);
-      expect(c.texto).not.toContain("\r");
-    }
+    expect(e.fecha).toBe("19 de diciembre de 2026");
+    expect(e.titulo).toBe("La luz en el acantilado");
   });
-  it("getEntrega devuelve null si no existe o no está publicada", () => {
-    expect(getEntrega(2)).toBeNull();
-    expect(getEntrega(3)).toBeNull();
-    expect(getEntrega(99)).toBeNull();
+  it("getCapitulo trae el texto en LF, el siguiente y si es el último", async () => {
+    const c = await getCapitulo(1, 2);
+    expect(c.capitulo.texto.length).toBeGreaterThan(0);
+    expect(c.capitulo.texto).not.toContain("\r");
+    expect(c.siguiente).toMatchObject({ numero: 3 });
+    expect(c.esUltimo).toBe(false);
+    expect((await getCapitulo(1, 3)).esUltimo).toBe(true);
+  });
+  it("devuelve null (no lanza) si la API contesta 404", async () => {
+    expect(await getEntrega(2)).toBeNull();
+    expect(await getEntrega(99)).toBeNull();
+    expect(await getCapitulo(1, 9)).toBeNull();
+  });
+  it("lanza si la API falla con otro error", async () => {
+    instalarApi({ "/api/entregas/1": { __estado: 500 } });
+    await expect(getEntrega(1)).rejects.toThrow();
   });
 });
 

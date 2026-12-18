@@ -33,7 +33,7 @@ afterAll(() => {
   rmSync(tmp, { recursive: true, force: true });
 });
 
-describe("validación de contenido (prebuild)", () => {
+describe("validación de contenido (script manual)", () => {
   it("con los datos reales sale 0", () => {
     const r = correr();
     expect(r.status).toBe(0);
@@ -79,9 +79,10 @@ describe("validación de contenido (prebuild)", () => {
 });
 
 describe("integración con el build y la guía", () => {
-  it("package.json tiene prebuild apuntando al script", () => {
+  it("el script sigue existiendo, pero ya no corre antes del build (la validación pasó a la API)", () => {
     const pkg = JSON.parse(readFileSync(join(raiz, "package.json"), "utf8"));
-    expect(pkg.scripts.prebuild).toContain("scripts/validar-contenido.mjs");
+    expect(pkg.scripts.prebuild).toBeUndefined();
+    expect(pkg.scripts.build).not.toContain("validar-contenido");
     expect(existsSync(script)).toBe(true);
   });
 

@@ -1,7 +1,6 @@
 import Markdown from "react-markdown";
 import Filete from "./Filete";
 import Versalitas from "./Versalitas";
-import { getLugares } from "../contenido";
 import { textos } from "../data/textos";
 
 function Intro({ children }) {
@@ -9,14 +8,13 @@ function Intro({ children }) {
 }
 
 // "Dónde salió a la calle": filas sin romano. Si no hay detalle, va solo el lugar.
-export default function Lugares() {
-  const lugares = getLugares();
+export default function Lugares({ intro, cierre, lugares }) {
   return (
     <section id="calle" aria-labelledby="titulo-calle">
       <Versalitas as="h2" id="titulo-calle" className="m-0 mb-3 block font-semibold">
         {textos.lugaresTitulo}
       </Versalitas>
-      <Markdown components={{ p: Intro }}>{textos.lugaresIntro}</Markdown>
+      <Markdown components={{ p: Intro }}>{intro}</Markdown>
       <ul className="m-0 list-none p-0">
         {lugares.map((l, i) => (
           <li key={l.lugar}>
@@ -34,7 +32,7 @@ export default function Lugares() {
           </li>
         ))}
       </ul>
-      <p className="m-0 mt-5 text-[19px] leading-[1.7] text-parrafo">{textos.lugaresCierre}</p>
+      <p className="m-0 mt-5 text-[19px] leading-[1.7] text-parrafo">{cierre}</p>
     </section>
   );
 }

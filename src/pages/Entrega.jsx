@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { Navigate, useParams } from "react-router";
-import { getEntrega } from "../contenido/index.js";
+import { getCapitulo, getEntrega } from "../contenido/index.js";
+import useCarga from "../hooks/useCarga";
+import EstadoCarga from "../components/EstadoCarga";
 import BarraSuperior from "../components/BarraSuperior";
 import Portadilla from "../components/Portadilla";
 import IndiceCapitulos from "../components/IndiceCapitulos";
@@ -9,9 +11,19 @@ import PieCapitulo from "../components/PieCapitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
 
+// La entrega y el texto de su primer capítulo (que vive en esta misma página).
+async function cargarEntrega(n) {
+  const entrega = await getEntrega(n);
+  if (!entrega) return { entrega: null };
+  const primero = entrega.capitulos[0];
+  const datos = primero?.estado === "publicado" ? await getCapitulo(n, primero.numero) : null;
+  return { entrega, primero: datos?.capitulo ?? null };
+}
+
 function Entrega() {
   const { n } = useParams();
-  const entrega = getEntrega(n);
+  const { estado, datos, reintentar } = useCarga(`entrega/${n}`, () => cargarEntrega(n));
+  const entrega = datos?.entrega;
   const romano = entrega ? aRomano(entrega.numero) : "";
 
   useEffect(() => {
@@ -23,9 +35,16 @@ function Entrega() {
     };
   }, [entrega, romano]);
 
+  if (estado !== "listo") {
+    return (
+      <main className="px-6 pt-[72px]">
+        <div className="mx-auto max-w-[620px]">
+          <EstadoCarga estado={estado} reintentar={reintentar} />
+        </div>
+      </main>
+    );
+  }
   if (!entrega) return <Navigate to="/" replace />;
-
-  const primero = entrega.capitulos[0];
 
   return (
     <>
@@ -38,14 +57,16 @@ function Entrega() {
             fecha={entrega.fecha}
           />
           <IndiceCapitulos entrega={entrega.numero} capitulos={entrega.capitulos} />
-          <div className="mt-[72px]">
-            <Capitulo {...primero} nivel="h2" id="cap1" />
-            <PieCapitulo
-              entrega={entrega}
-              siguiente={entrega.capitulos[1] ?? null}
-              romano={romano}
-            />
-          </div>
+          {datos.primero && (
+            <div className="mt-[72px]">
+              <Capitulo {...datos.primero} nivel="h2" id="cap1" />
+              <PieCapitulo
+                entrega={entrega}
+                siguiente={entrega.capitulos[1] ?? null}
+                romano={romano}
+              />
+            </div>
+          )}
         </div>
       </main>
     </>

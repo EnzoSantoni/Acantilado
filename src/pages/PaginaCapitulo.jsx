@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { Navigate, useParams } from "react-router";
 import { getCapitulo, getEntrega } from "../contenido/index.js";
+import useCarga from "../hooks/useCarga";
+import EstadoCarga from "../components/EstadoCarga";
 import BarraSuperior from "../components/BarraSuperior";
 import Capitulo from "../components/Capitulo";
 import PieCapitulo from "../components/PieCapitulo";
@@ -9,34 +11,45 @@ import { textos } from "../data/textos";
 
 const t = textos.entrega;
 
+// Devuelve { redirigir } si hay que irse a otra ruta, o { entrega, capitulo, siguiente }.
+async function cargarCapitulo(n, c) {
+  const entrega = await getEntrega(n);
+  if (!entrega) return { redirigir: "/" };
+  const i = entrega.capitulos.findIndex((x) => String(x.numero) === String(c));
+  // Si c no es un capítulo de la entrega, vuelve a la entrega; el primero vive en la entrega.
+  if (i === -1 || i === 0) return { redirigir: `/entrega/${n}` };
+  const datos = await getCapitulo(n, c);
+  if (!datos) return { redirigir: `/entrega/${n}` };
+  return { entrega, capitulo: datos.capitulo, siguiente: datos.siguiente };
+}
+
 function PaginaCapitulo() {
   const { n, c } = useParams();
-  const datos = getCapitulo(n, c);
+  const { estado, datos, reintentar } = useCarga(`capitulo/${n}/${c}`, () => cargarCapitulo(n, c));
   const entrega = datos?.entrega;
   const capitulo = datos?.capitulo;
   const romano = entrega ? aRomano(entrega.numero) : "";
   const numeroCapitulo = capitulo?.numero;
-  // El primer capítulo vive en la página de la entrega.
-  const esPrimero = entrega ? entrega.capitulos[0].numero === numeroCapitulo : false;
 
   useEffect(() => {
-    if (!entrega || esPrimero) return;
+    if (!entrega) return;
     const anterior = document.title;
     document.title = `${t.capitulo} ${numeroCapitulo} · ${t.rotulo} ${romano} · Acantilado`;
     return () => {
       document.title = anterior;
     };
-  }, [entrega, esPrimero, numeroCapitulo, romano]);
+  }, [entrega, numeroCapitulo, romano]);
 
-  if (!datos) {
-    return getEntrega(n) ? (
-      <Navigate to={`/entrega/${n}`} replace />
-    ) : (
-      <Navigate to="/" replace />
+  if (estado !== "listo") {
+    return (
+      <main className="px-6 pt-[72px]">
+        <div className="mx-auto max-w-[620px]">
+          <EstadoCarga estado={estado} reintentar={reintentar} />
+        </div>
+      </main>
     );
   }
-
-  if (esPrimero) return <Navigate to={`/entrega/${entrega.numero}`} replace />;
+  if (datos.redirigir) return <Navigate to={datos.redirigir} replace />;
 
   return (
     <>
