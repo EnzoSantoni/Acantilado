@@ -30,6 +30,12 @@ describe('netlify.toml', () => {
     expect(m[1]).toMatch(/NODE_VERSION\s*=\s*"24"/)
   })
 
+  it('[build.environment] con MONGOMS_DISABLE_POSTINSTALL = "1"', () => {
+    const m = texto.match(/\[build\.environment\]([\s\S]*?)(?=\n\s*\[|$)/)
+    expect(m).not.toBeNull()
+    expect(m[1]).toMatch(/^\s*MONGOMS_DISABLE_POSTINSTALL\s*=\s*"1"\s*$/m)
+  })
+
   it('[functions] con directory = "netlify/functions"', () => {
     const m = texto.match(/\[functions\]([\s\S]*?)(?=\n\s*\[|$)/)
     expect(m).not.toBeNull()

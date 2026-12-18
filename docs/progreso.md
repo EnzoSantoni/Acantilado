@@ -265,6 +265,12 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Falta comprobarlo en Netlify:** que `/api/portada` responda en `dev--acantilado.netlify.app` cuando la base de prueba esté migrada.
 - **PR.** `feat: API pública (paso 2.3)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
+### El build de Netlify no baja el binario de MongoDB (rama `chore/mongoms-postinstall`)
+
+- **Qué.** `netlify.toml` suma `MONGOMS_DISABLE_POSTINSTALL = "1"` en `[build.environment]`, para que el `npm install` del build no descargue el binario de MongoDB de `mongodb-memory-server`, que solo usan los tests (pedido de Enzo). Nota en `docs/backend.md` (sección "Tests"). En una máquina nueva el binario se baja la primera vez que corre `npm test`.
+- **Verificación.** `tester` PASA (un test nuevo en `tests/netlify.test.js`; 349 tests), lint y build; `_redirects` igual. `revisor`: sin diferencias.
+- **PR.** `chore: el build de Netlify no baja el binario de MongoDB`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
