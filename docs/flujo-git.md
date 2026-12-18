@@ -8,6 +8,7 @@ Solo la sesión principal crea ramas y hace commits, push, pull requests y merge
 
 - `main`: lo publicado. Cada push a `main` publica el sitio en Netlify (config en `netlify.toml`: `npm run build`, carpeta `dist/`). Por eso **Claude nunca la toca**: ni commit, ni merge, ni push, ni `git switch main`.
 - `dev`: integración. La primera vez se crea desde `main` (`git switch -c dev` y `git push -u origin dev`).
+- **Desde que el paso 2.4 entra a `dev`, `dev` no se publica** (no se mergea a `main`) hasta que la base de producción esté migrada (`scripts/migrar-a-base.mjs` contra `acantilado`) y la cuenta de Abril creada. Desde ese paso el sitio lee el contenido de la API: publicarlo antes dejaría la portada y las entregas vacías.
 - Una rama por paso del plan, que sale de `dev` actualizada. El nombre está en `docs/plan.md` (`chore/…`, `feat/…`, `fix/…`, `docs/…`).
 
 ## Ciclo de cada paso

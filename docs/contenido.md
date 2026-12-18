@@ -65,7 +65,7 @@ Reemplaza al del sitio viejo (`src/legacy/data/chapters.js`), que fue el texto p
 - Se extrae con un script, **nunca retipeándolo a mano**. Cada `<p>` del texto es un párrafo del `.md`; un `<p>` que solo tiene el ornamento de la maqueta (`&#10039;`, que es ✷, U+2737) es un separador de escena (`***`). El sitio dibuja ese separador como ✧ (U+2727), según `docs/entrega.md`.
 - Lo que no es texto de la novela no va: los números y títulos de capítulo, el link "Continúa en el capítulo 2 →", el fin de la entrega y el colofón.
 - El script compara lo que escribió con la maqueta y falla si no coincide: mismas palabras, mismo orden, misma cantidad de párrafos y de separadores.
-- Los títulos siguen siendo los de la spec: 1 y 3 sin título (`titulo: null`), 2 `La luz puede susurrarte historias`.
+- Los títulos siguen siendo los de la spec: 1 y 3 sin título (`titulo: null`), 2 `La luz puede susurrarte historias`. Decisión de Abril (17/12/2026): los capítulos 1 y 3 siguen sin título; más adelante los pone ella desde el panel (`docs/panel.md`).
 
 ## `contenido/LEEME.md` (para Abril)
 
@@ -98,7 +98,9 @@ Una guía corta, en palabras simples, sin jerga: dónde están los capítulos, c
 | II | (sin título) | `proxima` | Febrero | Capítulos 4 a 6 |
 | III | (sin título) | `proxima` | Marzo | Capítulos 7 a 9 |
 
-Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los "10 minutos de lectura" siguen valiendo con el texto de la maqueta: 2.286 palabras, unos 9,9 minutos a 230 palabras por minuto.
+No se agregan entregas a esta tabla: decisión de Abril (17/12/2026). Las entregas nuevas las crea ella desde el panel (`docs/panel.md`), en la Fase 2.
+
+Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historias`, 3 (sin título). Los títulos de 1 y 3 los pone Abril desde el panel cuando quiera. Los "10 minutos de lectura" siguen valiendo con el texto de la maqueta: 2.286 palabras, unos 9,9 minutos a 230 palabras por minuto.
 
 ### Entrega I: fin de la entrega (`cierre`)
 
@@ -117,4 +119,32 @@ Capítulos de la Entrega I: 1 (sin título), 2 `La luz puede susurrarte historia
 | Noche de las Librerías, avenida Corrientes | Entrega I · hojas numeradas 1 a 200 | 19 dic 2026 |
 | Encuentros de lectura, CABA | (sin detalle) | Próximamente |
 
+Línea de introducción, arriba de la lista (decisión de Abril, 17/12/2026, como en el boceto): `*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.` ("Acantilado" en cursiva.)
+
 Cierre de la sección: `Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.`
+
+## Desde la Fase 2
+
+### De dónde sale el contenido
+
+**Todo el contenido sale de la base de datos** (`docs/backend.md`): entregas, capítulos, textos de la portada y lugares. Abril lo escribe y lo edita desde el panel (`docs/panel.md`), no desde GitHub.
+
+- `scripts/migrar-a-base.mjs` lleva lo de hoy (`contenido/entrega-1/*.md`, `src/data/entregas.js` y los textos de la portada de `src/data/textos.js`) a la base **sin cambiar una letra del texto de Abril**, y lo verifica contra los archivos.
+- Después de la migración, `contenido/` queda como archivo de la Entrega I; no se vuelve a leer. `contenido/LEEME.md` pasa a decir eso y a mandar a la guía del panel.
+- **El formato del texto no cambia:** Markdown, cursiva con `*…*`, separador `***` con una línea en blanco antes y otra después, párrafos separados por una línea en blanco. El editor del panel escribe exactamente eso.
+- Los textos que **no** son de Abril (rótulos, botones, mensajes) siguen en `src/data/textos.js`.
+- Las fechas las carga Abril en hora de Argentina y se muestran sin el año cuando es una fecha corta (`Sale el 15 de febrero`).
+
+### Textos fijos nuevos
+
+Propuesta para la Fase 2 (los textos marcados con "a confirmar" están en "Esperando a Enzo" en `docs/progreso.md`):
+
+- Estados en gris: `Sale el {día} de {mes}` · `Próximamente` · `No disponible por ahora` · `Todavía no publicada` (como hoy).
+- Pie de un capítulo cuyo siguiente no se puede leer: `El capítulo {N} sale el {día} de {mes}` · `El capítulo {N} todavía no está publicado`.
+- Portada, sección de destacados: `Lo que dicen los lectores`.
+- Comentarios, rótulo de la sección: `Comentarios`.
+- Formulario (a confirmar): título `Dejale un comentario a Abril`; campos `Nombre o seudónimo` y `Comentario`; botón `Enviar`.
+- Aviso al mandarlo (a confirmar): `Gracias. Tu comentario va a aparecer acá cuando Abril lo apruebe.`
+- Errores del formulario (a confirmar): `Revisá el nombre y el comentario: no pueden quedar vacíos ni ser tan largos.` · `Tu comentario tiene palabras que no se publican. Revisalo y probá de nuevo.` · `Mandaste varios comentarios seguidos. Probá de nuevo en unos minutos.` · `No se pudo mandar. Probá de nuevo en un rato.`
+- Like, etiqueta accesible: `Me gustó este capítulo`.
+- Si la API falla al cargar una página: `No se pudo cargar. Probá de nuevo en un rato.`

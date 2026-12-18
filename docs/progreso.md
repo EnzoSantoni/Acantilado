@@ -7,16 +7,17 @@ Claude: leé este archivo al empezar cada sesión y actualizalo al terminar cada
 Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las anota acá y sigue.
 
 - [x] **Texto final de los capítulos 1 a 3 (Abril).** Resuelto en las correcciones de la Fase 1: el texto sale de la maqueta de Abril (`docs/boceto/`), extraído con script.
-- [ ] **Títulos de los capítulos 1 y 3 (Abril).** En el sitio viejo eran "El efecto del observador" y "Tal vez volvamos a vernos"; la spec nueva los deja sin título. Se siguió la spec.
-- [ ] **¿Entregas "todavía no escritas" en el índice? (Abril).** La explicación del proyecto lo menciona, pero el contenido de la spec solo trae I a III, como "todavía no publicada". El código soporta el estado `sin-escribir`: agregarlo es un dato.
-- [ ] **Línea de introducción en "Dónde salió a la calle" (Abril).** El boceto tiene "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo." y la spec no la pide. No se puso.
-- [ ] **Métricas y la promesa de privacidad (Enzo).** `index.html` tiene Google Analytics (usa cookies) y GoatCounter (no usa). El CLAUDE.md viejo descartaba Google Analytics porque el sitio prometía "sin dejar ningún dato tuyo". Se dejaron los dos como estaban.
+- [x] **Títulos de los capítulos 1 y 3 (Abril).** Resuelto el 17/12: siguen sin título; más adelante los pone ella desde el panel (`docs/panel.md`, editor de un capítulo).
+- [x] **¿Entregas "todavía no escritas" en el índice? (Abril).** Resuelto el 17/12: no se agregan entregas ahora; las crea ella desde el panel.
+- [x] **Línea de introducción en "Dónde salió a la calle" (Abril).** Resuelto el 17/12: va, como en el boceto ("*Acantilado* se reparte en mano. Estos son los lugares donde estuvo."), arriba de la lista (rama `feat/decisiones-abril`).
+- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). Hasta el paso 2.8, `index.html` sigue con los dos.
 - [ ] **Qué QR se escanea (Enzo).** Con la redirección a `/`, las métricas del sitio ya no distinguen qué QR se escaneó. Si los QR son dinámicos (Hovercode), las estadísticas siguen estando ahí, y el destino de cada QR se puede cambiar a la raíz desde hovercode.com.
 - [x] **Cómo se publica (Enzo).** Resuelto: cada push a `main` publica el sitio en Netlify, con `netlify.toml` (rama `feat/capitulo-1-en-entrega`).
-- [ ] **Node 24 en Netlify (Enzo).** `netlify.toml` fija `NODE_VERSION = "24"`. Los ejemplos de la documentación usan versiones más viejas: mirar en el primer deploy con este archivo que Netlify lo acepte.
+- [x] **Node 24 en Netlify (Enzo).** Resuelto: el deploy con `netlify.toml` (`NODE_VERSION = "24"`) funcionó.
 - [ ] **Abril como colaboradora del repo (Enzo)**, para que pueda editar los `.md` desde GitHub.
-- [ ] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada.
-- [ ] **Mergear `dev` a `main` y publicar (Enzo)**, antes del sábado 19. El 17/12 a las 11:52 `main` se adelantó hasta `dev` en `b6cfce4` (las correcciones) y se subió; lo del primer capítulo en la entrega y `netlify.toml` quedaron después, en `dev`.
+- [x] **Probar en Netlify, después de publicar (Enzo):** que `acantilado.netlify.app/capitulo/3` lleve a la portada. Resuelto el 17/12: Enzo confirmó que lleva a la portada.
+- [x] **Mergear `dev` a `main` y publicar (Enzo).** Resuelto el 17/12: Enzo mergeó `dev` en `main` con el PR #1 desde GitHub; `main` quedó en `15c9d9e` y el sitio ya muestra el capítulo 1 en `/entrega/1`. Ver la Bitácora.
+- [ ] **Reglas de push a `main` en `.claude/settings.json` (Enzo).** Pasar las seis reglas `git push … main` de `deny` a `ask`, como pide la rama `chore/publicar` (sin mergear). Claude no cambia sus propios permisos: lo hace Enzo. Después se commitea en esa rama, junto con las reglas nuevas de `CLAUDE.md` y `docs/flujo-git.md` (`79f0fb3`), y se mergea a `dev`.
 
 - [x] **Permisos de los comandos en Windows (Enzo).** Resuelto el 17/12: `.claude/settings.json` tiene reglas para Bash y para PowerShell, y `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. Ver la Bitácora.
 - [ ] **`gh` no está instalado (Enzo).** `gh auth status` da `gh: command not found` (tampoco está en `C:\Program Files\GitHub CLI`). Según `docs/flujo-git.md` no se instala: cada paso se mergea en local a `dev` con `--no-ff` y se suben las ramas. **Los pull requests quedan para abrir a mano** (o para ignorar, porque ya van a estar mergeados en `dev`).
@@ -25,8 +26,57 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [ ] **Botones de GitHub en `contenido/LEEME.md` (Enzo).** La guía nombra los botones en inglés ("Edit this file", "Propose changes"). Confirmar que coinciden con lo que ve Abril.
 - [ ] **Vulnerabilidades de `npm audit` (Enzo).** Después del paso 2, `npm audit` informa 11 (4 moderate, 5 high, 2 critical); ya había avisos con las dependencias del sitio viejo, antes de instalar Vitest. No se corrió `npm audit fix` porque puede cambiar versiones de dependencias. Conviene mirarlo con calma, sin apuro antes del 19 (lo que viaja al navegador es solo el bundle).
 
-- [ ] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Nadie lo vio todavía: todo se verificó con tests y leyendo el código. Con `npm run dev`, abrir `/`, `/entrega/1`, `/capitulo/3` y el link "Ver todas las noches".
+- [x] **Mirar el sitio en un navegador, sobre todo a 360px (Enzo).** Resuelto: Enzo lo miró en el celular.
 - [ ] **Crédito "Fotografías: Pexels" (Enzo).** Se sacó de los README porque el sitio nuevo no usa fotos (solo aparecen en `src/legacy/`, `referencia/` y `_anterior/`). Confirmar que no hace falta.
+
+**Fase 2** (spec en `docs/backend.md` y los docs de cada tema; pasos en `docs/plan.md`):
+
+- [x] **Crear la base en MongoDB Atlas (Enzo).** Resuelto el 17/12: cluster gratis en un proyecto solo de Acantilado, con acceso desde cualquier IP; bases `acantilado` (producción) y `acantilado-prueba` (prueba), tomadas del nombre al final de `MONGODB_URI`. Lo que sigue (índices, migración y cuenta) está en "Correr los scripts de la base".
+- [x] **Cargar `MONGODB_URI` en Netlify (Enzo).** Resuelto el 17/12: Production → `acantilado`; Deploy Previews y Branch deploys → `acantilado-prueba`.
+- [ ] **Cargar `SAL_LIMITES` en Netlify (Enzo).** Claude generó dos valores (`crypto.randomBytes(32).toString("hex")`) y los pasó por el chat, sin guardarlos en ningún archivo: uno para Production y otro para Deploy Previews y Branch deploys.
+- [ ] **Activar el deploy de la rama `dev` (Enzo).** En Netlify, "Branch deploys" para `dev`, para que se publique en `dev--acantilado.netlify.app` con su backend y la base de prueba.
+- [ ] **Comprobar `/api/salud` en `dev--acantilado.netlify.app` (Enzo).** Cuando esté activo el deploy de `dev`: abrir `https://dev--acantilado.netlify.app/api/salud` tiene que mostrar `{"ok":true}` y no la portada. Si muestra la portada, la regla de la SPA le gana a las funciones y hay que resolverlo antes del paso 2.3.
+- [x] **Bajar el binario de MongoDB para los tests (Enzo).** Resuelto el 17/12: Enzo pidió los tests del paso 2.2 contra la base en memoria, así que `mongodb-memory-server` baja el binario de MongoDB en el primer test que lo usa.
+- [ ] **Correr los scripts de la base y crear la cuenta de Abril (Enzo).** Los scripts del paso 2.2 ya están en `dev`. Claude no los corre contra Atlas ni escribe contraseñas. Desde Git Bash, en la carpeta del repo y en este orden:
+  1. Traer `dev` e instalar:
+     ```bash
+     git switch dev && git pull && npm install
+     ```
+  2. Cargar la conexión de **prueba** sin que quede en el historial ni en pantalla (pegá el `MONGODB_URI` que termina en `/acantilado-prueba` y Enter):
+     ```bash
+     read -rsp "MONGODB_URI de prueba: " MONGODB_URI && export MONGODB_URI && echo
+     ```
+  3. Índices, migración y cuenta en prueba (cada script dice en qué base está: tiene que decir `acantilado-prueba`):
+     ```bash
+     node scripts/crear-indices.mjs
+     node scripts/migrar-a-base.mjs
+     winpty node scripts/crear-cuenta.mjs
+     ```
+     `crear-cuenta` pide el mail y la contraseña de Abril (dos veces, mínimo 10 caracteres). Con `winpty` la contraseña no se ve al escribirla; si `winpty` no está, corrélo desde PowerShell con la misma variable cargada.
+  4. Lo mismo en **producción** (el URI que termina en `/acantilado`; tiene que decir `acantilado`):
+     ```bash
+     read -rsp "MONGODB_URI de producción: " MONGODB_URI && export MONGODB_URI && echo
+     node scripts/crear-indices.mjs
+     node scripts/migrar-a-base.mjs
+     winpty node scripts/crear-cuenta.mjs
+     ```
+  5. Borrar la variable de la terminal:
+     ```bash
+     unset MONGODB_URI
+     ```
+  - Correrlos de nuevo no duplica nada. **No uses `--forzar` en `migrar-a-base` una vez que Abril empiece a editar desde el panel:** reemplaza entregas, capítulos, lugares y portada completos con lo de los archivos y pisa sus cambios.
+  - `crear-cuenta` sobre una cuenta que ya existe pide confirmación, la reemplaza y cierra todas las sesiones abiertas de Abril.
+  - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev` desde que entre el paso 2.4** (ver `docs/flujo-git.md`).
+- [ ] **Textos de los comentarios (Abril).** Están propuestos en `docs/contenido.md` ("Textos fijos nuevos"): el título del formulario, el aviso al mandarlo y los mensajes de error. Confirmarlos o cambiarlos antes del paso 2.7.
+- [ ] **Lista de malas palabras (Enzo y Abril).** La lista propia en castellano de `netlify/lib/malas-palabras.js`: Claude arma una primera versión en el paso 2.7 y la revisan ustedes.
+- [ ] **Lo que eligió Claude en la spec de la Fase 2 (Enzo).** Valores que la tarea no fijaba, elegidos por simples y reversibles, cada uno anotado en su doc:
+  - Acceso (`docs/backend.md`, `docs/panel.md`): bloqueo de 15 minutos después de 5 intentos fallidos; además, 5 intentos de entrar cada 10 minutos por hash; bcrypt con costo 12 (paquete `bcryptjs`); contraseña nueva de 10 caracteres como mínimo; cambiar la contraseña cierra las demás sesiones y deja la actual.
+  - Privacidad y abuso (`docs/backend.md`): el hash de los límites se borra a los 10 minutos ("a los pocos minutos" del pedido); cuerpos de más de 200 KB se rechazan.
+  - Comentarios (`docs/comentarios.md`): nombre de 1 a 60 caracteres y texto de 1 a 2.000; 3 cada 10 minutos por hash; 50 pendientes como mucho por capítulo; en el capítulo, del más viejo al más nuevo; como mucho 6 destacados en la portada, los más recientes primero.
+  - Estadísticas (`docs/estadisticas.md`): "bajó por el texto" = llegó al 25 % del capítulo; el capítulo 1 cuenta sus visitas cuando su texto entra en la pantalla; 120 avisos cada 10 minutos por hash.
+  - Panel (`docs/panel.md`, `docs/backend.md`): autoguardado a los 2 segundos; una versión del historial cada 5 minutos como mucho, las últimas 50; ordenar con botones de subir y bajar; el panel sugiere la lectura a 230 palabras por minuto (la cuenta de la Fase 1).
+  - Desarrollo (`docs/backend.md`): en `npm run dev`, `/api` va por un proxy de Vite a `dev--acantilado.netlify.app`, porque el CLI de Netlify no se usa.
+- [ ] **El pie cuando el capítulo siguiente no está publicado (Enzo y Abril).** La tarea no lo decía. Propuesta en `docs/entrega.md`: en lugar de "Continúa…", una línea en gris sin link (`El capítulo N sale el 15 de febrero` o `El capítulo N todavía no está publicado`), y el fin de la entrega solo en el último capítulo de la entrega. También: el like, los comentarios y el formulario van después del texto y antes de ese pie.
 
 (Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
 
@@ -158,15 +208,95 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `npm test` 168/168 en 18 archivos, lint y build pasan; `dist/_redirects` igual. No se miró en un navegador.
 - **PR.** `feat: el primer capítulo en la página de la entrega y configuración de Netlify`, para abrir a mano; mergeado en local a `dev`.
 
+### Publicación del 17/12/2026
+
+- **Qué se publicó.** Enzo mergeó `dev` en `main` con el pull request #1 desde GitHub. `main` quedó en `15c9d9e` ("Merge pull request #1 from EnzoSantoni/dev"), que trae todo lo de `dev` hasta `d29ce9b`: la Fase 1, las correcciones y el primer capítulo en la página de la entrega con `netlify.toml`. Netlify publicó con ese push; Enzo confirmó que el sitio ya muestra el capítulo 1 en `/entrega/1`.
+- **`dev` al día.** `git fetch origin` y `git merge --ff-only origin/main` en `dev`: avance rápido de `d29ce9b` a `15c9d9e`, para que el próximo `git push origin dev:main` no lo rechace.
+- **Las reglas para publicar.** En `chore/publicar` (`79f0fb3`, sin mergear) están las reglas nuevas de `CLAUDE.md` y `docs/flujo-git.md`: `main` solo se toca para publicar, cuando la tarea lo pide, con `git push origin dev:main`. Falta que Enzo pase las seis reglas de push a `main` de `deny` a `ask` en `.claude/settings.json` (Claude no cambia sus propios permisos). Hasta que se mergee esa rama, en `dev` siguen valiendo las reglas viejas.
+- **Comprobado.** Enzo confirmó que `acantilado.netlify.app/capitulo/3` lleva a la portada. Falta mirar que Netlify haya buildeado con Node 24.
+
+### Spec de la Fase 2 (rama `docs/fase-2`)
+
+- **Solo documentación:** no se tocó código ni dependencias.
+- **Docs nuevos:** `docs/backend.md` (dónde corre, las dos bases, la conexión reutilizada, fechas, estados, borrador de cambios, modelo de datos, migración, cada endpoint con lo que recibe y devuelve, seguridad y tests), `docs/panel.md` (pantallas, pensadas para el celular), `docs/comentarios.md` y `docs/estadisticas.md`.
+- **Docs actualizados:** `docs/arquitectura.md` (backend, branch deploy de `dev`, carpetas, rutas `/panel` y `/api`, la capa de contenido que pasa a leer de la API, Google Analytics afuera), `docs/diseno.md` (gris, like, comentarios, campos, panel), `docs/contenido.md` (el contenido sale de la base; textos fijos nuevos), y una sección "Desde la Fase 2" en `docs/portada.md` y `docs/entrega.md`.
+- **Agente `backend`** (Sonnet) y la regla `.claude/rules/backend.md` para `netlify/**` y `tests/backend/**`. `CLAUDE.md` suma los cuatro docs al mapa, el agente a la tabla y el stack de la Fase 2.
+- **`docs/plan.md`:** la Fase 2 en 10 pasos (2.1 a 2.10), en el orden pedido, cada uno con su línea "Test:". Reemplaza las viejas Fase 2 y Fase 3, que ahora entran en esta.
+- **Decisiones técnicas** que la tarea no fijaba: driver oficial `mongodb` sin Mongoose; `bcryptjs` (bcrypt sin compilación nativa); sesión con token al azar guardado como hash en la base, con borrado automático al vencer; `SAL_LIMITES` como segunda variable de entorno, para el hash de los límites; `mongodb-memory-server` para los tests; `GET /api/salud` en el primer paso, para comprobar en `dev--acantilado.netlify.app` que `/api/*` responde antes que la regla de la SPA. Los valores elegidos están en "Esperando a Enzo".
+- **Propuestas para confirmar** (en "Esperando a Enzo"): los textos del formulario de comentarios, la lista de malas palabras y el pie cuando el capítulo siguiente no está publicado.
+- **Revisión.** `revisor` comparó la spec con el pedido: todas las decisiones están, con el mismo sentido. Marcó tres inconsistencias menores (si cambiar la contraseña cierra la sesión actual, el 202 que faltaba en la tabla de códigos y una frase vieja en `docs/arquitectura.md`) y valores elegidos que faltaban en "Esperando a Enzo". Se corrigieron, y se resolvieron sus dudas: el destacado del capítulo 1 enlaza a `/entrega/:n#cap1`, `entrega` es el número y la ruta `orden` de los lugares va antes que `:id`.
+- **PR.** `docs: spec de la Fase 2 (backend, panel, comentarios y estadísticas)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
+### Las decisiones de Abril del 17/12 (rama `feat/decisiones-abril`)
+
+- **Las decisiones.** Los capítulos 1 y 3 siguen sin título (los pone Abril desde el panel); no se agregan entregas (las crea ella desde el panel); "Dónde salió a la calle" lleva la línea de introducción del boceto.
+- **Parte 1, la spec (sesión principal).** `docs/contenido.md` (las tres decisiones y el texto de la línea), `docs/portada.md` (la línea entre el título y la lista: 19px, 1.7, #2B2520, 20px abajo, como el boceto), `docs/boceto/LEEME.md` (ya no figura como diferencia), `docs/panel.md` (Abril pone, cambia o saca el título de cualquier capítulo, también de uno publicado, y las entregas nuevas nacen desde el panel; la línea suma a los textos de la portada) y `docs/backend.md` (`calleIntro` en el documento `portada` y en `GET /api/portada`). La tarea en `docs/plan.md`.
+- **Parte 2, la línea (`frontend`).** `lugaresIntro` en `src/data/textos.js`, en Markdown como el concepto; `Lugares.jsx` la muestra con `react-markdown` (sin HTML crudo) entre el título y la lista. `tester` PASA: 171 tests en 18 archivos (4 nuevos; se sacó el que exigía que la línea no estuviera), lint y build; `dist/_redirects` igual.
+- **Parte 3 (sesión principal).** En "Esperando a Enzo", resueltos: las tres decisiones de Abril, "Node 24 en Netlify", "Mirar el sitio en un navegador" y "Métricas y la promesa de privacidad".
+- **Revisión.** `revisor`: el código sin diferencias; marcó un span de código roto en `docs/backend.md` y texto viejo que contradecía lo resuelto en "Esperando a Enzo". Se corrigieron los dos.
+- **PR.** `feat: decisiones de Abril del 17/12`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.1 · Base del backend (rama `feat/backend-base`)
+
+- **Parte 1, dependencias y configuración (`backend`).** `mongodb` 7.10.1 y `bcryptjs` 3.0.3; `mongodb-memory-server` 12.0.0 para tests (su postinstall no corrió: el binario de MongoDB todavía no se bajó, ver "Esperando a Enzo"). `netlify.toml` suma `[functions] directory = "netlify/functions"`. Vitest pasa a `test.projects`: `sitio` (jsdom, como antes) y `backend` (Node, `tests/backend/`). ESLint con globals de Node para `netlify/` y `tests/backend/`.
+- **Parte 2, el código común (`backend`).** `netlify/lib/db.js` (un cliente por instancia, también con llamadas simultáneas; si falla la conexión, la siguiente reintenta; error claro sin `MONGODB_URI`; fábrica inyectable para los tests), `respuestas.js` (JSON con `Cache-Control: no-store`, errores `{ error }` en español), `estados.js` (`estadoEfectivo`) y `fechas.js` (UTC−3 fijo, sin `Intl`, porque Argentina no tiene horario de verano; "el día" de Argentina; `textoSale`).
+- **Parte 3, la función de salud (`backend`).** `netlify/functions/salud.js`: `GET /api/salud` → `{ ok: true }` sin tocar la base. Otros métodos: 405 con `Allow` (no se usó `config.method`, porque un POST caería en la regla de la SPA y devolvería HTML con 200).
+- **Verificación.** `tester` PASA en las tres partes: 214 tests en 24 archivos (los del backend mockean el driver, sin base real), lint y build; `_redirects` igual. `revisor`: sin diferencias; sugirió sumar 405 y 500 a la tabla de códigos de `docs/backend.md`, y se sumaron. Sin conexiones ni secretos en el repo.
+- **Falta comprobarlo en Netlify:** `/api/salud` en `dev--acantilado.netlify.app`, cuando esté el deploy de `dev` (en "Esperando a Enzo").
+- **PR.** `feat: base del backend (paso 2.1)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.2 · Datos y migración (rama `feat/datos`)
+
+- **Antes del paso (sesión principal).** Enzo creó la base en Atlas y cargó `MONGODB_URI` en Netlify: se marcaron resueltos. `docs/backend.md`: la base sale del nombre al final de `MONGODB_URI` (`acantilado` y `acantilado-prueba`); el código usa `client.db()` sin nombre. `docs/flujo-git.md`: desde que el paso 2.4 entra a `dev`, `dev` no se publica hasta que producción esté migrada y la cuenta de Abril creada. Los dos valores de `SAL_LIMITES` se generaron con `crypto.randomBytes(32)` y se pasaron por el chat, sin guardarlos en ningún archivo.
+- **Parte 1, índices (`backend`).** `scripts/crear-indices.mjs`: únicos (`entregas.numero`, `capitulos.numero`, `estadisticas {destino, dia}`), TTL (`sesiones.venceEl` a 0 s, `limites.creado` a 600 s) y de consulta (capítulos por entrega, comentarios, versiones, lugares), con nombres fijos para que se pueda correr dos veces. Helper de tests `tests/backend/ayuda/base-memoria.js`.
+- **Frenazo resuelto en la parte 1.** La base en memoria no arrancaba: MongoDB 8.3 (el que trae `mongodb-memory-server`) sale con el código 3221225785 en este Windows 10, con el Visual C++ Redistributable al día (14.52). Se fijó la versión en 7.0.14 (`config.mongodbMemoryServer.version` en `package.json`, anotado en `docs/backend.md`) y arranca. El primer test con base mostró además que el script imprimía la traza completa con un URI mal formado: `backend` lo corrigió (un intento) y `tester` volvió a dar PASA.
+- **Parte 2, migración (`contenido`).** `scripts/migrar-a-base.mjs`: valida todo antes de escribir, guarda el texto de cada `.md` en `publicado` y `borrador`, lo relee y lo compara byte a byte (CRLF→LF); si algo no coincide deshace lo de esa corrida. Idempotente; `--forzar` reemplaza conservando los `_id`. Entrega I y sus capítulos `publicado` (19/12/2026 en hora de Argentina), II y III `borrador` con su mes; lugares con `orden`; portada con `calleIntro`.
+- **Parte 3, cuenta (`backend`).** `scripts/crear-cuenta.mjs`: mail y contraseña por la terminal (sin eco, dos veces), bcrypt costo 12, mail en minúsculas, de 10 caracteres a 72 bytes; al reemplazar la cuenta pide confirmación y borra las sesiones.
+- **Verificación.** `tester` PASA en las tres partes: 249 tests en 27 archivos, contra la base en memoria; lint y build; `_redirects` igual. Ningún script se corrió contra Atlas. `revisor`: sin diferencias; pidió anotar que `--forzar` pisa lo editado desde el panel y que reemplazar la cuenta cierra las sesiones, y dejar los comandos exactos en "Esperando a Enzo". Hecho.
+- **PR.** `feat: datos y migración (paso 2.2)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.3 · API pública (rama `feat/api-publica`)
+
+- **Parte 1, `GET /api/portada` (`backend`).** `netlify/functions/portada.js` y `netlify/lib/lectura.js` (número de ruta, si una entrega o un capítulo se puede leer, buscar una entrega por número). Cada entrega lleva solo los campos de su estado efectivo; borrador y pausado salen como `no-publicado`. Destacados: aprobados y destacados, solo de capítulos que se pueden leer, como mucho 6, los más recientes primero (por `creado`).
+- **Parte 2, `GET /api/entregas/:n` (`backend`).** `netlify/functions/entrega.js`: 404 si la entrega no se puede leer; el índice nunca lleva texto, y el título solo si el capítulo está publicado. `versionVisible` en `lectura.js`: con `cambiosEn` pasado sirve el borrador.
+- **Parte 3, `GET /api/entregas/:n/capitulos/:c` (`backend`).** `netlify/functions/capitulo.js`: texto, `id`, `esUltimo`, `siguiente` (solo número, estado y `publicarEn`) y los comentarios aprobados, del más viejo al más nuevo. 404 si el capítulo o su entrega no se pueden leer, o si el capítulo es de otra entrega.
+- **Decisiones técnicas.** Las tres funciones aceptan GET y HEAD; otro método da 405. Las rutas usan la sintaxis de `URLPattern` de Netlify: `:n` es un solo segmento, así que `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c` no chocan. Si una entrega publicada no tiene `fecha`, se usa `publicarEn`.
+- **Verificación.** `tester` PASA en las tres partes: 348 tests en 31 archivos, contra la base en memoria, con cadenas marcadoras para comprobar que ningún texto ni título de un capítulo que no se puede leer aparece en ninguna respuesta; lint y build; `_redirects` igual. `revisor`: sin diferencias.
+- **Falta comprobarlo en Netlify:** que `/api/portada` responda en `dev--acantilado.netlify.app` cuando la base de prueba esté migrada.
+- **PR.** `feat: API pública (paso 2.3)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
+### El build de Netlify no baja el binario de MongoDB (rama `chore/mongoms-postinstall`)
+
+- **Qué.** `netlify.toml` suma `MONGOMS_DISABLE_POSTINSTALL = "1"` en `[build.environment]`, para que el `npm install` del build no descargue el binario de MongoDB de `mongodb-memory-server`, que solo usan los tests (pedido de Enzo). Nota en `docs/backend.md` (sección "Tests"). En una máquina nueva el binario se baja la primera vez que corre `npm test`.
+- **Verificación.** `tester` PASA (un test nuevo en `tests/netlify.test.js`; 349 tests), lint y build; `_redirects` igual. `revisor`: sin diferencias.
+- **PR.** `chore: el build de Netlify no baja el binario de MongoDB`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
 
-**Actualización: el primer capítulo en la página de la entrega (17/12/2026), ya en `dev` (no en `main`).** Detalle en la Bitácora.
+**Actualización: paso 2.3 de la Fase 2 (17/12/2026), en `dev`, sin publicar. Frené antes del 2.4, como pediste.** La API pública lee de la base: `/api/portada`, `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c`, con los estados, la publicación programada y el borrador de cambios; nunca manda un texto o un título que no se puede leer. 348 tests pasan; `revisor` sin diferencias. **Te toca, antes del 2.4:** cargar `SAL_LIMITES`, correr los scripts de la base (comandos en "Esperando a Enzo") y, con la base de prueba migrada, abrir `dev--acantilado.netlify.app/api/salud` y `/api/portada`. `dev` todavía puede publicarse: el sitio no lee la API hasta el 2.4.
+
+**Actualización: paso 2.2 de la Fase 2 (17/12/2026), en `dev`, sin publicar.** Los scripts de la base: índices, migración (el texto de Abril se verifica byte a byte) y la cuenta de Abril. Se prueban contra una base en memoria (MongoDB 7.0.14: la 8.3 no arranca en este Windows 10). **Te toca:** cargar `SAL_LIMITES` en Netlify y correr los scripts con los comandos de "Esperando a Enzo" ("Correr los scripts de la base"), primero en prueba y después en producción. `dev` sigue pudiendo publicarse: el sitio todavía no lee la base.
+
+**Actualización: paso 2.1 de la Fase 2 (17/12/2026), en `dev`, sin publicar.** La base del backend: dependencias, conexión a Mongo reutilizada, respuestas, estados, fechas y `GET /api/salud`. 214 tests pasan. Antes del paso 2.2 necesito de vos: la base en Atlas, las variables en Netlify, el deploy de `dev` (y mirar ahí `/api/salud`) y decidir cómo se baja el binario de MongoDB para los tests. **`dev` sigue listo para publicar:** las funciones nuevas no tocan el sitio, y en producción `/api/salud` responde sin base.
+
+**Actualización: las decisiones de Abril (17/12/2026), en `dev`, sin publicar.** Los capítulos 1 y 3 siguen sin título y no hay entregas nuevas (las dos cosas, desde el panel); "Dónde salió a la calle" ya tiene la línea "*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.". 171 tests, lint y build pasan. **`dev` está listo para publicar**: sobre lo publicado (`15c9d9e`) suma esa línea y la spec de la Fase 2 (solo docs). Lo resuelto quedó marcado en "Esperando a Enzo".
+
+**Actualización: spec de la Fase 2 (17/12/2026), en `dev` (no publicada; es solo documentación).** Detalle en la Bitácora.
+
+- **Qué hay:** `docs/backend.md`, `docs/panel.md`, `docs/comentarios.md` y `docs/estadisticas.md`, los docs de siempre actualizados, el agente `backend` y la Fase 2 en `docs/plan.md`, en 10 pasos con su test.
+- **Qué necesito de vos antes del paso 2.2:** crear la base en Atlas (dos bases y un usuario), cargar `MONGODB_URI` y `SAL_LIMITES` en Netlify (Production y Branch deploys) y activar el deploy de `dev`. El paso 2.1 no depende de eso.
+- **Qué tenés que confirmar (vos o Abril):** los textos del formulario de comentarios, la lista de malas palabras, el pie cuando el capítulo siguiente no está publicado y los valores que elegí (todo en "Esperando a Enzo").
+- **Sigue pendiente:** `chore/publicar`, sin mergear, espera tu cambio de `.claude/settings.json`.
+
+**Publicado el 17/12/2026:** `main` está en `15c9d9e` (PR #1), con todo lo de `dev`. `dev` quedó en el mismo commit. `chore/publicar` espera el cambio de `.claude/settings.json`.
+
+**Actualización: el primer capítulo en la página de la entrega (17/12/2026), publicado con el PR #1.** Detalle en la Bitácora.
 
 - **`/entrega/1`** muestra la portadilla, el índice y debajo el capítulo 1 completo, que cierra con "Continúa en el capítulo 2 →", como `Lectura.dc.html`. "Capítulo 1" del índice baja hasta él; `/entrega/1/capitulo/1` lleva a `/entrega/1`. Los capítulos 2 y 3 siguen en sus páginas, sin cambios. `/capitulo/3` sigue llevando a la portada.
 - **Netlify.** `netlify.toml` y el badge en los README. Mirá en el primer deploy que Netlify acepte Node 24.
-- **`main`.** Está en `b6cfce4` (las correcciones), que se subió el 17/12 a las 11:52. Lo de esta tarea está en `dev`: para publicarlo hay que llevar `dev` a `main` otra vez.
+- **`main`.** Publicado con el PR #1: `main` está en `15c9d9e`.
 - **Verificación.** 168 tests, lint y build pasan; `revisor` sin diferencias. Sigue sin mirarse en un navegador.
 - **PR para abrir a mano:** `feat/capitulo-1-en-entrega` (ya mergeada en `dev`).
 

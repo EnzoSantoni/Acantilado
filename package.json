@@ -1,6 +1,11 @@
 {
   "name": "acantilado",
   "private": true,
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "7.0.14"
+    }
+  },
   "version": "0.0.0",
   "type": "module",
   "scripts": {
@@ -19,7 +24,9 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.20.0",
+    "bcryptjs": "^3.0.3",
     "lucide-react": "^1.44.0",
+    "mongodb": "^7.10.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-markdown": "^10.1.0",
@@ -44,6 +51,7 @@
     "eslint-plugin-react-refresh": "^0.5.6",
     "globals": "^17.12.0",
     "jsdom": "^31.3.0",
+    "mongodb-memory-server": "^12.0.0",
     "vite": "^8.3.0",
     "vitest": "^5.1.2"
   }

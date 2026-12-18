@@ -18,4 +18,8 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    files: ['netlify/**/*.{js,mjs}', 'tests/backend/**/*.{js,mjs}'],
+    languageOptions: { globals: globals.node },
+  },
 ])

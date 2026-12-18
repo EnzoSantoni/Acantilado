@@ -2,11 +2,15 @@
 
 ## Qué es
 
-Una SPA estática en React y Vite, publicada en Netlify. En esta fase no hay backend: el texto viaja en el bundle.
+Una SPA estática en React y Vite, publicada en Netlify. En la Fase 1 no hay backend: el texto viaja en el bundle.
+
+**Desde la Fase 2** hay backend: funciones de Netlify en Node (`netlify/functions/`) y una base en MongoDB Atlas. Todo el contenido (entregas, capítulos, textos de la portada y lugares) sale de la base a través de la API, y Abril lo maneja desde el panel (`/panel`). Detalle en `docs/backend.md`; ver también `docs/panel.md`, `docs/comentarios.md` y `docs/estadisticas.md`.
 
 ## Publicación
 
-Cada push a `main` publica el sitio en Netlify, con la configuración de `netlify.toml` en la raíz: `npm run build`, carpeta `dist/` y `NODE_VERSION = "24"`. Las redirecciones no van ahí: siguen en `public/_redirects`. Por eso nadie toca `main` salvo Enzo (ver `docs/flujo-git.md`).
+Cada push a `main` publica el sitio en Netlify, con la configuración de `netlify.toml` en la raíz: `npm run build`, carpeta `dist/` y `NODE_VERSION = "24"`. Las redirecciones no van ahí: siguen en `public/_redirects`.
+
+Desde la Fase 2, la rama `dev` también se publica, como branch deploy, en `dev--acantilado.netlify.app`, con su backend y la **base de prueba**; `main` usa la de producción. La conexión (`MONGODB_URI`) y `SAL_LIMITES` se cargan en el panel de Netlify, con un valor para Production y otro para Branch deploys, nunca en `netlify.toml`: las funciones no ven las variables de ese archivo. `netlify.toml` suma `[functions] directory = "netlify/functions"`. Por eso nadie toca `main` salvo Enzo (ver `docs/flujo-git.md`).
 
 ## Stack (versiones instaladas)
 
@@ -35,11 +39,28 @@ src/
 referencia/                material del sitio viejo (Canva)
 ```
 
+## Carpetas que suma la Fase 2
+
+```text
+netlify/
+  functions/               una función por grupo de endpoints (portada, entregas, comentarios, estadísticas, panel-*)
+  lib/                     código común: conexión a Mongo, estados, sesión, validaciones, malas palabras
+scripts/                   + crear-indices, migrar-a-base y crear-cuenta
+tests/backend/             tests del backend, con una base en memoria
+src/
+  contenido/               pasa a leer de la API (la misma puerta para los componentes)
+  estadisticas/            avisos de visitas, lecturas, avance y likes
+  panel/                   el panel de Abril (se carga aparte)
+contenido/                 queda como archivo del texto de la Entrega I: la fuente pasa a ser la base
+```
+
 ## Rutas
 
 | Ruta | Qué hace |
 |---|---|
 | `/` | Portada |
+| `/panel` y `/panel/*` | Panel de Abril (Fase 2), sin links desde el sitio: `docs/panel.md` |
+| `/api/*` | La API (Fase 2), funciones de Netlify: `docs/backend.md` |
 | `/entrega/:n` | Página de la entrega: portadilla, índice de capítulos y el primer capítulo completo. Si `n` no existe o no está publicada, redirige a `/` |
 | `/entrega/:n/capitulo/:c` | Un capítulo de la entrega, del segundo en adelante, en su propia página. Si la entrega no existe o no está publicada, redirige a `/`; si `c` no es un capítulo de esa entrega, o es el primero (que vive en `/entrega/:n`), a `/entrega/:n` |
 | `/capitulo/:numero` | Ruta de los QR viejos: redirige a `/` |
@@ -68,6 +89,8 @@ Netlify lee `_redirects` desde la carpeta que se publica (`dist/`), y Vite copia
 
 Los tests viven en `tests/` y corren con `npm test` (Vitest con React Testing Library y jsdom, si es compatible con Vite 8; si no, scripts de Node: ver el paso 2 de `docs/plan.md`). Prueban comportamiento visible: textos exactos, links, rutas, redirecciones y que cada capítulo se renderice.
 
+Desde la Fase 2, los tests del backend viven en `tests/backend/` y corren **sin conexión a Atlas**, con una base en memoria (`mongodb-memory-server`): ver "Tests" en `docs/backend.md`. Los tests del sitio no llaman a la API de verdad: la simulan.
+
 ## Capa de contenido
 
 Los componentes nunca importan los `.md` ni `entregas.js` directo: pasan por `src/contenido/`.
@@ -79,7 +102,9 @@ Lee los `.md` con `import.meta.glob` y `query: '?raw'` (chequeá la sintaxis en 
 
 **Validación:** `scripts/validar-contenido.mjs` corre solo antes de cada build (`"prebuild"` en `package.json`) y frena el build, con un mensaje claro en español, si falta un `.md` que figura en `entregas.js` o si se repite un número de entrega. Mejor un build que falla que una entrega rota publicada.
 
-Por qué una capa: en una fase futura el texto podría venir de una API (el panel de Abril). Si todo pasa por acá, ese cambio no toca los componentes.
+Por qué una capa: para que el día que el texto venga de una API (el panel de Abril) ese cambio no toque los componentes.
+
+**Desde la Fase 2** la capa lee de la API (`GET /api/portada`, `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c`) en vez de los `.md`: sus funciones pasan a ser asíncronas y las páginas muestran un estado de carga y uno de error. Los `.md` y `entregas.js` quedan solo como origen de la migración, y `validar-contenido.mjs` sale del `prebuild` (la validación pasa a la API y al panel).
 
 ## El sitio viejo
 
@@ -96,6 +121,6 @@ Todo su código se mueve a `src/legacy/` (componentes, layout, páginas, datos, 
 - Ningún texto de la novela en el JSX. Los textos fijos del sitio (rótulos, botones, párrafos de la portada) van en un solo archivo de textos o en los metadatos: elegí uno y sé consistente.
 - Commits: Conventional Commits en español (`feat: portada con índice de entregas`).
 
-## Fuera de la Fase 1 (no implementar)
+## Fase 2
 
-Comentarios de lectores, panel de administración, backend y base de datos. Están en `docs/plan.md` como fases futuras, con sus decisiones pendientes.
+Backend, base de datos, panel de Abril, comentarios y estadísticas propias: pasos en `docs/plan.md`. Además, **se saca Google Analytics de `index.html`** porque usa cookies; GoatCounter, que no usa cookies, queda (ver `docs/estadisticas.md`).

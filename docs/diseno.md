@@ -37,6 +37,14 @@ Si cambiás los nombres de los tokens, anotalo en `docs/progreso.md`.
 - **Accesibilidad:** links reales (`<a>` o `Link`), un solo `<h1>` por página, foco visible con el teclado, objetivos táctiles de 44px como mínimo.
 - En los componentes usá las clases de los tokens, no hex sueltos.
 
+## Piezas de la Fase 2
+
+- **"En gris":** todo lo que no se puede abrir todavía (entregas y capítulos no publicados, con su "Sale el…", "Próximamente" o "No disponible por ahora") va en `secundario` (#6B625A), también el número, y sin link. Nunca un gris más claro ni `opacity`.
+- **Like:** un corazón de línea, sutil y centrado: contorno 1.5px en `acento` sin marcar, relleno `acento` marcado. Sin número, sin sombra, sin animación llamativa. Objetivo táctil de 44px. Detalle en `docs/estadisticas.md`.
+- **Comentarios:** el texto en cursiva, el nombre en versalitas y los filetes del sitio para separar. Sin cajas, sin avatares, sin bordes redondeados. Detalle en `docs/comentarios.md`.
+- **Campos de formulario:** borde 1px `filete`, fondo `fondo`, 18px, alto mínimo 44px, sin bordes redondeados; etiqueta visible arriba, en versalitas. Foco visible con un borde `acento`.
+- **Panel:** la misma fuente, los mismos tokens y filetes, sin decoración (`docs/panel.md`).
+
 ## Diferencias con el boceto (ya resueltas: gana esto)
 
 - Entregas no publicadas: el boceto pone el número romano en #B9AE9C, que da 2:1 de contraste y no pasa ni para texto grande. Va en `secundario` (#6B625A).
