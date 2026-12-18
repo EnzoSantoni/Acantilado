@@ -147,4 +147,5 @@ Propuesta para la Fase 2 (los textos marcados con "a confirmar" están en "Esper
 - Aviso al mandarlo (a confirmar): `Gracias. Tu comentario va a aparecer acá cuando Abril lo apruebe.`
 - Errores del formulario (a confirmar): `Revisá el nombre y el comentario: no pueden quedar vacíos ni ser tan largos.` · `Tu comentario tiene palabras que no se publican. Revisalo y probá de nuevo.` · `Mandaste varios comentarios seguidos. Probá de nuevo en unos minutos.` · `No se pudo mandar. Probá de nuevo en un rato.`
 - Like, etiqueta accesible: `Me gustó este capítulo`.
-- Si la API falla al cargar una página: `No se pudo cargar. Probá de nuevo en un rato.`
+- Si la API falla al cargar una página: `No se pudo cargar. Probá de nuevo en un rato.`, con un botón `Probar de nuevo` (elegido por Claude en el paso 2.4, a confirmar).
+- Mientras carga: `Cargando…`, en `secundario` (elegido por Claude en el paso 2.4, a confirmar).
