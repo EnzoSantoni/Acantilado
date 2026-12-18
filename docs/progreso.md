@@ -64,6 +64,8 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
   - `crear-cuenta` sobre una cuenta que ya existe pide confirmación, la reemplaza y cierra todas las sesiones abiertas de Abril.
   - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev`**: el paso 2.4 ya entró (ver `docs/flujo-git.md`).
   - Si un paso cambia `crear-indices.mjs` o `migrar-a-base.mjs`, Claude lo anota acá abajo para que los vuelvas a correr.
+- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos.
+- [ ] **`noindex` del panel también por encabezado (Enzo, opcional).** Hoy el panel pone `<meta name="robots" content="noindex">` desde React, como pide `docs/panel.md`; un buscador que no ejecuta JavaScript no lo ve. Se puede sumar a `netlify.toml` un `[[headers]]` para `/panel/*` con `X-Robots-Tag = "noindex"`. No se hizo porque no estaba pedido.
 - [ ] **Textos de carga y error (Enzo o Abril).** En el paso 2.4 (rama `feat/sitio-api`) Claude eligió `Cargando…` y el botón `Probar de nuevo`; el mensaje de error es el de la spec. Están en `docs/contenido.md` y en `textos.carga` de `src/data/textos.js`.
 - [x] **Textos de los comentarios (Abril).** Decidido el 17/12 por Enzo: se usan las propuestas de `docs/contenido.md` ("Textos fijos nuevos"); Abril los revisa en el deploy de `dev` y después se cambia lo que haga falta.
 - [x] **Lista de malas palabras (Enzo y Abril).** Decidido el 17/12 por Enzo: va la primera versión que arma Claude en el paso 2.7 (`netlify/lib/malas-palabras.js`); la revisan en el deploy de `dev`.
@@ -287,9 +289,20 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Después de la publicación** entró a `dev` el paso 2.4 (`feat/sitio-api`): **desde ahora `dev` no se publica** hasta que Enzo corra los scripts en producción y Abril lo pruebe.
 - **Decisiones de Enzo.** Para lo que estaba por confirmar (textos de los comentarios, malas palabras, el pie cuando el siguiente no está publicado y los valores elegidos) se usan las propuestas de Claude; Abril las revisa en el deploy de `dev`.
 
+### Paso 2.5 · Acceso de Abril (rama `feat/panel-acceso`)
+
+- **Parte 1, sesión (`backend`).** `netlify/lib/sesion.js` (`exigirSesion`, crear y borrar sesión; token de 32 bytes, en la base solo su SHA-256; cookie `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800`), `limites.js` (5 intentos cada 10 minutos por hash de IP + `SAL_LIMITES` + día; nunca se guarda la IP), `validar.js` (`Content-Type` JSON, `Origin` del sitio, 200 KB), `panel-sesion.js` (`POST`, `GET` y `DELETE /api/panel/sesion`) y `panel-contrasena.js` (`PUT /api/panel/contrasena`). Al quinto fallo seguido, 423 y bloqueo de 15 minutos; un acierto pone el contador en cero; el 401 no dice qué falló.
+- **Parte 2, pantallas (`frontend`).** `src/panel/`, cargado aparte con `lazy` (un chunk propio que el sitio no carga): `/panel` (formulario), `/panel/cuenta` (cambiar la contraseña y salir), barra y menú plegable en el celular, `noindex` y título propio. Sin sesión, cualquier `/panel/*` va al formulario y vuelve después. Las secciones que todavía no existen dicen "Próximamente en el panel.". Ningún link del sitio lleva a `/panel`.
+- **Decisiones técnicas.** 403 cuando el `Origin` no es el del sitio (sumado a la tabla de `docs/backend.md`). La cookie va por el encabezado `Set-Cookie` del `Response`, no por `context.cookies` (`investigador` confirmó en la documentación de Netlify que `context.ip` existe; para las cookies documenta `context.cookies`): a comprobar en el deploy de `dev`. Contraseña actual mala al cambiarla: 401 con su propio mensaje, sin cerrar la sesión. Textos del panel elegidos por Claude.
+- **Verificación.** `tester` PASA en las dos partes: 466 tests en 37 archivos (incluye un build que comprueba que el panel sale en un chunk aparte), lint y build; `_redirects` igual. `revisor`: sin diferencias; sus sugerencias quedaron en `docs/backend.md` y en "Esperando a Enzo".
+- **No cambia los scripts de la base.**
+- **PR.** `feat: acceso de Abril (paso 2.5)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: paso 2.5 en `dev` (17/12/2026, noche), sin publicar.** Abril ya puede entrar al panel, cambiar la contraseña y salir (las secciones de contenido todavía dicen "Próximamente"). 466 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.6.
 
 **Actualización (17/12/2026, noche): publicado el PR #2 y el paso 2.4 en `dev`.** `main` está en `2ec6605` (lo comprobaste en Netlify). Después entró a `dev` el paso 2.4: el sitio lee el contenido de la API, así que **`dev` ya no se puede publicar** hasta que corras los scripts en producción (comandos en "Esperando a Enzo") y Abril lo pruebe. El paso 2.5 está en curso en `feat/panel-acceso` (la sesión de Abril ya pasó `tester`); sigo con 2.5 a 2.10, uno por vez.
 
