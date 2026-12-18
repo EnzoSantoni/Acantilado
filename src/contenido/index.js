@@ -64,7 +64,11 @@ export async function getPortada() {
 export async function getEntrega(numero) {
   const e = await pedirONull(`/api/entregas/${encodeURIComponent(numero)}`);
   if (!e) return null;
-  return { ...e, fecha: fechaLarga(e.fecha) };
+  return {
+    ...e,
+    fecha: fechaLarga(e.fecha),
+    capitulos: e.capitulos.map((c) => ({ ...c, saleEl: fechaCorta(c.publicarEn) })),
+  };
 }
 
 // GET /api/entregas/:n/capitulos/:c -> { capitulo, esUltimo, siguiente }, o null si no se puede leer.
@@ -76,7 +80,7 @@ export async function getCapitulo(numeroEntrega, numeroCapitulo) {
   return {
     capitulo: { id: c.id, numero: c.numero, titulo: c.titulo ?? null, texto: aLF(c.texto) },
     esUltimo: Boolean(c.esUltimo),
-    siguiente: c.siguiente ?? null,
+    siguiente: c.siguiente ? { ...c.siguiente, saleEl: fechaCorta(c.siguiente.publicarEn) } : null,
     comentarios: c.comentarios ?? [],
   };
 }

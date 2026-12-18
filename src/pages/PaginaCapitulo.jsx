@@ -20,7 +20,7 @@ async function cargarCapitulo(n, c) {
   if (i === -1 || i === 0) return { redirigir: `/entrega/${n}` };
   const datos = await getCapitulo(n, c);
   if (!datos) return { redirigir: `/entrega/${n}` };
-  return { entrega, capitulo: datos.capitulo, siguiente: datos.siguiente };
+  return { entrega, capitulo: datos.capitulo, siguiente: datos.siguiente, esUltimo: datos.esUltimo };
 }
 
 function PaginaCapitulo() {
@@ -60,6 +60,7 @@ function PaginaCapitulo() {
           <PieCapitulo
             entrega={entrega}
             siguiente={datos.siguiente}
+            esUltimo={datos.esUltimo}
             romano={romano}
           />
         </div>

@@ -29,7 +29,6 @@ describe('textos.js: índice (spec)', () => {
   it('textos nuevos exactos', async () => {
     expect(textos.entregasTitulo).toBe('Las entregas')
     expect(textos.entregaProxima).toBe('Todavía no publicada')
-    expect(textos.entregaSinEscribir).toBe('Todavía no escrita')
   })
 })
 

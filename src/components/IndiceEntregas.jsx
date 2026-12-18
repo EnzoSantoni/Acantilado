@@ -55,8 +55,8 @@ export default function IndiceEntregas({ entregas }) {
                   romano={romano}
                   titulo={e.titulo ?? e.rango}
                   subtitulo={
-                    e.estado === "sin-escribir"
-                      ? textos.entregaSinEscribir
+                    e.estado === "programada"
+                      ? `${textos.saleEl} ${e.saleEl}`
                       : textos.entregaProxima
                   }
                   derecha={e.mesPrevisto}

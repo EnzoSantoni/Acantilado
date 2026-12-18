@@ -17,7 +17,12 @@ async function cargarEntrega(n) {
   if (!entrega) return { entrega: null };
   const primero = entrega.capitulos[0];
   const datos = primero?.estado === "publicado" ? await getCapitulo(n, primero.numero) : null;
-  return { entrega, primero: datos?.capitulo ?? null };
+  return {
+    entrega,
+    primero: datos?.capitulo ?? null,
+    esUltimo: datos?.esUltimo ?? false,
+    siguiente: datos?.siguiente ?? null,
+  };
 }
 
 function Entrega() {
@@ -62,7 +67,8 @@ function Entrega() {
               <Capitulo {...datos.primero} nivel="h2" id="cap1" />
               <PieCapitulo
                 entrega={entrega}
-                siguiente={entrega.capitulos[1] ?? null}
+                siguiente={datos.siguiente}
+                esUltimo={datos.esUltimo}
                 romano={romano}
               />
             </div>
