@@ -1,9 +1,7 @@
-import { textos } from "../data/textos";
-
-export default function Pie() {
+export default function Pie({ texto }) {
   return (
     <footer className="text-center text-[16px] text-secundario">
-      {textos.pieDerechoAutor}
+      {texto}
     </footer>
   );
 }

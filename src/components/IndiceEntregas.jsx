@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import Filete from "./Filete";
 import Versalitas from "./Versalitas";
-import { getEntregas } from "../contenido";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
 
@@ -27,9 +26,8 @@ function Fila({ romano, titulo, subtitulo, derecha, publicada }) {
   );
 }
 
-// Índice de entregas. Todo sale de getEntregas(): si cambia el estado, cambia la fila.
-export default function IndiceEntregas() {
-  const entregas = getEntregas();
+// Índice de entregas. Todo sale de la lista que llega por props: si cambia el estado, cambia la fila.
+export default function IndiceEntregas({ entregas }) {
   return (
     <section aria-labelledby="titulo-entregas">
       <Versalitas as="h2" id="titulo-entregas" className="m-0 mb-5 block font-semibold">
@@ -57,8 +55,8 @@ export default function IndiceEntregas() {
                   romano={romano}
                   titulo={e.titulo ?? e.rango}
                   subtitulo={
-                    e.estado === "sin-escribir"
-                      ? textos.entregaSinEscribir
+                    e.estado === "programada"
+                      ? `${textos.saleEl} ${e.saleEl}`
                       : textos.entregaProxima
                   }
                   derecha={e.mesPrevisto}

@@ -1,33 +1,40 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import App from '../src/App.jsx'
+import { esperarCarga, instalarApi } from './ayuda/api-simulada.js'
 
 function Ubicacion() {
   const { pathname } = useLocation()
   return <output data-testid="ubicacion">{pathname}</output>
 }
 
-function renderEn(ruta) {
-  return render(
+async function renderEn(ruta) {
+  const r = render(
     <MemoryRouter initialEntries={[ruta]}>
       <App />
       <Ubicacion />
     </MemoryRouter>,
   )
+  await esperarCarga()
+  return r
 }
 
+beforeEach(() => {
+  instalarApi()
+})
+
 describe('App', () => {
-  it('renderiza la portada', () => {
-    renderEn('/')
+  it('renderiza la portada', async () => {
+    await renderEn('/')
     expect(
       screen.getByRole('heading', { name: 'Acantilado' }),
     ).toBeInTheDocument()
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/')
   })
 
-  it('/entrega/1 muestra la entrega y no redirige', () => {
-    renderEn('/entrega/1')
+  it('/entrega/1 muestra la entrega y no redirige', async () => {
+    await renderEn('/entrega/1')
     expect(
       screen.getByRole('heading', { level: 1, name: 'La luz en el acantilado' }),
     ).toBeInTheDocument()
@@ -43,8 +50,8 @@ describe('App', () => {
     '/ruta-inexistente',
   ])(
     '%s redirige a la portada',
-    (ruta) => {
-      renderEn(ruta)
+    async (ruta) => {
+      await renderEn(ruta)
       expect(screen.getByTestId('ubicacion').textContent).toBe('/')
       expect(
         screen.getByRole('heading', { name: 'Acantilado' }),

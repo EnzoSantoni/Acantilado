@@ -97,7 +97,7 @@ describe('armarPortada: forma', () => {
     expect(e1.lectura).toBeTruthy()
     for (const e of [e2, e3]) {
       expect(e.estado).toBe('no-publicado')
-      expect(Object.keys(e).sort()).toEqual(['estado', 'mesPrevisto', 'numero', 'titulo'])
+      expect(Object.keys(e).sort()).toEqual(['estado', 'mesPrevisto', 'numero', 'rango', 'titulo'])
     }
   })
 
@@ -131,11 +131,12 @@ describe('armarPortada: estados', () => {
     expect(e).toEqual({
       numero: 5,
       titulo: 'Titulo entrega 5',
+      rango: 'RANGO-SECRETO-5',
       estado: 'programado',
       publicarEn: FUTURA.toISOString(),
     })
     const json = JSON.stringify(r)
-    for (const s of ['RANGO-SECRETO-5', 'LECTURA-SECRETA-5', 'CIERRE-SECRETO-5', 'COLOFON-SECRETO-5']) {
+    for (const s of ['LECTURA-SECRETA-5', 'CIERRE-SECRETO-5', 'COLOFON-SECRETO-5']) {
       expect(json).not.toContain(s)
     }
   })
@@ -144,9 +145,15 @@ describe('armarPortada: estados', () => {
     await agregarEntrega(6, estado)
     const r = await armarPortada(base.db, AHORA)
     const e = r.entregas.find((x) => x.numero === 6)
-    expect(e).toEqual({ numero: 6, titulo: 'Titulo entrega 6', estado: 'no-publicado', mesPrevisto: 'Marzo' })
+    expect(e).toEqual({
+      numero: 6,
+      titulo: 'Titulo entrega 6',
+      rango: 'RANGO-SECRETO-6',
+      estado: 'no-publicado',
+      mesPrevisto: 'Marzo',
+    })
     const json = JSON.stringify(r)
-    for (const s of ['RANGO-SECRETO-6', 'LECTURA-SECRETA-6', 'CIERRE-SECRETO-6', 'COLOFON-SECRETO-6']) {
+    for (const s of ['LECTURA-SECRETA-6', 'CIERRE-SECRETO-6', 'COLOFON-SECRETO-6']) {
       expect(json).not.toContain(s)
     }
     expect(json).not.toContain('pausado')

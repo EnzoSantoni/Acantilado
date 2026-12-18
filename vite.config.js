@@ -10,6 +10,15 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
+  server: {
+    // En desarrollo no corren las funciones de Netlify: /api va al sitio de prueba (base de prueba).
+    proxy: {
+      '/api': {
+        target: 'https://dev--acantilado.netlify.app',
+        changeOrigin: true,
+      },
+    },
+  },
   test: {
     projects: [
       {
@@ -18,6 +27,8 @@ export default defineConfig({
           name: 'sitio',
           environment: 'jsdom',
           setupFiles: ['./tests/setup.js'],
+          // Respuestas reales de la API sobre una base en memoria (ver el archivo).
+          globalSetup: ['./tests/ayuda/global-api-real.js'],
           include: ['tests/**/*.test.{js,jsx}'],
           exclude: ['tests/backend/**'],
         },

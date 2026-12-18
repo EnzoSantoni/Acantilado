@@ -20,7 +20,9 @@ export const textos = {
   lugaresTitulo: "Dónde salió a la calle",
   entregasTitulo: "Las entregas",
   entregaProxima: "Todavía no publicada",
-  entregaSinEscribir: "Todavía no escrita",
+  saleEl: "Sale el",
+  proximamente: "Próximamente",
+  noDisponible: "No disponible por ahora",
   entrega: {
     volver: "← Acantilado",
     rotulo: "Entrega",
@@ -28,9 +30,17 @@ export const textos = {
     indiceTitulo: "En esta entrega",
     capitulo: "Capítulo",
     continua: "Continúa en el capítulo",
+    elCapitulo: "El capítulo",
+    saleElMin: "sale el",
+    sinPublicar: "todavía no está publicado",
     finDe: "Fin de la entrega",
     volverIndice: "Volver al índice de entregas",
     verNoches: "Ver todas las noches",
+  },
+  carga: {
+    cargando: "Cargando…",
+    error: "No se pudo cargar. Probá de nuevo en un rato.",
+    reintentar: "Probar de nuevo",
   },
   lugaresCierre:
     "Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.",

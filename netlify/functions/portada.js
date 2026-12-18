@@ -36,9 +36,21 @@ function armarEntrega(e, ahora) {
     }
   }
   if (estado === 'programado') {
-    return { numero: e.numero, titulo, estado: 'programado', publicarEn: aIso(e.publicarEn) }
+    return {
+      numero: e.numero,
+      titulo,
+      rango: e.rango ?? null,
+      estado: 'programado',
+      publicarEn: aIso(e.publicarEn),
+    }
   }
-  return { numero: e.numero, titulo, estado: 'no-publicado', mesPrevisto: e.mesPrevisto ?? null }
+  return {
+    numero: e.numero,
+    titulo,
+    rango: e.rango ?? null,
+    estado: 'no-publicado',
+    mesPrevisto: e.mesPrevisto ?? null,
+  }
 }
 
 /** Los comentarios destacados de capítulos que se pueden leer (máx. 6, más recientes primero). */
