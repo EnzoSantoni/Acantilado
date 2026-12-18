@@ -147,6 +147,7 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
 | 200 / 201 / 202 / 204 | Bien (202: recibido y pendiente, como un comentario nuevo) |
 | 400 | Datos inválidos |
 | 401 | Panel sin sesión válida |
+| 403 | Panel: el encabezado `Origin` no es el del sitio (CSRF) |
 | 404 | No existe o no se puede leer (para el lector, "no publicado" y "no existe" son lo mismo) |
 | 405 | Método no permitido (con el encabezado `Allow`) |
 | 409 | Conflicto (por ejemplo, número de entrega repetido) |
@@ -241,7 +242,7 @@ La vista previa no tiene endpoint propio: el panel arma la página con el borrad
 
 ## Seguridad
 
-- **Sesión de Abril:** al entrar, el backend genera un token al azar (32 bytes), guarda su hash SHA-256 en `sesiones` y manda el token en la cookie `sesion`: `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800` (7 días). Cerrar sesión borra la sesión actual; cambiar la contraseña borra todas las demás y deja la actual.
+- **Sesión de Abril:** al entrar, el backend genera un token al azar (32 bytes), guarda su hash SHA-256 en `sesiones` y manda el token en la cookie `sesion`: `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800` (7 días). Cerrar sesión borra la sesión actual; cambiar la contraseña borra todas las demás y deja la actual. La cookie se manda con el encabezado `Set-Cookie` del `Response` (estándar) y se lee del encabezado `Cookie`; no se usa `context.cookies` de Netlify, para que los handlers se prueben sin Netlify. Si la contraseña actual no coincide al cambiarla, 401 con `La contraseña actual no es correcta.`, sin cerrar la sesión.
 - **Contraseña:** hash con bcrypt (paquete `bcryptjs`, sin compilación nativa en Netlify), costo 12. Nunca se guarda ni se loguea en claro.
 - **Bloqueo temporal:** 5 intentos fallidos seguidos bloquean la cuenta 15 minutos (`423`). Un acierto pone el contador en cero. El mensaje de error no dice si falló el mail o la contraseña.
 - **Sin cuentas de lectores**, sin login y sin mail. El lector no deja ningún dato, salvo nombre y comentario si quiere comentar.
