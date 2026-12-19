@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext } from "react-router";
 import { quienSoy, salirDeLaSesion } from "./api";
 import Capitulo from "./Capitulo";
+import Comentarios from "./Comentarios";
 import Cuenta from "./Cuenta";
 import Entrar from "./Entrar";
 import Entrega from "./Entrega";
@@ -16,6 +17,8 @@ function Raiz() {
   // undefined = todavía no se sabe; null = sin sesión; { mail } = con sesión.
   const [sesion, setSesion] = useState(undefined);
   const [errorRed, setErrorRed] = useState(false);
+  // Comentarios pendientes de moderar (para el menú); null = no se sabe.
+  const [pendientes, setPendientes] = useState(null);
 
   useEffect(() => {
     const meta = document.createElement("meta");
@@ -61,7 +64,7 @@ function Raiz() {
     return <p role="status" className="m-0 px-6 py-24 text-center text-[17px] text-secundario">{textos.cargando}</p>;
   }
   return (
-    <Outlet context={{ sesion, setSesion, salir }} />
+    <Outlet context={{ sesion, setSesion, salir, pendientes, setPendientes }} />
   );
 }
 
@@ -90,7 +93,7 @@ export default function Panel() {
           <Route path="entregas" element={<Entregas />} />
           <Route path="entregas/:id" element={<Entrega />} />
           <Route path="capitulos/:id" element={<Capitulo />} />
-          <Route path="comentarios" element={<Proximamente titulo={textos.menu.comentarios} />} />
+          <Route path="comentarios" element={<Comentarios />} />
           <Route path="estadisticas" element={<Proximamente titulo={textos.menu.estadisticas} />} />
           <Route path="portada" element={<Proximamente titulo={textos.menu.portada} />} />
           <Route path="cuenta" element={<Cuenta />} />

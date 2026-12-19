@@ -175,7 +175,7 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
     { numero: 3, titulo, rango, estado: "no-publicado", mesPrevisto }, // borrador o pausado: "Todavía no publicada"
   ],
   lugares: [{ lugar, detalle, fecha }],
-  destacados: [{ nombre, texto, capitulo: { numero, entrega } }], // entrega: el número de la entrega
+  destacados: [{ nombre, texto, capitulo: { numero, entrega, primero } }], // entrega: el número de la entrega; primero: true si es el capítulo de número más bajo de su entrega, contando todos los capítulos (legibles o no, como el sitio); el link va a /entrega/:n#cap1
 }
 ```
 
@@ -237,7 +237,7 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `GET /api/panel/capitulos/:id/versiones` | — | `[{ id, guardada, motivo, palabras }]` |
 | `GET /api/panel/capitulos/:id/versiones/:v` | — | `{ id, guardada, motivo, palabras, titulo, texto }` de esa versión (404 si no existe o es de otro capítulo) |
 | `POST /api/panel/capitulos/:id/versiones/:v/restaurar` | — | el capítulo, con esa versión en el borrador |
-| `GET /api/panel/comentarios?estado=pendiente` | — | ver `docs/comentarios.md` |
+| `GET /api/panel/comentarios?estado=pendiente` | — | ver `docs/comentarios.md`; la cantidad de pendientes va siempre en el encabezado `X-Pendientes` (la usa el menú). Al cambiar el estado se guarda `revisado` (fecha) |
 | `PUT /api/panel/comentarios/:id` | `{ estado?, destacado? }` | el comentario |
 | `GET /api/panel/estadisticas` | — | ver `docs/estadisticas.md` |
 | `GET /api/panel/portada` · `PUT /api/panel/portada` | los textos de la portada | el documento |

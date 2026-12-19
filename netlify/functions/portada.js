@@ -69,19 +69,40 @@ async function armarDestacados(db, entregas, ahora) {
   const capPorId = new Map(capitulos.map((c) => [String(c._id), c]))
   const entPorId = new Map(entregas.map((e) => [String(e._id), e]))
 
-  const destacados = []
+  // Los que se pueden leer, hasta el máximo.
+  const elegidos = []
   for (const c of comentarios) {
     const cap = capPorId.get(String(c.capitulo))
     const ent = cap ? entPorId.get(String(cap.entrega)) : null
     if (!capituloSePuedeLeer(ent, cap, ahora)) continue
-    destacados.push({
-      nombre: c.nombre,
-      texto: c.texto,
-      capitulo: { numero: cap.numero, entrega: ent.numero },
-    })
-    if (destacados.length === MAX_DESTACADOS) break
+    elegidos.push({ c, cap, ent })
+    if (elegidos.length === MAX_DESTACADOS) break
   }
-  return destacados
+  if (elegidos.length === 0) return []
+
+  // Una sola consulta (sin texto) para saber cuál es el primer capítulo de cada entrega,
+  // legible o no: así lo considera el sitio (índice 0 de todos los capítulos de la entrega).
+  const idsEntregas = [...new Set(elegidos.map(({ ent }) => ent._id))]
+  const hermanos = await db
+    .collection('capitulos')
+    .find({ entrega: { $in: idsEntregas } }, { projection: { publicado: 0, borrador: 0 } })
+    .toArray()
+  const primeroPorEntrega = new Map()
+  for (const h of hermanos) {
+    const clave = String(h.entrega)
+    const actual = primeroPorEntrega.get(clave)
+    if (actual === undefined || h.numero < actual) primeroPorEntrega.set(clave, h.numero)
+  }
+
+  return elegidos.map(({ c, cap, ent }) => ({
+    nombre: c.nombre,
+    texto: c.texto,
+    capitulo: {
+      numero: cap.numero,
+      entrega: ent.numero,
+      primero: primeroPorEntrega.get(String(cap.entrega)) === cap.numero,
+    },
+  }))
 }
 
 /** Arma el cuerpo de GET /api/portada. Exportada para probarla directo. */
