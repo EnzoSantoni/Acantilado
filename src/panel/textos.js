@@ -211,7 +211,7 @@ export const textos = {
       "Cada lector cuenta una vez por día. Nadie queda identificado.",
     ],
   },
-  proximamente:"Próximamente en el panel.",
+  proximamente: "Próximamente en el panel.",
   cargando: "Cargando…",
   errorRed: "No se pudo conectar. Probá de nuevo en un rato.",
   errorGeneral: "Algo salió mal. Probá de nuevo en un rato.",

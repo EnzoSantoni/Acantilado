@@ -7,7 +7,6 @@ import {
   datosInvalidos,
   error,
   errorInterno,
-  noEncontrado,
   sinContenido,
 } from '../lib/respuestas.js'
 import { leerJson, validarEscritura } from '../lib/validar.js'
@@ -19,7 +18,8 @@ async function marcar(req, context, db, ahora) {
   if (respuesta) return respuesta
 
   const id = idDeRuta(context?.params?.capitulo)
-  if (!id) return noEncontrado('No se encontró el capítulo.')
+  // Id inválido: responde igual que si todo anduviera, sin dar pistas.
+  if (!id) return sinContenido()
   if (typeof datos.marcado !== 'boolean') {
     return datosInvalidos('Marcado tiene que ser verdadero o falso.')
   }
@@ -30,7 +30,7 @@ async function marcar(req, context, db, ahora) {
     ? await db.collection('entregas').findOne({ _id: capitulo.entrega })
     : null
   if (!capituloSePuedeLeer(entrega, capitulo, ahora)) {
-    return noEncontrado('No se encontró el capítulo.')
+    return sinContenido()
   }
 
   // Pasado el límite no suma, pero responde igual (sin dar pistas).

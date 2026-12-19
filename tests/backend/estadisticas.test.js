@@ -270,9 +270,11 @@ describe('PUT /api/likes/:capitulo', () => {
     expect(await totalLikes(cap2)).toBe(0)
   })
 
-  it('404: id inválido, capítulo inexistente, borrador, entrega en borrador', async () => {
+  it('204 sin tocar nada: id inválido, capítulo inexistente, borrador, entrega en borrador', async () => {
     for (const cap of ['no-es-id', String(new ObjectId()), capBorrador, capOculto]) {
-      expect((await marcar(cap, { marcado: true })).status, cap).toBe(404)
+      for (const marcado of [true, false]) {
+        expect((await marcar(cap, { marcado }, { ip: '9.9.9.9' })).status, cap).toBe(204)
+      }
     }
     expect(await base.db.collection('likes').countDocuments({})).toBe(0)
   })
