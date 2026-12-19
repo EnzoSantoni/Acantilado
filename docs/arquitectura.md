@@ -111,7 +111,7 @@ Por qué una capa: para que el día que el texto venga de una API (el panel de A
 Todo su código se mueve a `src/legacy/` (componentes, layout, páginas, datos, utils, imágenes de capítulos y su `index.css`), con `git mv`, sin borrar nada y sin rutas que lo usen. Además:
 
 - El formulario oculto `carta` de `index.html` (Netlify Forms) queda como está.
-- Los scripts de métricas de `index.html` (Google Analytics y GoatCounter) quedan como están: hay una decisión pendiente en `docs/progreso.md`.
+- `index.html` ya no tiene Google Analytics (usa cookies); el script de GoatCounter, que no usa cookies, queda como está.
 - `<html>` en `index.html` tiene clases del sitio viejo (`scroll-pt-header`): se reemplazan por lo que necesite el sitio nuevo.
 - Las dependencias que solo usa el sitio viejo (Font Awesome, SweetAlert2, Axios, Lucide) quedan instaladas.
 

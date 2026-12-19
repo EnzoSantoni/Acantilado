@@ -234,6 +234,20 @@ function Capitulos({ entrega, alCambiar }) {
                   {t.capitulo} {c.numero} · {c.titulo || t.sinTituloCapitulo}
                 </span>
                 <span className="block text-[16px] text-secundario">{etiquetaEstado(c)}</span>
+                <span className="block text-[16px] text-secundario">
+                  {[
+                    ["👁", textos.estadisticas.visitas, c.visitas],
+                    ["📖", textos.estadisticas.lecturas, c.lecturas],
+                    ["♥", textos.estadisticas.likes, c.likes],
+                  ].map(([icono, nombre, n], k) => (
+                    <span key={nombre}>
+                      {k > 0 && " · "}
+                      <span aria-hidden="true">{icono} </span>
+                      <span className="sr-only">{nombre}: </span>
+                      {n ?? 0}
+                    </span>
+                  ))}
+                </span>
               </Link>
               <span className="flex gap-2 py-2">
                 <button type="button" className={botonMover} disabled={ocupado || i === 0} onClick={() => mover(i, -1)}>

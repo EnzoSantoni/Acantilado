@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Navigate, useParams } from "react-router";
 import { getCapitulo, getEntrega } from "../contenido/index.js";
 import useCarga from "../hooks/useCarga";
@@ -7,7 +7,9 @@ import BarraSuperior from "../components/BarraSuperior";
 import Portadilla from "../components/Portadilla";
 import IndiceCapitulos from "../components/IndiceCapitulos";
 import Capitulo from "../components/Capitulo";
+import BotonLike from "../components/BotonLike";
 import Comentarios from "../components/Comentarios";
+import { useLecturaCapitulo } from "../estadisticas/useEstadisticas";
 import PieCapitulo from "../components/PieCapitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
@@ -32,6 +34,8 @@ function Entrega() {
   const { estado, datos, reintentar } = useCarga(`entrega/${n}`, () => cargarEntrega(n));
   const entrega = datos?.entrega;
   const romano = entrega ? aRomano(entrega.numero) : "";
+  const articulo = useRef(null);
+  useLecturaCapitulo(datos?.primero?.id, articulo);
 
   useEffect(() => {
     if (!entrega) return;
@@ -66,7 +70,8 @@ function Entrega() {
           <IndiceCapitulos entrega={entrega.numero} capitulos={entrega.capitulos} />
           {datos.primero && (
             <div className="mt-[72px]">
-              <Capitulo {...datos.primero} nivel="h2" id="cap1" />
+              <Capitulo {...datos.primero} nivel="h2" id="cap1" articuloRef={articulo} />
+              <BotonLike capitulo={datos.primero.id} />
               <Comentarios capitulo={datos.primero.id} comentarios={datos.comentarios} />
               <PieCapitulo
                 entrega={entrega}

@@ -55,6 +55,9 @@ export const textos = {
     maxNombre: 60,
     maxTexto: 2000,
   },
+  like: {
+    etiqueta: "Me gustó este capítulo",
+  },
   carga: {
     cargando: "Cargando…",
     error: "No se pudo cargar. Probá de nuevo en un rato.",

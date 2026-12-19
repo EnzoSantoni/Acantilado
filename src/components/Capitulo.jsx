@@ -7,10 +7,10 @@ const componentes = { hr: SeparadorEscena };
 
 // Apertura (número como encabezado, título si tiene) y texto del capítulo.
 // `nivel` es h1 en su propia página y h2 cuando va dentro de la página de la entrega.
-export default function Capitulo({ numero, titulo, texto, nivel = "h1", id }) {
+export default function Capitulo({ numero, titulo, texto, nivel = "h1", id, articuloRef }) {
   const Encabezado = nivel;
   return (
-    <article id={id} className={id ? "scroll-mt-24" : undefined}>
+    <article ref={articuloRef} id={id} className={id ? "scroll-mt-24" : undefined}>
       <Encabezado className="m-0 text-center text-[44px] font-normal leading-none text-acento">
         {numero}
       </Encabezado>

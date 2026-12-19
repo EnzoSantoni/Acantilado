@@ -10,7 +10,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [x] **Títulos de los capítulos 1 y 3 (Abril).** Resuelto el 17/12: siguen sin título; más adelante los pone ella desde el panel (`docs/panel.md`, editor de un capítulo).
 - [x] **¿Entregas "todavía no escritas" en el índice? (Abril).** Resuelto el 17/12: no se agregan entregas ahora; las crea ella desde el panel.
 - [x] **Línea de introducción en "Dónde salió a la calle" (Abril).** Resuelto el 17/12: va, como en el boceto ("*Acantilado* se reparte en mano. Estos son los lugares donde estuvo."), arriba de la lista (rama `feat/decisiones-abril`).
-- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). Hasta el paso 2.8, `index.html` sigue con los dos.
+- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). Desde el paso 2.8 (en `dev`), `index.html` ya no tiene Google Analytics; GoatCounter queda.
 - [ ] **Qué QR se escanea (Enzo).** Con la redirección a `/`, las métricas del sitio ya no distinguen qué QR se escaneó. Si los QR son dinámicos (Hovercode), las estadísticas siguen estando ahí, y el destino de cada QR se puede cambiar a la raíz desde hovercode.com.
 - [x] **Cómo se publica (Enzo).** Resuelto: cada push a `main` publica el sitio en Netlify, con `netlify.toml` (rama `feat/capitulo-1-en-entrega`).
 - [x] **Node 24 en Netlify (Enzo).** Resuelto: el deploy con `netlify.toml` (`NODE_VERSION = "24"`) funcionó.
@@ -64,7 +64,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
   - `crear-cuenta` sobre una cuenta que ya existe pide confirmación, la reemplaza y cierra todas las sesiones abiertas de Abril.
   - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev`**: el paso 2.4 ya entró (ver `docs/flujo-git.md`).
   - Si un paso cambia `crear-indices.mjs` o `migrar-a-base.mjs`, Claude lo anota acá abajo para que los vuelvas a correr.
-- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos. Desde el paso 2.6 también: crear una entrega y un capítulo, escribir (Cursiva, Separador de escena), ver que se autoguarde, programar y publicar. Desde el 2.7: dejar un comentario en un capítulo, aprobarlo y destacarlo en `/panel/comentarios`, y verlo debajo del capítulo y en la portada. La lista de malas palabras (`netlify/lib/malas-palabras.js`) deja afuera a propósito palabras que frenarían texto normal ("mierda", "boludo", "carajo", "pendejo", "concha", "culo"…): decidan si suman alguna.
+- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos. Desde el paso 2.6 también: crear una entrega y un capítulo, escribir (Cursiva, Separador de escena), ver que se autoguarde, programar y publicar. Desde el 2.8: ver que `/panel/estadisticas` sume visitas y lecturas después de leer un rato un capítulo (la visita cuenta a los 10 segundos y la lectura a los 30 si bajaste un cuarto del texto), y el botón de like. Desde el 2.7: dejar un comentario en un capítulo, aprobarlo y destacarlo en `/panel/comentarios`, y verlo debajo del capítulo y en la portada. La lista de malas palabras (`netlify/lib/malas-palabras.js`) deja afuera a propósito palabras que frenarían texto normal ("mierda", "boludo", "carajo", "pendejo", "concha", "culo"…): decidan si suman alguna.
 - [ ] **`noindex` del panel también por encabezado (Enzo, opcional).** Hoy el panel pone `<meta name="robots" content="noindex">` desde React, como pide `docs/panel.md`; un buscador que no ejecuta JavaScript no lo ve. Se puede sumar a `netlify.toml` un `[[headers]]` para `/panel/*` con `X-Robots-Tag = "noindex"`. No se hizo porque no estaba pedido.
 - [ ] **Textos de carga y error (Enzo o Abril).** En el paso 2.4 (rama `feat/sitio-api`) Claude eligió `Cargando…` y el botón `Probar de nuevo`; el mensaje de error es el de la spec. Están en `docs/contenido.md` y en `textos.carga` de `src/data/textos.js`.
 - [x] **Textos de los comentarios (Abril).** Decidido el 17/12 por Enzo: se usan las propuestas de `docs/contenido.md` ("Textos fijos nuevos"); Abril los revisa en el deploy de `dev` y después se cambia lo que haga falta.
@@ -341,11 +341,34 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **No cambia los scripts de la base:** los índices de `comentarios` ya estaban.
 - **PR.** `feat: comentarios (paso 2.7)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.8 · Estadísticas (rama `feat/estadisticas`)
+
+- **Parte 1, API (`backend`).**
+  - `POST /api/estadisticas` cuenta visitas (portada o capítulo), lecturas y avance de 25, 50, 75 y 100 %, sumados por destino y día de Argentina.
+  - `PUT /api/likes/:capitulo` suma o resta, y nunca baja de cero.
+  - `GET /api/panel/estadisticas` arma el resumen.
+  - Avisos y likes comparten un límite de 120 cada 10 minutos por hash de IP. Pasado el límite, responden 204 sin sumar. No se guarda ninguna IP ni nada que identifique al lector.
+  - `GET /api/panel/entregas/:id` trae los números de cada capítulo.
+  - Borrar un capítulo o una entrega borra también sus estadísticas y likes.
+- **Parte 2, navegador (`frontend`).**
+  - `src/estadisticas/` cuenta la visita a los 10 segundos y la lectura a los 30, si además el lector bajó al 25 %. Con la página oculta el tiempo no corre.
+  - Cada cosa cuenta una vez por navegador, destino y día. `localStorage` guarda solo qué contó y qué día. Los avisos no llevan cookies ni referrer.
+  - El botón de like (un corazón, sin número) va al final de cada capítulo, antes de los comentarios.
+- **Parte 3, panel (`frontend`).** `/panel/estadisticas` (resumen y lista por capítulo con el avance) y 👁 📖 ♥ al lado de cada capítulo en la pantalla de la entrega.
+- **Parte 4.** `index.html` sin Google Analytics. GoatCounter queda.
+- **Verificación.**
+  - `tester` dio PASA en las cuatro partes y en la corrección: 828 tests en 51 archivos.
+  - `revisor` marcó una diferencia: `PUT /api/likes` respondía 404 si el capítulo no se podía leer, y la spec dice 204. Se corrigió y volvió a pasar por `tester`.
+- **No cambia los scripts de la base:** el índice de `estadisticas` ya estaba.
+- **PR.** `feat: estadísticas (paso 2.8)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
 
-**Actualización: paso 2.7 en `dev` (18/12/2026, noche), sin publicar.** Los lectores ya pueden dejar comentarios al final de cada capítulo. Abril los modera y destaca desde el panel, y los destacados salen en la portada. 733 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.8 (estadísticas).
+**Actualización: paso 2.8 en `dev` (18/12/2026, noche), sin publicar.** Hay estadísticas propias sin cookies (visitas, lecturas, hasta dónde se lee y likes), que Abril ve en el panel. Google Analytics salió de `index.html`. 828 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.9 (portada y lugares en el panel).
+
+**(Anterior) Paso 2.7 en `dev` (18/12/2026, noche), sin publicar.** Los lectores ya pueden dejar comentarios al final de cada capítulo. Abril los modera y destaca desde el panel, y los destacados salen en la portada. 733 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.8 (estadísticas).
 
 **(Anterior) Paso 2.6 en `dev` (18/12/2026, noche), sin publicar.** Abril ya puede crear entregas y capítulos, escribir con autoguardado, programar, publicar y volver a versiones anteriores desde el panel. 638 tests pasan. Anoche la sesión se cortó un rato por el límite de uso, y se retomó sin perder nada. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.7 (comentarios).
 
@@ -401,5 +424,5 @@ Sesión del 17/12/2026 (la segunda; la primera frenó por permisos, ver la Bitá
 - **Qué necesita tu OK (resumen de "Esperando a Enzo").**
   - Antes del sábado 19: mirar el sitio en un navegador; ver en Netlify cómo se publica; mergear `dev` a `main` y publicar; después, probar `acantilado.netlify.app/capitulo/3`.
   - De Abril: los títulos de los capítulos 1 y 3, si van entregas "todavía no escritas" y la línea de introducción de "Dónde salió a la calle".
-  - Tuyas, sin apuro: métricas y privacidad (Google Analytics y GoatCounter siguen en `index.html`), qué QR se escanea, Abril como colaboradora, los nombres de los botones de GitHub en `contenido/LEEME.md`, el crédito de Pexels, instalar `gh` si querés PR automáticos y las 11 vulnerabilidades de `npm audit`.
+  - Tuyas, sin apuro: métricas y privacidad (resuelto en el paso 2.8: Google Analytics salió de `index.html` en `dev`), qué QR se escanea, Abril como colaboradora, los nombres de los botones de GitHub en `contenido/LEEME.md`, el crédito de Pexels, instalar `gh` si querés PR automáticos y las 11 vulnerabilidades de `npm audit`.
 - **Qué no se pudo hacer y por qué.** Nada de la Fase 1 quedó sin hacer. Lo único que no se verificó es lo que necesita un navegador (cómo se ve) y la redirección real de Netlify, que se comprueba recién después de publicar.
