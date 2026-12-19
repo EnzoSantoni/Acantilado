@@ -175,7 +175,7 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
     { numero: 3, titulo, rango, estado: "no-publicado", mesPrevisto }, // borrador o pausado: "Todavía no publicada"
   ],
   lugares: [{ lugar, detalle, fecha }],
-  destacados: [{ nombre, texto, capitulo: { numero, entrega } }], // entrega: el número de la entrega
+  destacados: [{ nombre, texto, capitulo: { numero, entrega, primero } }], // entrega: el número de la entrega; primero: true si es el capítulo de número más bajo de su entrega, contando todos los capítulos (legibles o no, como el sitio); el link va a /entrega/:n#cap1
 }
 ```
 

@@ -7,6 +7,7 @@ import EstadoCarga from "../components/EstadoCarga";
 import Encabezado from "../components/Encabezado";
 import Concepto from "../components/Concepto";
 import IndiceEntregas from "../components/IndiceEntregas";
+import LoQueDicenLosLectores from "../components/LoQueDicenLosLectores";
 import CajaInstagram from "../components/CajaInstagram";
 import Lugares from "../components/Lugares";
 import Pie from "../components/Pie";
@@ -35,6 +36,7 @@ function Portada() {
           <Encabezado lineaSuperior={datos.textos.lineaSuperior} frase={datos.textos.frase} />
           <Concepto parrafos={datos.textos.concepto} />
           <IndiceEntregas entregas={datos.entregas} />
+          <LoQueDicenLosLectores destacados={datos.destacados} />
           <CajaInstagram
             titulo={datos.textos.instagramCaja.titulo}
             parrafo={datos.textos.instagramCaja.parrafo}

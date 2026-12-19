@@ -171,7 +171,7 @@ describe('POST /api/comentarios', () => {
     const { destacados } = await armarPortada(base.db, AHORA)
     expect(destacados).toHaveLength(6)
     expect(destacados.map((d) => d.nombre)).toEqual(['N8', 'N7', 'N6', 'N5', 'N4', 'N3'])
-    expect(destacados[0].capitulo).toEqual({ numero: 1, entrega: 1 })
+    expect(destacados[0].capitulo).toEqual({ numero: 1, entrega: 1, primero: true })
   })
 
   it('campo trampa lleno: 202 y no guarda', async () => {

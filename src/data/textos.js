@@ -19,6 +19,7 @@ export const textos = {
   },
   lugaresTitulo: "Dónde salió a la calle",
   entregasTitulo: "Las entregas",
+  lectoresTitulo: "Lo que dicen los lectores",
   entregaProxima: "Todavía no publicada",
   saleEl: "Sale el",
   proximamente: "Próximamente",
