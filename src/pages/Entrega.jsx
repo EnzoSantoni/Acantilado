@@ -7,6 +7,7 @@ import BarraSuperior from "../components/BarraSuperior";
 import Portadilla from "../components/Portadilla";
 import IndiceCapitulos from "../components/IndiceCapitulos";
 import Capitulo from "../components/Capitulo";
+import Comentarios from "../components/Comentarios";
 import PieCapitulo from "../components/PieCapitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
@@ -22,6 +23,7 @@ async function cargarEntrega(n) {
     primero: datos?.capitulo ?? null,
     esUltimo: datos?.esUltimo ?? false,
     siguiente: datos?.siguiente ?? null,
+    comentarios: datos?.comentarios ?? [],
   };
 }
 
@@ -65,6 +67,7 @@ function Entrega() {
           {datos.primero && (
             <div className="mt-[72px]">
               <Capitulo {...datos.primero} nivel="h2" id="cap1" />
+              <Comentarios capitulo={datos.primero.id} comentarios={datos.comentarios} />
               <PieCapitulo
                 entrega={entrega}
                 siguiente={datos.siguiente}

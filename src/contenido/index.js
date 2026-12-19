@@ -1,4 +1,4 @@
-import { ErrorNoEncontrado, pedir } from "./api.js";
+import { ErrorNoEncontrado, enviar, pedir } from "./api.js";
 import { fechaCorta, fechaLarga, mes } from "./fechas.js";
 
 // La capa de contenido: lo único que los componentes conocen. Lee de la API (asíncrona)
@@ -83,4 +83,9 @@ export async function getCapitulo(numeroEntrega, numeroCapitulo) {
     siguiente: c.siguiente ? { ...c.siguiente, saleEl: fechaCorta(c.siguiente.publicarEn) } : null,
     comentarios: c.comentarios ?? [],
   };
+}
+
+// POST /api/comentarios -> queda pendiente hasta que Abril lo apruebe. `sitio` es el campo trampa.
+export async function enviarComentario({ capitulo, nombre, texto, sitio = "" }) {
+  await enviar("/api/comentarios", { capitulo, nombre, texto, sitio });
 }

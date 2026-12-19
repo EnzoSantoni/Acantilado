@@ -5,6 +5,7 @@ import useCarga from "../hooks/useCarga";
 import EstadoCarga from "../components/EstadoCarga";
 import BarraSuperior from "../components/BarraSuperior";
 import Capitulo from "../components/Capitulo";
+import Comentarios from "../components/Comentarios";
 import PieCapitulo from "../components/PieCapitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
@@ -20,7 +21,13 @@ async function cargarCapitulo(n, c) {
   if (i === -1 || i === 0) return { redirigir: `/entrega/${n}` };
   const datos = await getCapitulo(n, c);
   if (!datos) return { redirigir: `/entrega/${n}` };
-  return { entrega, capitulo: datos.capitulo, siguiente: datos.siguiente, esUltimo: datos.esUltimo };
+  return {
+    entrega,
+    capitulo: datos.capitulo,
+    siguiente: datos.siguiente,
+    esUltimo: datos.esUltimo,
+    comentarios: datos.comentarios,
+  };
 }
 
 function PaginaCapitulo() {
@@ -57,6 +64,7 @@ function PaginaCapitulo() {
       <main className="px-6 pt-[72px]">
         <div className="mx-auto max-w-[620px]">
           <Capitulo {...capitulo} />
+          <Comentarios capitulo={capitulo.id} comentarios={datos.comentarios} />
           <PieCapitulo
             entrega={entrega}
             siguiente={datos.siguiente}
