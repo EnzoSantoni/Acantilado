@@ -1,5 +1,6 @@
 import { contarPalabras } from '../lib/capitulos.js'
 import { getDb } from '../lib/db.js'
+import { borrarEstadisticasDe, totalesPorCapitulo } from '../lib/estadisticas.js'
 import {
   armarCapituloResumen,
   armarEntregaPanel,
@@ -41,9 +42,15 @@ async function leer(db, id, ahora) {
     )
     .sort({ numero: 1 })
     .toArray()
+  // 👁 📖 ♥ y hasta dónde leyeron, al lado de cada capítulo.
+  const { porId, vacio } = await totalesPorCapitulo(
+    db,
+    capitulos.map((c) => c._id),
+  )
   const resumenes = capitulos.map((c) => ({
     ...armarCapituloResumen(c, ahora),
     palabras: contarPalabras(c.borrador?.texto),
+    ...(porId.get(String(c._id)) ?? vacio()),
   }))
   return ok({
     ...armarEntregaPanel(entrega, ahora),
@@ -115,6 +122,7 @@ async function borrar(req, db, id) {
   if (ids.length > 0) {
     await db.collection('versiones').deleteMany({ capitulo: { $in: ids } })
     await capitulos.deleteMany({ _id: { $in: ids } })
+    await borrarEstadisticasDe(db, ids)
   }
   await entregas.deleteOne({ _id: id })
   return sinContenido()

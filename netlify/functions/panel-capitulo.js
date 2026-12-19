@@ -1,4 +1,5 @@
 import { armarCapituloPanel, crearHandlerPanel } from '../lib/capitulos.js'
+import { borrarEstadisticasDe } from '../lib/estadisticas.js'
 import { conflicto, noEncontrado, ok, sinContenido } from '../lib/respuestas.js'
 import { validarOrigen } from '../lib/validar.js'
 
@@ -30,6 +31,7 @@ async function borrar({ req, db, id }) {
   }
   await db.collection('versiones').deleteMany({ capitulo: id })
   await capitulos.deleteOne({ _id: id })
+  await borrarEstadisticasDe(db, [id])
   return sinContenido()
 }
 
