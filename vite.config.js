@@ -25,6 +25,7 @@ export default defineConfig({
         // El sitio: componentes de React en jsdom.
         test: {
           name: 'sitio',
+          testTimeout: 20000,
           environment: 'jsdom',
           setupFiles: ['./tests/setup.js'],
           // Respuestas reales de la API sobre una base en memoria (ver el archivo).

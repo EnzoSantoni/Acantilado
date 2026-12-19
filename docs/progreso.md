@@ -271,7 +271,7 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA (un test nuevo en `tests/netlify.test.js`; 349 tests), lint y build; `_redirects` igual. `revisor`: sin diferencias.
 - **PR.** `chore: el build de Netlify no baja el binario de MongoDB`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
-### Paso 2.4 · El sitio lee de la API (rama `feat/sitio-api`, SIN MERGEAR)
+### Paso 2.4 · El sitio lee de la API (rama `feat/sitio-api`, mergeado después de la publicación del PR #2)
 
 - **No se mergea a `dev` hasta que Enzo avise:** desde este paso el sitio lee el contenido de la API, así que `dev` no se puede publicar hasta que la base de producción esté migrada y la cuenta de Abril creada (`docs/flujo-git.md`). Enzo primero publica lo que hay en `dev` (la línea de Abril para el sábado).
 - **Parte 1, la capa de contenido (`frontend`).** `src/contenido/api.js` (un solo `fetch`, `ErrorNoEncontrado` en 404), `index.js` asíncrono (`getPortada`, `getEntrega`, `getCapitulo`; fechas ISO a texto de Argentina, texto a LF), `src/hooks/useCarga.js` (cargando, listo, error y reintentar; sin loaders de React Router, porque la app usa `<Routes>` declarativo) y `EstadoCarga` ("Cargando…" y el error con "Probar de nuevo"). Los componentes de la portada reciben los datos por props. Proxy de Vite `/api` → `dev--acantilado.netlify.app`. Sale el `prebuild`. El build ya no incluye el texto de los capítulos.
@@ -298,9 +298,31 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **No cambia los scripts de la base.**
 - **PR.** `feat: acceso de Abril (paso 2.5)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.6 · Panel de entregas y capítulos (rama `feat/panel-entregas`)
+
+- **Parte 1, API de entregas (`backend`).** Listar, crear, ver, editar, cambiar el estado o programarlo y borrar (`netlify/lib/entregas.js`, `panel-entregas.js`, `panel-entrega.js`, `panel-entrega-estado.js`).
+- **Parte 2, API de capítulos (`backend`).** Crear, ordenar (los mismos números en otro orden), ver, autoguardado, estado, "Publicar cambios" en el momento o en una fecha, borrar, versiones (una cada 5 minutos como mucho, siempre al publicar o restaurar, las últimas 50), ver una versión y restaurarla al borrador. El autoguardado nunca cambia lo que ve el lector.
+- **Parte 3, pantallas (`frontend`).** `/panel/entregas` y `/panel/entregas/:id`: datos (con la sugerencia de lectura a 230 palabras por minuto), estado, capítulos con Subir y Bajar (avisa si cambia el número de uno publicado, porque cambia su dirección) y borrar.
+- **Parte 4, editor (`frontend`).** `/panel/capitulos/:id`: Cursiva, Separador de escena, autoguardado a los 2 segundos (reintenta si no hay conexión), estado, "Publicar cambios", historial con "Ver" y "Volver a esta versión", vista previa con el mismo componente del sitio, y borrar.
+- **Decisiones técnicas** (anotadas en `docs/backend.md` y `docs/panel.md`):
+  - Las fechas del panel van como `AAAA-MM-DDTHH:mm`, en hora de Argentina.
+  - Publicar una entrega sin fecha le pone la de ese momento.
+  - Un capítulo programado que nunca salió guarda una copia marcada en `publicado`, que la API pública nunca muestra.
+  - Una entrega no se borra si tiene capítulos publicados, programados, pausados o que alguna vez salieron.
+  - Un capítulo que ya salió y tiene comentarios no se borra.
+  - Los textos del panel que faltaban en la spec los eligió Claude (`src/panel/textos.js`).
+- **Tests intermitentes.** Con la suite completa en paralelo, un `findBy` podía pasar su segundo de espera. Se subió el tiempo de espera de los tests del sitio (`asyncUtilTimeout` 8 s, `testTimeout` 20 s).
+- **Verificación.**
+  - `tester` PASA en las cuatro partes y en las correcciones: 638 tests en 42 archivos, la suite completa tres veces seguidas, más lint y build.
+  - `revisor` marcó dos diferencias con `docs/panel.md`: ver cada versión y la sugerencia de lectura. Se corrigieron, junto con el texto "Sin conexión: no se guardó" exacto y el aviso de cambios sin publicar, que ahora sale solo cuando hay diferencias.
+- **No cambia los scripts de la base.**
+- **PR.** `feat: panel de entregas y capítulos (paso 2.6)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**Actualización: paso 2.6 en `dev` (18/12/2026, noche), sin publicar.** Abril ya puede crear entregas y capítulos, escribir con autoguardado, programar, publicar y volver a versiones anteriores desde el panel. 638 tests pasan. Anoche la sesión se cortó un rato por el límite de uso, y se retomó sin perder nada. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.7 (comentarios).
 
 **Actualización: paso 2.5 en `dev` (17/12/2026, noche), sin publicar.** Abril ya puede entrar al panel, cambiar la contraseña y salir (las secciones de contenido todavía dicen "Próximamente"). 466 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.6.
 

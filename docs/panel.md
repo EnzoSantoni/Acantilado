@@ -47,7 +47,7 @@ Todas, salvo `/panel`, exigen sesión: sin sesión, llevan al formulario y despu
 
 - **Editar** sus datos: número, título, fecha que se muestra, mes previsto, rango, lectura (sugiere la cuenta de palabras a 230 por minuto), las dos líneas del cierre y el colofón.
 - **Estado:** cuatro opciones (borrador, programado, publicado y pausado). "Programado" pide fecha y hora.
-- **Borrar:** solo si no tiene capítulos publicados.
+- **Borrar:** solo si ninguno de sus capítulos está publicado, programado o pausado, ni se publicó alguna vez (los borradores que nunca salieron se borran con ella).
 - **Capítulos** de la entrega, en orden: número, título del borrador, estado (con fecha si está programado) y sus estadísticas (👁 📖 ♥).
   - **Crear** un capítulo (nace en `borrador`, con el número siguiente).
   - **Ordenar:** con botones de subir y bajar (no arrastrar: en el celular es frágil). Si cambia el número de un capítulo publicado, avisa que cambia su dirección.
@@ -62,7 +62,7 @@ Todas, salvo `/panel`, exigen sesión: sin sesión, llevan al formulario y despu
 - **Si el capítulo ya está publicado**, lo que escribe va al **borrador de cambios**: el lector sigue viendo la versión publicada hasta que Abril toca **"Publicar cambios"**, en el momento o en una fecha. La pantalla dice claramente "Estás editando cambios que todavía no se ven".
 - **Historial de versiones:** la lista de versiones guardadas (fecha, hora, cantidad de palabras y por qué se guardó). Se puede ver cada una y **volver a esa versión** (va al borrador, sin publicarla).
 - **Vista previa:** muestra el capítulo como lo ve un lector (los mismos componentes del sitio), con el borrador.
-- **Borrar:** pide confirmación; uno publicado hay que pausarlo antes.
+- **Borrar:** pide confirmación; uno publicado o programado hay que pausarlo antes, y uno que ya salió y tiene comentarios no se borra (para no perder lo que escribieron los lectores).
 
 ## Comentarios (`/panel/comentarios`)
 

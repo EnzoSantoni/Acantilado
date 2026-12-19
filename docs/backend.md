@@ -97,6 +97,10 @@ Una base, estas colecciones. Los `_id` son `ObjectId`. Todas las fechas en UTC.
 
 - `texto` es Markdown con el formato de hoy: cursiva con `*…*` y separador de escena `***` (ver `docs/contenido.md`).
 - Mientras un capítulo no se publicó nunca, Abril escribe en `borrador` y al publicarlo se copia a `publicado`.
+- **Programado que nunca se publicó** (paso 2.6): como la API pública lee de `publicado`, al programarlo se guarda ahí una copia del borrador con la marca interna `programada: true`, que cada autoguardado actualiza (sale lo último que escribió Abril). Si vuelve a `borrador` o `pausado` antes de la fecha, `publicado` vuelve a `null`. La marca nunca sale en ninguna respuesta.
+- **"Publicar cambios" programado que ya llegó:** el siguiente autoguardado (o restaurar) primero fija como `publicado` lo que estaba en el borrador y pone `cambiosEn` en `null`, así lo nuevo no se ve hasta el próximo "Publicar cambios".
+- **Borrar un capítulo** (paso 2.6): publicado o programado, 409 (hay que pausarlo antes); uno que alguna vez se publicó y tiene comentarios, 409, para no perder comentarios de lectores. Una entrega no se borra si tiene capítulos publicados, programados, pausados o que alguna vez se publicaron.
+- **Fechas que manda el panel:** `AAAA-MM-DD` o `AAAA-MM-DDTHH:mm`, en hora de Argentina y sin zona (lo que da un `<input type="datetime-local">`). Publicar una entrega sin `fecha` le pone la de ese momento.
 - **Orden:** el orden dentro de la entrega es el de `numero`. Ordenar en el panel reasigna los números de esa entrega dentro de su rango. Cambiar el número de un capítulo publicado cambia su URL: el panel lo avisa antes (las estadísticas van por `_id` y no se pierden).
 
 ### `versiones`
@@ -219,7 +223,7 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `PUT /api/panel/contrasena` | `{ actual, nueva }` | 204; cierra todas las sesiones salvo la actual |
 | `GET /api/panel/entregas` | — | todas, con estado guardado y efectivo, y cuántos capítulos tiene cada una |
 | `POST /api/panel/entregas` | `{ numero, titulo, … }` | 201 con la entrega (nace `borrador`) |
-| `GET /api/panel/entregas/:id` | — | la entrega con sus capítulos (estado, número, título del borrador) |
+| `GET /api/panel/entregas/:id` | — | la entrega con sus capítulos (estado, número, título del borrador, `palabras` del borrador) y `palabras` total de la entrega |
 | `PUT /api/panel/entregas/:id` | número, título, fechas, rango, lectura, cierre, colofón | la entrega |
 | `PUT /api/panel/entregas/:id/estado` | `{ estado, publicarEn? }` | la entrega |
 | `DELETE /api/panel/entregas/:id` | — | 204; solo si no tiene capítulos publicados |
@@ -231,6 +235,7 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `POST /api/panel/capitulos/:id/publicar-cambios` | `{ en? }` | el capítulo (sin `en`, en el momento) |
 | `DELETE /api/panel/capitulos/:id` | — | 204; uno publicado hay que pausarlo antes |
 | `GET /api/panel/capitulos/:id/versiones` | — | `[{ id, guardada, motivo, palabras }]` |
+| `GET /api/panel/capitulos/:id/versiones/:v` | — | `{ id, guardada, motivo, palabras, titulo, texto }` de esa versión (404 si no existe o es de otro capítulo) |
 | `POST /api/panel/capitulos/:id/versiones/:v/restaurar` | — | el capítulo, con esa versión en el borrador |
 | `GET /api/panel/comentarios?estado=pendiente` | — | ver `docs/comentarios.md` |
 | `PUT /api/panel/comentarios/:id` | `{ estado?, destacado? }` | el comentario |
