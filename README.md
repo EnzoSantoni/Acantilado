@@ -17,27 +17,32 @@ An unfinished novel cannot be shown as if it were finished. In a serialized nove
 - **Home (`/`):** introduction, installment index and the places where the novel went out on the street.
 - **Installment (`/entrega/:n`):** the installment cover, with the title page, the chapter index and the full first chapter below.
 - **Chapter (`/entrega/:n/capitulo/:c`):** from the second chapter on, one chapter per page, with a link to the next one and, on the last, the end of the installment and a colophon. The first chapter lives on the installment page.
+- At the end of every chapter, a "liked it" button (no numbers shown) and readers' comments, which only appear once Abril approves them. Featured comments show on the home page.
+- **Panel (`/panel`):** where Abril writes and publishes without touching code: installments, chapters (with autosave, versions and scheduled publishing), comments, the site's own stats and the home page texts. Nothing on the site links to it and search engines don't index it. The user guide (in Spanish) is [`docs/guia-abril.md`](docs/guia-abril.md).
 - Designed mobile first (from 360 px wide), with high contrast and visible keyboard focus.
+- No cookies and no Google Analytics: stats are the site's own and identify no one; GoatCounter still counts visits.
 
 The site's interface and text are in Spanish.
 
 ## How to edit the text
 
-The text of the novel lives in `contenido/`, as Markdown files (one per chapter), and never inside components. Fixing a chapter means editing a text file. Step-by-step instructions are in [`contenido/LEEME.md`](contenido/LEEME.md) (in Spanish). Installment metadata (titles, dates, status) is in `src/data/entregas.js`.
+Since Phase 2, the text of the novel, the installments, the comments and the home page texts live in a database (MongoDB Atlas) and are edited from the panel. How to use it: [`docs/guia-abril.md`](docs/guia-abril.md) (in Spanish). The files in `contenido/` and `src/data/entregas.js` remain as the source of the initial migration (`scripts/migrar-a-base.mjs`). Fixed interface texts are still in `src/data/textos.js`.
 
 ## Commands
 
 ```bash
 npm install     # install dependencies
-npm run dev     # development server
-npm run build   # validates the content and builds dist/
+npm run dev     # development server (proxies /api to the dev deploy)
+npm run build   # builds dist/
 npm test        # automated tests
 npm run lint    # code linting
 ```
 
 Requires Node 22.22 or later (a React Router 8 requirement).
 
-The build is written to `dist/` and includes `_redirects` (copied from `public/_redirects`).
+The build is written to `dist/` and includes `_redirects` (copied from `public/_redirects`). The backend functions live in `netlify/functions/` and Netlify deploys them with the site. Backend tests run against an in-memory MongoDB, never against Atlas.
+
+Database scripts (Enzo runs them, with `MONGODB_URI` in the environment): `node scripts/crear-indices.mjs`, `node scripts/migrar-a-base.mjs` and `node scripts/crear-cuenta.mjs`. Details in `docs/backend.md`.
 
 ## The old QR codes
 
@@ -52,21 +57,29 @@ Printed QR codes and bookmarks point to routes of the previous site (`/capitulo/
 | **React Router 8** | routing |
 | **Tailwind CSS 4** | styling, with tokens in `@theme` (`src/index.css`) |
 | **react-markdown** | rendering the chapter text |
-| **Vitest** | tests |
+| **Netlify Functions** | the backend (`/api/…`) |
+| **MongoDB Atlas** (`mongodb` driver) | the database |
+| **bcryptjs** | the panel password |
+| **Vitest** and **mongodb-memory-server** | tests |
 
 ## Project structure
 
 ```
-contenido/      text of the novel (Markdown) and its LEEME
-docs/           project documentation
+contenido/      original text of Installment I (migration source)
+docs/           project documentation (and Abril's guide)
+netlify/
+├── functions/    the backend: public and panel API
+└── lib/          shared code: database, session, validation, states
 public/         _redirects
-scripts/        content validation
-tests/          automated tests
+scripts/        indexes, migration and Abril's account
+tests/          automated tests (site and backend)
 src/
-├── pages/        Portada, Entrega
+├── pages/        Portada, Entrega, Capítulo
 ├── components/   UI pieces
-├── contenido/    content layer: the only door to the text
-├── data/         installment metadata and fixed texts
+├── contenido/    content layer: reads from the API
+├── estadisticas/ the site's own stats, no cookies
+├── panel/        Abril's panel (loaded separately)
+├── data/         fixed texts and migration data
 ├── utils/        utilities
 ├── legacy/       the previous site, with no routes
 └── index.css     Tailwind and tokens

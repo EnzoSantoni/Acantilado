@@ -64,7 +64,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
   - `crear-cuenta` sobre una cuenta que ya existe pide confirmación, la reemplaza y cierra todas las sesiones abiertas de Abril.
   - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev`**: el paso 2.4 ya entró (ver `docs/flujo-git.md`).
   - Si un paso cambia `crear-indices.mjs` o `migrar-a-base.mjs`, Claude lo anota acá abajo para que los vuelvas a correr.
-- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos. Desde el paso 2.6 también: crear una entrega y un capítulo, escribir (Cursiva, Separador de escena), ver que se autoguarde, programar y publicar. Desde el 2.9: en `/panel/portada`, cambiar un texto y ver que se actualice la portada, y agregar, ordenar y borrar un lugar; comprobar también que ordenar lugares funcione en el deploy (`PUT /api/panel/lugares/orden` tiene su propia función y la de `/:id` lo excluye con `excludedPath`). Antes de que Abril use esa pantalla hay que haber corrido `migrar-a-base.mjs`: si la base no tiene la portada, el formulario sale vacío y pide completar todo. Desde el 2.8: ver que `/panel/estadisticas` sume visitas y lecturas después de leer un rato un capítulo (la visita cuenta a los 10 segundos y la lectura a los 30 si bajaste un cuarto del texto), y el botón de like. Desde el 2.7: dejar un comentario en un capítulo, aprobarlo y destacarlo en `/panel/comentarios`, y verlo debajo del capítulo y en la portada. La lista de malas palabras (`netlify/lib/malas-palabras.js`) deja afuera a propósito palabras que frenarían texto normal ("mierda", "boludo", "carajo", "pendejo", "concha", "culo"…): decidan si suman alguna.
+- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos. Desde el paso 2.6 también: crear una entrega y un capítulo, escribir (Cursiva, Separador de escena), ver que se autoguarde, programar y publicar. Desde el 2.9: en `/panel/portada`, cambiar un texto y ver que se actualice la portada, y agregar, ordenar y borrar un lugar; comprobar también que ordenar lugares funcione en el deploy (`PUT /api/panel/lugares/orden` tiene su propia función y la de `/:id` lo excluye con `excludedPath`). Antes de que Abril use esa pantalla hay que haber corrido `migrar-a-base.mjs`: si la base no tiene la portada, el formulario sale vacío y pide completar todo. Desde el 2.8: ver que `/panel/estadisticas` sume visitas y lecturas después de leer un rato un capítulo (la visita cuenta a los 10 segundos y la lectura a los 30 si bajaste un cuarto del texto), y el botón de like. Desde el 2.7: dejar un comentario en un capítulo, aprobarlo y destacarlo en `/panel/comentarios`, y verlo debajo del capítulo y en la portada. Revisar también los textos del formulario, el aviso y los errores (`docs/contenido.md`, "Textos fijos nuevos"). La lista de malas palabras (`netlify/lib/malas-palabras.js`) deja afuera a propósito palabras que frenarían texto normal ("mierda", "boludo", "carajo", "pendejo", "concha", "culo"…): decidan si suman alguna.
 - [ ] **`noindex` del panel también por encabezado (Enzo, opcional).** Hoy el panel pone `<meta name="robots" content="noindex">` desde React, como pide `docs/panel.md`; un buscador que no ejecuta JavaScript no lo ve. Se puede sumar a `netlify.toml` un `[[headers]]` para `/panel/*` con `X-Robots-Tag = "noindex"`. No se hizo porque no estaba pedido.
 - [ ] **Textos de carga y error (Enzo o Abril).** En el paso 2.4 (rama `feat/sitio-api`) Claude eligió `Cargando…` y el botón `Probar de nuevo`; el mensaje de error es el de la spec. Están en `docs/contenido.md` y en `textos.carga` de `src/data/textos.js`.
 - [x] **Textos de los comentarios (Abril).** Decidido el 17/12 por Enzo: se usan las propuestas de `docs/contenido.md` ("Textos fijos nuevos"); Abril los revisa en el deploy de `dev` y después se cambia lo que haga falta.
@@ -377,11 +377,44 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **No cambia los scripts de la base.**
 - **PR.** `feat: portada y lugares en el panel (paso 2.9)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.10 · Cierre y guía para Abril (rama `chore/cierre-fase-2`)
+
+- **Guía para Abril.** `docs/guia-abril.md` explica el panel en lenguaje simple: entrar, entregas y capítulos, la cursiva (`*texto*`) y el separador de escena, programar y publicar, versiones, comentarios, estadísticas, portada y lugares, y la cuenta. `contenido/LEEME.md` ahora la nombra: desde la Fase 2 el texto se edita en el panel.
+- **README.** `README.md` y `README.es.md` cuentan la Fase 2: comentarios, like, estadísticas sin cookies, el panel, la base, los scripts, el stack y la estructura.
+- **Revisión de la Fase 2 completa (`revisor`, desde `2ec6605`).** Las 29 funciones cubren la API pública y la del panel. No falta ningún endpoint. Ninguna pantalla del panel sigue en "Próximamente". La sesión, el control de Origin, `no-store`, la cookie y el hash de IP están como dice `docs/backend.md`. Se cumplen las reglas de `CLAUDE.md`: las rutas viejas, `_redirects` sin cambios, `contenido/` intacto, nada de "sorteo" y nada de decoración. Marcó tres cosas:
+  - el código muerto: se borró `src/panel/Proximamente.jsx` y la clave `proximamente` del panel. `frontend` no puede borrar archivos, así que el archivo lo sacó la sesión principal con `git rm`;
+  - los textos de comentarios "a confirmar": quedan como están, porque Enzo decidió usar la propuesta. Ahora figuran en "Probar el panel en el deploy de `dev`" y `docs/contenido.md` lo aclara;
+  - esta entrada y el resumen.
+- **Aclaración.** Las entradas del 2.5 dicen que las secciones del panel mostraban "Próximamente". Desde el 2.9 ya no queda ninguna.
+- **Verificación.** `tester` PASA. Con el test nuevo `tests/panel-sin-proximamente.test.js` son 929 tests en 56 archivos, en dos corridas, y lint y build pasan.
+- **No cambia los scripts de la base.**
+- **PR.** `chore: cierre de la Fase 2 y guía para Abril (paso 2.10)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
 
-**Actualización: paso 2.9 en `dev` (19/12/2026), sin publicar.** Abril ya puede editar los textos de la portada y los lugares desde el panel. 873 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.10 (guía para Abril y cierre de la Fase 2).
+**La Fase 2 está terminada y en `dev` (19/12/2026, madrugada), sin publicar.** Los pasos 2.4 a 2.10 están mergeados en `dev` y subidos:
+- el sitio lee de la API;
+- Abril tiene su panel (entregas, capítulos con autoguardado y versiones, comentarios, estadísticas, portada y lugares, y su cuenta) y una guía en `docs/guia-abril.md`;
+- los lectores pueden comentar y dar like;
+- las estadísticas son propias, sin cookies ni Google Analytics.
+
+Son 929 tests y `revisor` no marcó nada pendiente en la Fase 2 completa. La sesión se cortó dos veces por el límite de uso y se retomó sin perder nada.
+
+**Te toca, en este orden:**
+1. Cargar `SAL_LIMITES` y activar el branch deploy de `dev`.
+2. Correr los scripts de la base: primero en prueba, después en producción, y crear la cuenta de Abril. Los comandos están en "Esperando a Enzo". Ningún paso cambió los scripts.
+3. Probar con Abril en `dev--acantilado.netlify.app/panel`, con la lista de "Probar el panel en el deploy de `dev`". Ahí van los textos que eligió Claude (el panel, los comentarios, `Cargando…`, `Probar de nuevo`) y la lista de malas palabras. Algunos nombres del panel pueden sonar raros, como Colofón, Rango o Likes.
+4. Recién después, mergear `dev` a `main` y publicar. Hasta entonces **`dev` no se publica**.
+
+**Opcional:**
+- los PR de los pasos 2.5 a 2.10 se abren a mano porque `gh` no está instalado. Ya están mergeados en `dev`;
+- `X-Robots-Tag` para `/panel/*`;
+- `npm audit`;
+- las reglas de `.claude/settings.json` de la rama `chore/publicar`, que siguen sin mergear.
+
+**(Anterior) Paso 2.9 en `dev` (19/12/2026), sin publicar.** Abril ya puede editar los textos de la portada y los lugares desde el panel. 873 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.10 (guía para Abril y cierre de la Fase 2).
 
 **(Anterior) Paso 2.8 en `dev` (18/12/2026, noche), sin publicar.** Hay estadísticas propias sin cookies (visitas, lecturas, hasta dónde se lee y likes), que Abril ve en el panel. Google Analytics salió de `index.html`. 828 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.9 (portada y lugares en el panel).
 

@@ -244,7 +244,6 @@ export const textos = {
     bajar: "Bajar",
     faltaLugar: "Escribí el lugar y la fecha.",
   },
-  proximamente: "Próximamente en el panel.",
   cargando: "Cargando…",
   errorRed: "No se pudo conectar. Probá de nuevo en un rato.",
   errorGeneral: "Algo salió mal. Probá de nuevo en un rato.",

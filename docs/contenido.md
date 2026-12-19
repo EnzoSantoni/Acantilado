@@ -137,7 +137,7 @@ Cierre de la sección: `Si tenés una de esas hojas numeradas en la mano, tu eje
 
 ### Textos fijos nuevos
 
-Propuesta para la Fase 2 (los textos marcados con "a confirmar" están en "Esperando a Enzo" en `docs/progreso.md`):
+Propuesta para la Fase 2, ya en uso en el código. Los marcados "a confirmar" los eligió Claude: Enzo decidió el 17/12 usar la propuesta y que Abril la revise en el deploy de `dev` (ver "Esperando a Enzo" en `docs/progreso.md`).
 
 - Estados en gris: `Sale el {día} de {mes}` · `Próximamente` · `No disponible por ahora` · `Todavía no publicada` (como hoy).
 - Pie de un capítulo cuyo siguiente no se puede leer: `El capítulo {N} sale el {día} de {mes}` · `El capítulo {N} todavía no está publicado`.
