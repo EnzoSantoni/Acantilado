@@ -25,6 +25,47 @@ export function Campo({ etiqueta, ayuda, ...resto }) {
   );
 }
 
+export function Area({ etiqueta, ayuda, ...resto }) {
+  const id = useId();
+  return (
+    <div className="mb-5">
+      <Versalitas as="label" htmlFor={id} className="mb-2 block">
+        {etiqueta}
+      </Versalitas>
+      <textarea
+        id={id}
+        rows={4}
+        aria-describedby={ayuda ? `${id}-ayuda` : undefined}
+        className="box-border block min-h-11 w-full rounded-none border border-filete bg-fondo px-3 py-2 font-[inherit] text-[18px] leading-[1.5] text-texto focus:border-acento focus:outline-none"
+        {...resto}
+      />
+      {ayuda && (
+        <p id={`${id}-ayuda`} className="m-0 mt-1 text-[15px] text-secundario">
+          {ayuda}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Selector({ etiqueta, children, ...resto }) {
+  const id = useId();
+  return (
+    <div className="mb-5">
+      <Versalitas as="label" htmlFor={id} className="mb-2 block">
+        {etiqueta}
+      </Versalitas>
+      <select
+        id={id}
+        className="box-border block min-h-11 w-full rounded-none border border-filete bg-fondo px-3 font-[inherit] text-[18px] text-texto focus:border-acento focus:outline-none"
+        {...resto}
+      >
+        {children}
+      </select>
+    </div>
+  );
+}
+
 export function Boton({ className = "", ...resto }) {
   return (
     <button

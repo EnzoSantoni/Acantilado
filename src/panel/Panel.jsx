@@ -3,6 +3,8 @@ import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletCon
 import { quienSoy, salirDeLaSesion } from "./api";
 import Cuenta from "./Cuenta";
 import Entrar from "./Entrar";
+import Entrega from "./Entrega";
+import Entregas from "./Entregas";
 import Marco from "./Marco";
 import Proximamente from "./Proximamente";
 import { textos } from "./textos";
@@ -84,7 +86,8 @@ export default function Panel() {
       <Route element={<Raiz />}>
         <Route index element={<main className="px-6 py-16"><Entrar /></main>} />
         <Route element={<ConSesion />}>
-          <Route path="entregas/*" element={<Proximamente titulo={textos.menu.entregas} />} />
+          <Route path="entregas" element={<Entregas />} />
+          <Route path="entregas/:id" element={<Entrega />} />
           <Route path="capitulos/*" element={<Proximamente titulo={textos.menu.entregas} />} />
           <Route path="comentarios" element={<Proximamente titulo={textos.menu.comentarios} />} />
           <Route path="estadisticas" element={<Proximamente titulo={textos.menu.estadisticas} />} />
