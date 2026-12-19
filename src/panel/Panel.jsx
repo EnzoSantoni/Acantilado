@@ -7,6 +7,7 @@ import Cuenta from "./Cuenta";
 import Entrar from "./Entrar";
 import Entrega from "./Entrega";
 import Entregas from "./Entregas";
+import Estadisticas from "./Estadisticas";
 import Marco from "./Marco";
 import Proximamente from "./Proximamente";
 import { textos } from "./textos";
@@ -94,7 +95,7 @@ export default function Panel() {
           <Route path="entregas/:id" element={<Entrega />} />
           <Route path="capitulos/:id" element={<Capitulo />} />
           <Route path="comentarios" element={<Comentarios />} />
-          <Route path="estadisticas" element={<Proximamente titulo={textos.menu.estadisticas} />} />
+          <Route path="estadisticas" element={<Estadisticas />} />
           <Route path="portada" element={<Proximamente titulo={textos.menu.portada} />} />
           <Route path="cuenta" element={<Cuenta />} />
           <Route path="*" element={<Navigate to="/panel/entregas" replace />} />
