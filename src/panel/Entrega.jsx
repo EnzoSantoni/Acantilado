@@ -100,6 +100,15 @@ function Estado({ entrega, alCambiar }) {
   const [aviso, setAviso] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
+  // Sigue a los datos nuevos sin remontar el componente (así el aviso "Listo" se ve).
+  const clave = `${entrega.estado}|${entrega.publicarEn}`;
+  const [claveVista, setClaveVista] = useState(clave);
+  if (clave !== claveVista) {
+    setClaveVista(clave);
+    setEstado(entrega.estado);
+    setCuando(aArgentina(entrega.publicarEn));
+  }
+
   async function enviar(e) {
     e.preventDefault();
     setAviso(null);
@@ -281,7 +290,7 @@ export default function Entrega() {
           {e.titulo ? ` · ${e.titulo}` : ""}
         </h1>
         <Datos key={e.id} entrega={e} alGuardar={recargar} />
-        <Estado key={`${e.estado}-${e.publicarEn}`} entrega={e} alCambiar={recargar} />
+        <Estado key={e.id} entrega={e} alCambiar={recargar} />
         <Capitulos entrega={e} alCambiar={recargar} />
         <Borrar entrega={e} />
       </>

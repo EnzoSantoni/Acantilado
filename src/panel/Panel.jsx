@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutletContext } from "react-router";
 import { quienSoy, salirDeLaSesion } from "./api";
+import Capitulo from "./Capitulo";
 import Cuenta from "./Cuenta";
 import Entrar from "./Entrar";
 import Entrega from "./Entrega";
@@ -88,7 +89,7 @@ export default function Panel() {
         <Route element={<ConSesion />}>
           <Route path="entregas" element={<Entregas />} />
           <Route path="entregas/:id" element={<Entrega />} />
-          <Route path="capitulos/*" element={<Proximamente titulo={textos.menu.entregas} />} />
+          <Route path="capitulos/:id" element={<Capitulo />} />
           <Route path="comentarios" element={<Proximamente titulo={textos.menu.comentarios} />} />
           <Route path="estadisticas" element={<Proximamente titulo={textos.menu.estadisticas} />} />
           <Route path="portada" element={<Proximamente titulo={textos.menu.portada} />} />

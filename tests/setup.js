@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, vi } from 'vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
+
+// Con la suite completa la máquina se carga (se cargan en paralelo el panel y sus módulos):
+// el findBy/waitFor por defecto (1 s) se quedaba corto y el test fallaba de forma intermitente.
+configure({ asyncUtilTimeout: 8000 })
 
 afterEach(() => {
   cleanup()
