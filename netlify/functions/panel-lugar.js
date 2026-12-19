@@ -40,4 +40,7 @@ export default crearHandler()
 
 // `/api/panel/lugares/orden` tiene su propia función (panel-lugares-orden.js) con ruta fija.
 // Si aun así llegara acá, "orden" no es un id válido y responde 404 (nunca toca un lugar).
-export const config = { path: '/api/panel/lugares/:id' }
+export const config = {
+  path: '/api/panel/lugares/:id',
+  excludedPath: '/api/panel/lugares/orden',
+}

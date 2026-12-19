@@ -9,7 +9,7 @@ import Entrega from "./Entrega";
 import Entregas from "./Entregas";
 import Estadisticas from "./Estadisticas";
 import Marco from "./Marco";
-import Proximamente from "./Proximamente";
+import Portada from "./Portada";
 import { textos } from "./textos";
 
 // Raíz del panel: pone el noindex, averigua si hay sesión y la comparte con las pantallas.
@@ -96,7 +96,7 @@ export default function Panel() {
           <Route path="capitulos/:id" element={<Capitulo />} />
           <Route path="comentarios" element={<Comentarios />} />
           <Route path="estadisticas" element={<Estadisticas />} />
-          <Route path="portada" element={<Proximamente titulo={textos.menu.portada} />} />
+          <Route path="portada" element={<Portada />} />
           <Route path="cuenta" element={<Cuenta />} />
           <Route path="*" element={<Navigate to="/panel/entregas" replace />} />
         </Route>

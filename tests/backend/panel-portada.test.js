@@ -82,6 +82,11 @@ describe('rutas', () => {
     expect(configOrden.path).not.toContain(':')
   })
 
+  it('panel-lugar excluye /api/panel/lugares/orden', () => {
+    const ex = [configLugar.excludedPath].flat()
+    expect(ex).toContain('/api/panel/lugares/orden')
+  })
+
   it('si "orden" llegara a la función de un lugar: 404 y no toca nada', async () => {
     await nuevo('A')
     const r = await hLugar(pedido('/api/panel/lugares/orden', 'PUT', { cuerpo: { lugar: 'X', fecha: 'Y' } }), ctx('orden'))
