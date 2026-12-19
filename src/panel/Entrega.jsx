@@ -39,6 +39,9 @@ function Datos({ entrega, alGuardar }) {
   });
   const [aviso, setAviso] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const palabras = Number(entrega.palabras) || 0;
+  const minutos = Math.max(1, Math.ceil(palabras / 230));
+  const sugerida = palabras > 0 ? `${minutos} ${minutos === 1 ? "minuto" : "minutos"} de lectura` : null;
   const campo = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) });
 
   async function enviar(e) {
@@ -84,6 +87,18 @@ function Datos({ entrega, alGuardar }) {
       <Campo etiqueta={t.mesPrevisto} ayuda={t.mesAyuda} type="text" {...campo("mesPrevisto")} />
       <Campo etiqueta={t.rango} ayuda={t.rangoAyuda} type="text" {...campo("rango")} />
       <Campo etiqueta={t.lectura} ayuda={t.lecturaAyuda} type="text" {...campo("lectura")} />
+      {sugerida && sugerida !== f.lectura && (
+        <div className="mb-5 -mt-2">
+          <p className="m-0 mb-2 text-[16px] text-secundario">{t.lecturaSugerida(minutos, entrega.palabras)}</p>
+          <button
+            type="button"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-none border border-filete bg-transparent px-4 font-[inherit] text-[17px] text-acento hover:text-acento-hover"
+            onClick={() => setF({ ...f, lectura: sugerida })}
+          >
+            {t.usarSugerencia}
+          </button>
+        </div>
+      )}
       <Campo etiqueta={t.cierre1} ayuda={t.cierreAyuda} type="text" {...campo("cierre1")} />
       <Campo etiqueta={t.cierre2} type="text" {...campo("cierre2")} />
       <Area etiqueta={t.colofon} {...campo("colofon")} />

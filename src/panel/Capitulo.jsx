@@ -152,7 +152,7 @@ function PublicarCambios({ cap, difiere, guardar, alCambiar }) {
   return (
     <form onSubmit={enviar} noValidate className="mt-10 border-t border-filete pt-6">
       <h2 className="m-0 mb-2 text-[21px] font-normal text-texto">{t.publicarCambios}</h2>
-      <p className="m-0 mb-5 text-[19px] leading-[1.5] text-parrafo">{t.editandoCambios}</p>
+      {difiere && <p className="m-0 mb-5 text-[19px] leading-[1.5] text-parrafo">{t.editandoCambios}</p>}
       {programados && (
         <p className="m-0 mb-5 text-[17px] text-parrafo">
           {t.cambiosProgramados(fechaLarga(aArgentina(cap.cambiosEn)))}
@@ -186,6 +186,21 @@ function ListaVersiones({ cap, guardar, alRestaurar }) {
   const { res, recargar } = useCarga(`/api/panel/capitulos/${cap.id}/versiones`);
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  // { id, estado: "cargando" | "ok" | "error", datos, error }
+  const [viendo, setViendo] = useState(null);
+
+  async function ver(v) {
+    if (viendo?.id === v.id) {
+      setViendo(null);
+      return;
+    }
+    setViendo({ id: v.id, estado: "cargando" });
+    const { r, error } = await correr(setSesion, () => pedir("GET", `/api/panel/capitulos/${cap.id}/versiones/${v.id}`));
+    if (error) setViendo({ id: v.id, estado: "error", error });
+    else if (r?.status === 200) setViendo({ id: v.id, estado: "ok", datos: r.datos });
+    else if (r) setViendo({ id: v.id, estado: "error", error: textoDeError(r) });
+    else setViendo(null);
+  }
 
   async function volver(v) {
     setAviso(null);
@@ -221,18 +236,50 @@ function ListaVersiones({ cap, guardar, alRestaurar }) {
       ) : (
         <ul className="m-0 list-none border-t border-filete p-0">
           {lista.map((v) => (
-            <li key={v.id} className="flex flex-wrap items-center justify-between gap-x-4 border-b border-filete py-2">
-              <span>
-                <span className="block text-[19px] leading-[1.3] text-texto">
-                  {fechaLarga(aArgentina(v.guardada))}
+            <li key={v.id} className="border-b border-filete py-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <span>
+                  <span className="block text-[19px] leading-[1.3] text-texto">
+                    {fechaLarga(aArgentina(v.guardada))}
+                  </span>
+                  <span className="block text-[16px] text-secundario">
+                    {t.motivos[v.motivo] ?? v.motivo} · {t.palabras(v.palabras)}
+                  </span>
                 </span>
-                <span className="block text-[16px] text-secundario">
-                  {t.motivos[v.motivo] ?? v.motivo} · {t.palabras(v.palabras)}
+                <span className="flex flex-wrap gap-2">
+                  <button type="button" className={botonChico} onClick={() => ver(v)}>
+                    {viendo?.id === v.id ? t.ocultarVersion : t.verVersion}
+                  </button>
+                  {viendo?.id !== v.id && (
+                    <button type="button" className={botonChico} disabled={ocupado} onClick={() => volver(v)}>
+                      {t.volverVersion}
+                    </button>
+                  )}
                 </span>
-              </span>
-              <button type="button" className={botonChico} disabled={ocupado} onClick={() => volver(v)}>
-                {t.volverVersion}
-              </button>
+              </div>
+              {viendo?.id === v.id && (
+                <div className="mt-4">
+                  {viendo.estado === "cargando" && (
+                    <p role="status" className="m-0 text-[17px] text-secundario">{t.cargandoVersion}</p>
+                  )}
+                  {viendo.estado === "error" && <Aviso>{viendo.error}</Aviso>}
+                  {viendo.estado === "ok" && (
+                    <>
+                      <div className="mx-auto mb-5 max-w-[620px]">
+                        <CapituloDelSitio
+                          numero={cap.numero}
+                          titulo={viendo.datos.titulo || null}
+                          texto={viendo.datos.texto ?? ""}
+                          nivel="h4"
+                        />
+                      </div>
+                      <button type="button" className={botonChico} disabled={ocupado} onClick={() => volver(v)}>
+                        {t.volverVersion}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>

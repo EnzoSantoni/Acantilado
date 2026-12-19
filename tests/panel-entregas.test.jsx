@@ -286,6 +286,65 @@ describe('una entrega: datos', () => {
   })
 })
 
+describe('una entrega: sugerencia de lectura', () => {
+  async function abrir(extra) {
+    const r = instalar([ent('e1', 3, extra)])
+    montar('/panel/entregas/e1')
+    await screen.findByRole('heading', { level: 1, name: /Entrega III/ })
+    return r
+  }
+  const sug = (n, p) => `Sugerencia: ${n} de lectura (${p} palabras, a 230 por minuto).`
+
+  it('2300 palabras: 10 minutos', async () => {
+    await abrir({ palabras: 2300 })
+    expect(screen.getByText(sug('10 minutos', 2300))).toBeInTheDocument()
+  })
+
+  it('redondea para arriba', async () => {
+    await abrir({ palabras: 2301 })
+    expect(screen.getByText(sug('11 minutos', 2301))).toBeInTheDocument()
+  })
+
+  it('poquitas palabras: 1 minuto, en singular', async () => {
+    await abrir({ palabras: 5 })
+    expect(screen.getByText(sug('1 minuto', 5))).toBeInTheDocument()
+    expect(screen.queryByText(/1 minutos/)).toBeNull()
+  })
+
+  it('"Usar la sugerencia" completa el campo sin guardar solo', async () => {
+    const { espia } = await abrir({ palabras: 2300, lectura: '5 minutos de lectura' })
+    const campo = screen.getByLabelText('Lectura')
+    expect(campo).toHaveValue('5 minutos de lectura')
+    await clic(screen.getByRole('button', { name: 'Usar la sugerencia' }))
+    expect(campo).toHaveValue('10 minutos de lectura')
+    expect(llamadas(espia, 'PUT', '/api/panel/entregas/e1')).toHaveLength(0)
+    await clic(screen.getByRole('button', { name: 'Guardar datos' }))
+    expect(cuerpoDe(llamadas(espia, 'PUT', '/api/panel/entregas/e1')[0]).lectura).toBe('10 minutos de lectura')
+  })
+
+  it('con 1 minuto el botón pone el singular', async () => {
+    await abrir({ palabras: 100 })
+    await clic(screen.getByRole('button', { name: 'Usar la sugerencia' }))
+    expect(screen.getByLabelText('Lectura')).toHaveValue('1 minuto de lectura')
+  })
+
+  it('no pisa nada solo: abrir no cambia el campo', async () => {
+    await abrir({ palabras: 2300, lectura: 'Lo que escribió Abril' })
+    expect(screen.getByLabelText('Lectura')).toHaveValue('Lo que escribió Abril')
+  })
+
+  it('sin palabras (0 o ausentes) no sugiere', async () => {
+    await abrir({ palabras: 0 })
+    expect(screen.queryByText(/Sugerencia:/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Usar la sugerencia' })).toBeNull()
+  })
+
+  it('sin el dato de palabras tampoco', async () => {
+    await abrir()
+    expect(screen.queryByText(/Sugerencia:/)).toBeNull()
+  })
+})
+
 describe('una entrega: estado', () => {
   async function abrir(e, forzar) {
     const r = instalar([e], forzar)

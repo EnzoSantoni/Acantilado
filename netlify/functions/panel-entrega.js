@@ -1,3 +1,4 @@
+import { contarPalabras } from '../lib/capitulos.js'
 import { getDb } from '../lib/db.js'
 import {
   armarCapituloResumen,
@@ -26,12 +27,28 @@ async function leer(db, id, ahora) {
   if (!entrega) return noEncontrado(MENSAJE_NO_EXISTE)
   const capitulos = await db
     .collection('capitulos')
-    .find({ entrega: id })
+    .find(
+      { entrega: id },
+      {
+        projection: {
+          numero: 1,
+          estado: 1,
+          publicarEn: 1,
+          'borrador.titulo': 1,
+          'borrador.texto': 1,
+        },
+      },
+    )
     .sort({ numero: 1 })
     .toArray()
+  const resumenes = capitulos.map((c) => ({
+    ...armarCapituloResumen(c, ahora),
+    palabras: contarPalabras(c.borrador?.texto),
+  }))
   return ok({
     ...armarEntregaPanel(entrega, ahora),
-    capitulos: capitulos.map((c) => armarCapituloResumen(c, ahora)),
+    palabras: resumenes.reduce((suma, c) => suma + c.palabras, 0),
+    capitulos: resumenes,
   })
 }
 

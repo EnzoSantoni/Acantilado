@@ -194,6 +194,21 @@ describe('ver y editar', () => {
     expect(e.capitulos[0].publicarEn).toBe(PASADA.toISOString())
   })
 
+  it('GET trae `palabras` por capítulo (del borrador) y el total', async () => {
+    const id = await nueva(1)
+    await capitulo(id, 1, 'publicado', {
+      publicado: { titulo: 'P', texto: 'uno dos tres cuatro cinco seis' },
+      borrador: { titulo: 'B', texto: '  una dos tres  ', actualizado: AHORA },
+    })
+    await capitulo(id, 2, 'borrador', { borrador: { titulo: null, texto: 'a b', actualizado: AHORA } })
+    await capitulo(id, 3, 'borrador', { borrador: { titulo: null, texto: '', actualizado: AHORA } })
+    const e = await (await ver(id)).json()
+    expect(e.capitulos.map((c) => c.palabras)).toEqual([3, 2, 0])
+    expect(e.palabras).toBe(5)
+    const vacia = await nueva(2)
+    expect((await (await ver(vacia)).json()).palabras).toBe(0)
+  })
+
   it('id inexistente o inválido: 404', async () => {
     expect((await ver(new ObjectId())).status).toBe(404)
     expect((await ver('basura')).status).toBe(404)

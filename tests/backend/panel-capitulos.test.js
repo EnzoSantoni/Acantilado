@@ -11,6 +11,7 @@ import {
 } from '../../netlify/functions/panel-capitulo-publicar-cambios.js'
 import { crearHandler as crearVersiones, config as configVersiones } from '../../netlify/functions/panel-capitulo-versiones.js'
 import { crearHandler as crearRestaurar, config as configRestaurar } from '../../netlify/functions/panel-capitulo-restaurar.js'
+import { crearHandler as crearVersion, config as configVersion } from '../../netlify/functions/panel-capitulo-version.js'
 import { armarCapitulo } from '../../netlify/functions/capitulo.js'
 import { armarEntrega } from '../../netlify/functions/entrega.js'
 import { armarPortada } from '../../netlify/functions/portada.js'
@@ -32,6 +33,7 @@ const hEstado = crearEstado(dep)
 const hPublicar = crearPublicar(dep)
 const hVersiones = crearVersiones(dep)
 const hRestaurar = crearRestaurar(dep)
+const hVersion = crearVersion(dep)
 
 let cookie
 let entregaId
@@ -85,6 +87,8 @@ const estado = (id, cuerpo, o) =>
 const publicarCambios = (id, cuerpo = {}, o) =>
   hPublicar(pedido(`/api/panel/capitulos/${id}/publicar-cambios`, 'POST', { cuerpo, ...o }), ctx(id))
 const versiones = (id, o) => hVersiones(pedido(`/api/panel/capitulos/${id}/versiones`, 'GET', o), ctx(id))
+const unaVersion = (id, v, o) =>
+  hVersion(pedido(`/api/panel/capitulos/${id}/versiones/${v}`, 'GET', o), ctx(id, v))
 const restaurar = (id, v, o) =>
   hRestaurar(pedido(`/api/panel/capitulos/${id}/versiones/${v}/restaurar`, 'POST', { cuerpo: {}, ...o }), ctx(id, v))
 
@@ -108,6 +112,18 @@ describe('rutas', () => {
     expect(configPublicar.path).toBe('/api/panel/capitulos/:id/publicar-cambios')
     expect(configVersiones.path).toBe('/api/panel/capitulos/:id/versiones')
     expect(configRestaurar.path).toBe('/api/panel/capitulos/:id/versiones/:v/restaurar')
+  })
+
+  it('la ruta de una versión no choca con restaurar', () => {
+    expect(configVersion.path).toBe('/api/panel/capitulos/:id/versiones/:v')
+    const aRegex = (p) => new RegExp(`^${p.replace(/:[a-z]+/g, '[^/]+')}$`)
+    const id = '507f1f77bcf86cd799439011'
+    const ruta = `/api/panel/capitulos/${id}/versiones/${id}`
+    expect(aRegex(configVersion.path).test(ruta)).toBe(true)
+    expect(aRegex(configVersion.path).test(`${ruta}/restaurar`)).toBe(false)
+    expect(aRegex(configRestaurar.path).test(ruta)).toBe(false)
+    expect(aRegex(configRestaurar.path).test(`${ruta}/restaurar`)).toBe(true)
+    expect(aRegex(configVersiones.path).test(ruta)).toBe(false)
   })
 })
 
@@ -385,6 +401,44 @@ describe('versiones', () => {
     expect(lista[0].id).toMatch(/^[0-9a-f]{24}$/)
     expect(JSON.stringify(lista)).not.toContain('"texto"')
     expect((await versiones(new ObjectId())).status).toBe(404)
+  })
+
+  it('GET de una versión: sesión primero, contenido completo y 404 en los casos malos', async () => {
+    const a = await nuevo()
+    const b = await nuevo()
+    await guardar(a.id, { titulo: 'Título A', texto: 'Una *cursiva* y más.' })
+    await guardar(b.id, { texto: 'de b' })
+    const [va] = await (await versiones(a.id)).json()
+    const [vb] = await (await versiones(b.id)).json()
+
+    for (const c of [null, 'sesion=inventada']) {
+      const r = await unaVersion(a.id, va.id, { c })
+      expect(r.status).toBe(401)
+      expect(r.headers.get('cache-control')).toBe('no-store')
+    }
+    // la sesión va antes que el 404
+    expect((await unaVersion(a.id, 'basura', { c: null })).status).toBe(401)
+
+    const r = await unaVersion(a.id, va.id)
+    expect(r.status).toBe(200)
+    expect(r.headers.get('cache-control')).toBe('no-store')
+    expect(await r.json()).toEqual({
+      id: va.id,
+      guardada: va.guardada,
+      motivo: 'autoguardado',
+      palabras: 4,
+      titulo: 'Título A',
+      texto: 'Una *cursiva* y más.',
+    })
+    const sinTitulo = await (await unaVersion(b.id, vb.id)).json()
+    expect(sinTitulo.titulo).toBeNull()
+    expect(sinTitulo.texto).toBe('de b')
+
+    // inexistente, mal escrita, de otro capítulo o capítulo inexistente
+    expect((await unaVersion(a.id, new ObjectId())).status).toBe(404)
+    expect((await unaVersion(a.id, 'basura')).status).toBe(404)
+    expect((await unaVersion(a.id, vb.id)).status).toBe(404)
+    expect((await unaVersion(new ObjectId(), va.id)).status).toBe(404)
   })
 
   it('restaurar va al borrador, no a lo publicado, y guarda "restauracion"', async () => {
@@ -665,6 +719,7 @@ describe('CSRF y métodos', () => {
       [hPublicar, `/api/panel/capitulos/${c.id}/publicar-cambios`, 'PUT', 'POST', ctx(c.id)],
       [hVersiones, `/api/panel/capitulos/${c.id}/versiones`, 'POST', 'GET', ctx(c.id)],
       [hRestaurar, `/api/panel/capitulos/${c.id}/versiones/${v}/restaurar`, 'GET', 'POST', ctx(c.id, v)],
+      [hVersion, `/api/panel/capitulos/${c.id}/versiones/${v}`, 'POST', 'GET', ctx(c.id, v)],
     ]
     for (const [h, ruta, metodo, allow, cx] of casos) {
       const r = await h(new Request(`${ORIGEN}${ruta}`, { method: metodo, headers: { Cookie: cookie } }), cx)

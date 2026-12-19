@@ -58,6 +58,10 @@ function instalar(cap, { forzar = {}, versiones = [] } = {}) {
       return json(200, { ok: true })
     }
     if (ruta === `${base}/versiones`) return json(200, estado.versiones)
+    if (metodo === 'GET' && ruta.startsWith(`${base}/versiones/`)) {
+      const v = estado.versiones.find((x) => ruta === `${base}/versiones/${x.id}`)
+      return v ? json(200, v) : json(404, { error: 'No se encontró la versión.' })
+    }
     if (ruta.startsWith(`${base}/versiones/`) && ruta.endsWith('/restaurar') && metodo === 'POST') {
       const v = estado.versiones.find((x) => ruta.includes(`/${x.id}/`))
       estado.cap = { ...estado.cap, borrador: { titulo: v.titulo, texto: v.texto } }
@@ -234,13 +238,13 @@ describe('editor: autoguardado', () => {
     falsos()
     await cambiar(area, 'Texto nuevo')
     await avanzar(2000)
-    expect(screen.getByText('Sin conexión: no se guardó. Sigo intentando.')).toBeInTheDocument()
+    expect(screen.getByText('Sin conexión: no se guardó')).toBeInTheDocument()
     expect(llamadas(espia, 'PUT', PUT_BORRADOR)).toHaveLength(1)
     await avanzar(4999)
     expect(llamadas(espia, 'PUT', PUT_BORRADOR)).toHaveLength(1)
     await avanzar(1)
     expect(llamadas(espia, 'PUT', PUT_BORRADOR)).toHaveLength(2)
-    expect(screen.getByText('Sin conexión: no se guardó. Sigo intentando.')).toBeInTheDocument()
+    expect(screen.getByText('Sin conexión: no se guardó')).toBeInTheDocument()
     await avanzar(5000)
     expect(llamadas(espia, 'PUT', PUT_BORRADOR)).toHaveLength(3)
     expect(screen.getByText('Guardado a las 12:30')).toBeInTheDocument()
@@ -364,10 +368,21 @@ describe('editor: publicar cambios', () => {
     montar()
     const area = await abierto()
     expect(screen.queryByRole('button', { name: 'Publicar cambios' })).toBeNull()
+    expect(screen.queryByText('Estás editando cambios que todavía no se ven.')).toBeNull()
     await cambiar(area, 'Primer texto, cambiado.')
     expect(screen.getByRole('button', { name: 'Publicar cambios' })).toBeInTheDocument()
+    expect(screen.getByText('Estás editando cambios que todavía no se ven.')).toBeInTheDocument()
     await cambiar(area, 'Primer texto.')
     expect(screen.queryByRole('button', { name: 'Publicar cambios' })).toBeNull()
+    expect(screen.queryByText('Estás editando cambios que todavía no se ven.')).toBeNull()
+  })
+
+  it('el aviso de cambios no aparece en un borrador aunque se escriba', async () => {
+    instalar(capitulo())
+    montar()
+    const area = await abierto()
+    await cambiar(area, 'Otra cosa')
+    expect(screen.queryByText('Estás editando cambios que todavía no se ven.')).toBeNull()
   })
 
   it('ahora: guarda y manda POST sin "en"', async () => {
@@ -482,6 +497,50 @@ describe('editor: historial', () => {
     await waitFor(() => expect(area).toHaveValue('Texto de la versión dos.'))
     expect(screen.getByLabelText(/^Título/)).toHaveValue('Viejo')
     expect(await screen.findByText('Listo: volvió esa versión al borrador.')).toBeInTheDocument()
+  })
+
+  it('Ver pide la versión y la muestra con la cursiva; Ocultar la esconde', async () => {
+    const vs = [
+      { id: 'v2', guardada: '2026-12-10T23:30:00.000Z', motivo: 'autoguardado', palabras: 4, titulo: 'Viejo', texto: 'Una *cursiva* aquí.' },
+      versiones[1],
+    ]
+    const { espia } = instalar(capitulo(), { versiones: vs })
+    montar()
+    await abierto()
+    await clic(screen.getByRole('button', { name: 'Ver el historial' }))
+    const items = await screen.findAllByRole('listitem')
+    expect(llamadas(espia, 'GET', '/api/panel/capitulos/c1/versiones/v2')).toHaveLength(0)
+    await clic(within(items[0]).getByRole('button', { name: 'Ver' }))
+    await waitFor(() => expect(llamadas(espia, 'GET', '/api/panel/capitulos/c1/versiones/v2')).toHaveLength(1))
+    const em = await waitFor(() => {
+      const e = items[0].querySelector('em')
+      expect(e).not.toBeNull()
+      return e
+    })
+    expect(em).toHaveTextContent('cursiva')
+    expect(items[0]).toHaveTextContent('Una cursiva aquí.')
+    // el otro item no se abrió
+    expect(items[1].querySelector('em')).toBeNull()
+    await clic(within(items[0]).getByRole('button', { name: 'Ocultar' }))
+    expect(items[0].querySelector('em')).toBeNull()
+    expect(within(items[0]).getByRole('button', { name: 'Ver' })).toBeInTheDocument()
+    expect(within(items[0]).getByRole('button', { name: 'Volver a esta versión' })).toBeInTheDocument()
+  })
+
+  it('restaurar desde la versión que se está viendo', async () => {
+    const { espia } = instalar(capitulo(), { versiones })
+    confirmar(true)
+    montar()
+    const area = await abierto()
+    await clic(screen.getByRole('button', { name: 'Ver el historial' }))
+    const items = await screen.findAllByRole('listitem')
+    await clic(within(items[0]).getByRole('button', { name: 'Ver' }))
+    await waitFor(() => expect(items[0]).toHaveTextContent('Texto de la versión dos.'))
+    const botones = within(items[0]).getAllByRole('button', { name: 'Volver a esta versión' })
+    expect(botones).toHaveLength(1)
+    await clic(botones[0])
+    await waitFor(() => expect(llamadas(espia, 'POST', '/api/panel/capitulos/c1/versiones/v2/restaurar')).toHaveLength(1))
+    await waitFor(() => expect(area).toHaveValue('Texto de la versión dos.'))
   })
 
   it('restaurar con cambios sin guardar los guarda antes', async () => {
