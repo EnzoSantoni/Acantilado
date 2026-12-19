@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useOutletContext } from "react-router";
+import { pedir } from "./api";
 import { textos } from "./textos";
 
 const t = textos.menu;
@@ -21,6 +22,21 @@ export default function Marco() {
   const contexto = useOutletContext();
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
+  const { setPendientes } = contexto;
+
+  // La cantidad de pendientes se lee una vez al entrar; si falla, el menú queda sin número.
+  useEffect(() => {
+    let vigente = true;
+    pedir("GET", "/api/panel/comentarios?estado=pendiente").then(
+      (r) => {
+        if (vigente && r.status === 200 && r.pendientes != null) setPendientes(r.pendientes);
+      },
+      () => {},
+    );
+    return () => {
+      vigente = false;
+    };
+  }, [setPendientes]);
 
   return (
     <>
@@ -49,7 +65,9 @@ export default function Marco() {
           >
             {SECCIONES.map(([ruta, nombre]) => (
               <NavLink key={ruta} to={ruta} onClick={cerrar} className={claseLink}>
-                {nombre}
+                {ruta === "/panel/comentarios" && contexto.pendientes > 0
+                  ? `${nombre} (${contexto.pendientes})`
+                  : nombre}
               </NavLink>
             ))}
             <button

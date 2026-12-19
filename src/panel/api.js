@@ -15,7 +15,10 @@ export async function pedir(metodo, ruta, cuerpo) {
       datos = null;
     }
   }
-  return { status: respuesta.status, datos };
+  // Cantidad de comentarios pendientes (encabezado X-Pendientes), si la respuesta la trae.
+  const crudo = respuesta.headers?.get?.("X-Pendientes");
+  const pendientes = crudo != null && /^\d+$/.test(crudo) ? Number(crudo) : null;
+  return { status: respuesta.status, datos, pendientes };
 }
 
 export const entrar = (mail, contrasena) =>
