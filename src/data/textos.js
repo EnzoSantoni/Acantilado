@@ -45,7 +45,8 @@ export const textos = {
     comentario: "Comentario",
     enviar: "Enviar",
     enviando: "Enviando…",
-    gracias: "Gracias. Tu comentario va a aparecer acá cuando Abril lo apruebe.",
+    gracias:
+      "Gracias por tu comentario. Estamos revisando que no tenga contenido ofensivo; después va a aparecer acá.",
     errorInvalido:
       "Revisá el nombre y el comentario: no pueden quedar vacíos ni ser tan largos.",
     errorPalabras: "Tu comentario tiene palabras que no se publican. Revisalo y probá de nuevo.",
