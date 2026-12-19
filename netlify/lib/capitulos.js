@@ -112,6 +112,7 @@ export function crearHandlerPanel({
   permitidos,
   atender,
   mensajeNoExiste = MENSAJE_NO_EXISTE,
+  conId = true,
 }) {
   return ({ obtenerDb = getDb, ahora = () => new Date() } = {}) =>
     async (req, context) => {
@@ -124,8 +125,9 @@ export function crearHandlerPanel({
         // Primero la sesión, antes de mirar nada más.
         const { respuesta } = await exigirSesion(req, db, ahoraDate)
         if (respuesta) return respuesta
-        const id = idDeRuta(context?.params?.id)
-        if (!id) return noEncontrado(mensajeNoExiste)
+        // Las rutas sin `:id` (listas, portada) lo piden con `conId: false`.
+        const id = conId ? idDeRuta(context?.params?.id) : null
+        if (conId && !id) return noEncontrado(mensajeNoExiste)
         return await atender({ req, db, id, ahora: ahoraDate, context })
       } catch (err) {
         console.error(`${nombre}: error:`, err?.message)
