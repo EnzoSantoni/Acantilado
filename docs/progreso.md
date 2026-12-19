@@ -10,7 +10,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [x] **Títulos de los capítulos 1 y 3 (Abril).** Resuelto el 17/12: siguen sin título; más adelante los pone ella desde el panel (`docs/panel.md`, editor de un capítulo).
 - [x] **¿Entregas "todavía no escritas" en el índice? (Abril).** Resuelto el 17/12: no se agregan entregas ahora; las crea ella desde el panel.
 - [x] **Línea de introducción en "Dónde salió a la calle" (Abril).** Resuelto el 17/12: va, como en el boceto ("*Acantilado* se reparte en mano. Estos son los lugares donde estuvo."), arriba de la lista (rama `feat/decisiones-abril`).
-- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). Hasta el paso 2.8, `index.html` sigue con los dos.
+- [x] **Métricas y la promesa de privacidad (Enzo).** Resuelto: lo decide la spec de la Fase 2 (`docs/estadisticas.md`: Google Analytics sale, queda GoatCounter y las estadísticas propias, sin cookies). Desde el paso 2.8 (en `dev`), `index.html` ya no tiene Google Analytics; GoatCounter queda.
 - [ ] **Qué QR se escanea (Enzo).** Con la redirección a `/`, las métricas del sitio ya no distinguen qué QR se escaneó. Si los QR son dinámicos (Hovercode), las estadísticas siguen estando ahí, y el destino de cada QR se puede cambiar a la raíz desde hovercode.com.
 - [x] **Cómo se publica (Enzo).** Resuelto: cada push a `main` publica el sitio en Netlify, con `netlify.toml` (rama `feat/capitulo-1-en-entrega`).
 - [x] **Node 24 en Netlify (Enzo).** Resuelto: el deploy con `netlify.toml` (`NODE_VERSION = "24"`) funcionó.
@@ -35,48 +35,48 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
 - [x] **Cargar `MONGODB_URI` en Netlify (Enzo).** Resuelto el 17/12: Production → `acantilado`; Deploy Previews y Branch deploys → `acantilado-prueba`.
 - [ ] **Cargar `SAL_LIMITES` en Netlify (Enzo).** Claude generó dos valores (`crypto.randomBytes(32).toString("hex")`) y los pasó por el chat, sin guardarlos en ningún archivo: uno para Production y otro para Deploy Previews y Branch deploys.
 - [ ] **Activar el deploy de la rama `dev` (Enzo).** En Netlify, "Branch deploys" para `dev`, para que se publique en `dev--acantilado.netlify.app` con su backend y la base de prueba.
-- [ ] **Comprobar `/api/salud` en `dev--acantilado.netlify.app` (Enzo).** Cuando esté activo el deploy de `dev`: abrir `https://dev--acantilado.netlify.app/api/salud` tiene que mostrar `{"ok":true}` y no la portada. Si muestra la portada, la regla de la SPA le gana a las funciones y hay que resolverlo antes del paso 2.3.
+- [x] **Comprobar `/api/salud` (Enzo).** Resuelto el 17/12: responde `{"ok":true}` en producción y en el deploy preview del PR #2 (la regla de la SPA no le gana a las funciones); el deploy de `dev` usa la misma configuración. `/api/portada` también responde en los dos, con la estructura vacía y sin error: `MONGODB_URI` conecta.
 - [x] **Bajar el binario de MongoDB para los tests (Enzo).** Resuelto el 17/12: Enzo pidió los tests del paso 2.2 contra la base en memoria, así que `mongodb-memory-server` baja el binario de MongoDB en el primer test que lo usa.
-- [ ] **Correr los scripts de la base y crear la cuenta de Abril (Enzo).** Los scripts del paso 2.2 ya están en `dev`. Claude no los corre contra Atlas ni escribe contraseñas. Desde Git Bash, en la carpeta del repo y en este orden:
-  1. Traer `dev` e instalar:
-     ```bash
-     git switch dev && git pull && npm install
-     ```
-  2. Cargar la conexión de **prueba** sin que quede en el historial ni en pantalla (pegá el `MONGODB_URI` que termina en `/acantilado-prueba` y Enter):
+- [ ] **Correr los scripts de la base y crear la cuenta de Abril (Enzo).** Los scripts del paso 2.2 ya están en `dev`. Claude no los corre contra Atlas ni escribe contraseñas. Desde Git Bash, en esta misma carpeta del repo (en otra terminal y sin cambiar de rama: los scripts están en todas las ramas de trabajo) y en este orden:
+  1. Cargar la conexión de **prueba** sin que quede en el historial ni en pantalla (pegá el `MONGODB_URI` que termina en `/acantilado-prueba` y Enter):
      ```bash
      read -rsp "MONGODB_URI de prueba: " MONGODB_URI && export MONGODB_URI && echo
      ```
-  3. Índices, migración y cuenta en prueba (cada script dice en qué base está: tiene que decir `acantilado-prueba`):
+  2. Índices, migración y cuenta en prueba (cada script dice en qué base está: tiene que decir `acantilado-prueba`):
      ```bash
      node scripts/crear-indices.mjs
      node scripts/migrar-a-base.mjs
      winpty node scripts/crear-cuenta.mjs
      ```
      `crear-cuenta` pide el mail y la contraseña de Abril (dos veces, mínimo 10 caracteres). Con `winpty` la contraseña no se ve al escribirla; si `winpty` no está, corrélo desde PowerShell con la misma variable cargada.
-  4. Lo mismo en **producción** (el URI que termina en `/acantilado`; tiene que decir `acantilado`):
+  3. Lo mismo en **producción** (el URI que termina en `/acantilado`; tiene que decir `acantilado`):
      ```bash
      read -rsp "MONGODB_URI de producción: " MONGODB_URI && export MONGODB_URI && echo
      node scripts/crear-indices.mjs
      node scripts/migrar-a-base.mjs
      winpty node scripts/crear-cuenta.mjs
      ```
-  5. Borrar la variable de la terminal:
+  4. Borrar la variable de la terminal:
      ```bash
      unset MONGODB_URI
      ```
   - Correrlos de nuevo no duplica nada. **No uses `--forzar` en `migrar-a-base` una vez que Abril empiece a editar desde el panel:** reemplaza entregas, capítulos, lugares y portada completos con lo de los archivos y pisa sus cambios.
   - `crear-cuenta` sobre una cuenta que ya existe pide confirmación, la reemplaza y cierra todas las sesiones abiertas de Abril.
-  - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev` desde que entre el paso 2.4** (ver `docs/flujo-git.md`).
-- [ ] **Textos de los comentarios (Abril).** Están propuestos en `docs/contenido.md` ("Textos fijos nuevos"): el título del formulario, el aviso al mandarlo y los mensajes de error. Confirmarlos o cambiarlos antes del paso 2.7.
-- [ ] **Lista de malas palabras (Enzo y Abril).** La lista propia en castellano de `netlify/lib/malas-palabras.js`: Claude arma una primera versión en el paso 2.7 y la revisan ustedes.
-- [ ] **Lo que eligió Claude en la spec de la Fase 2 (Enzo).** Valores que la tarea no fijaba, elegidos por simples y reversibles, cada uno anotado en su doc:
+  - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev`**: el paso 2.4 ya entró (ver `docs/flujo-git.md`).
+  - Si un paso cambia `crear-indices.mjs` o `migrar-a-base.mjs`, Claude lo anota acá abajo para que los vuelvas a correr.
+- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos. Desde el paso 2.6 también: crear una entrega y un capítulo, escribir (Cursiva, Separador de escena), ver que se autoguarde, programar y publicar. Desde el 2.9: en `/panel/portada`, cambiar un texto y ver que se actualice la portada, y agregar, ordenar y borrar un lugar; comprobar también que ordenar lugares funcione en el deploy (`PUT /api/panel/lugares/orden` tiene su propia función y la de `/:id` lo excluye con `excludedPath`). Antes de que Abril use esa pantalla hay que haber corrido `migrar-a-base.mjs`: si la base no tiene la portada, el formulario sale vacío y pide completar todo. Desde el 2.8: ver que `/panel/estadisticas` sume visitas y lecturas después de leer un rato un capítulo (la visita cuenta a los 10 segundos y la lectura a los 30 si bajaste un cuarto del texto), y el botón de like. Desde el 2.7: dejar un comentario en un capítulo, aprobarlo y destacarlo en `/panel/comentarios`, y verlo debajo del capítulo y en la portada. Revisar también los textos del formulario, el aviso y los errores (`docs/contenido.md`, "Textos fijos nuevos"). La lista de malas palabras (`netlify/lib/malas-palabras.js`) deja afuera a propósito palabras que frenarían texto normal ("mierda", "boludo", "carajo", "pendejo", "concha", "culo"…): decidan si suman alguna.
+- [ ] **`noindex` del panel también por encabezado (Enzo, opcional).** Hoy el panel pone `<meta name="robots" content="noindex">` desde React, como pide `docs/panel.md`; un buscador que no ejecuta JavaScript no lo ve. Se puede sumar a `netlify.toml` un `[[headers]]` para `/panel/*` con `X-Robots-Tag = "noindex"`. No se hizo porque no estaba pedido.
+- [ ] **Textos de carga y error (Enzo o Abril).** En el paso 2.4 (rama `feat/sitio-api`) Claude eligió `Cargando…` y el botón `Probar de nuevo`; el mensaje de error es el de la spec. Están en `docs/contenido.md` y en `textos.carga` de `src/data/textos.js`.
+- [x] **Textos de los comentarios (Abril).** Decidido el 17/12 por Enzo: se usan las propuestas de `docs/contenido.md` ("Textos fijos nuevos"); Abril los revisa en el deploy de `dev` y después se cambia lo que haga falta.
+- [x] **Lista de malas palabras (Enzo y Abril).** Decidido el 17/12 por Enzo: va la primera versión que arma Claude en el paso 2.7 (`netlify/lib/malas-palabras.js`); la revisan en el deploy de `dev`.
+- [x] **Lo que eligió Claude en la spec de la Fase 2 (Enzo).** Decidido el 17/12 por Enzo: se usan estos valores; Abril los prueba en el deploy de `dev` y se cambia lo que haga falta. Valores que la tarea no fijaba, elegidos por simples y reversibles, cada uno anotado en su doc:
   - Acceso (`docs/backend.md`, `docs/panel.md`): bloqueo de 15 minutos después de 5 intentos fallidos; además, 5 intentos de entrar cada 10 minutos por hash; bcrypt con costo 12 (paquete `bcryptjs`); contraseña nueva de 10 caracteres como mínimo; cambiar la contraseña cierra las demás sesiones y deja la actual.
   - Privacidad y abuso (`docs/backend.md`): el hash de los límites se borra a los 10 minutos ("a los pocos minutos" del pedido); cuerpos de más de 200 KB se rechazan.
   - Comentarios (`docs/comentarios.md`): nombre de 1 a 60 caracteres y texto de 1 a 2.000; 3 cada 10 minutos por hash; 50 pendientes como mucho por capítulo; en el capítulo, del más viejo al más nuevo; como mucho 6 destacados en la portada, los más recientes primero.
   - Estadísticas (`docs/estadisticas.md`): "bajó por el texto" = llegó al 25 % del capítulo; el capítulo 1 cuenta sus visitas cuando su texto entra en la pantalla; 120 avisos cada 10 minutos por hash.
   - Panel (`docs/panel.md`, `docs/backend.md`): autoguardado a los 2 segundos; una versión del historial cada 5 minutos como mucho, las últimas 50; ordenar con botones de subir y bajar; el panel sugiere la lectura a 230 palabras por minuto (la cuenta de la Fase 1).
   - Desarrollo (`docs/backend.md`): en `npm run dev`, `/api` va por un proxy de Vite a `dev--acantilado.netlify.app`, porque el CLI de Netlify no se usa.
-- [ ] **El pie cuando el capítulo siguiente no está publicado (Enzo y Abril).** La tarea no lo decía. Propuesta en `docs/entrega.md`: en lugar de "Continúa…", una línea en gris sin link (`El capítulo N sale el 15 de febrero` o `El capítulo N todavía no está publicado`), y el fin de la entrega solo en el último capítulo de la entrega. También: el like, los comentarios y el formulario van después del texto y antes de ese pie.
+- [x] **El pie cuando el capítulo siguiente no está publicado (Enzo y Abril).** Decidido el 17/12 por Enzo: va la propuesta (hecha en el paso 2.4); Abril la revisa en el deploy de `dev`. La tarea no lo decía. Propuesta en `docs/entrega.md`: en lugar de "Continúa…", una línea en gris sin link (`El capítulo N sale el 15 de febrero` o `El capítulo N todavía no está publicado`), y el fin de la entrega solo en el último capítulo de la entrega. También: el like, los comentarios y el formulario van después del texto y antes de ese pie.
 
 (Claude: sumá acá lo que vayas encontrando, con el mismo formato.)
 
@@ -271,9 +271,160 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **Verificación.** `tester` PASA (un test nuevo en `tests/netlify.test.js`; 349 tests), lint y build; `_redirects` igual. `revisor`: sin diferencias.
 - **PR.** `chore: el build de Netlify no baja el binario de MongoDB`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.4 · El sitio lee de la API (rama `feat/sitio-api`, mergeado después de la publicación del PR #2)
+
+- **No se mergea a `dev` hasta que Enzo avise:** desde este paso el sitio lee el contenido de la API, así que `dev` no se puede publicar hasta que la base de producción esté migrada y la cuenta de Abril creada (`docs/flujo-git.md`). Enzo primero publica lo que hay en `dev` (la línea de Abril para el sábado).
+- **Parte 1, la capa de contenido (`frontend`).** `src/contenido/api.js` (un solo `fetch`, `ErrorNoEncontrado` en 404), `index.js` asíncrono (`getPortada`, `getEntrega`, `getCapitulo`; fechas ISO a texto de Argentina, texto a LF), `src/hooks/useCarga.js` (cargando, listo, error y reintentar; sin loaders de React Router, porque la app usa `<Routes>` declarativo) y `EstadoCarga` ("Cargando…" y el error con "Probar de nuevo"). Los componentes de la portada reciben los datos por props. Proxy de Vite `/api` → `dev--acantilado.netlify.app`. Sale el `prebuild`. El build ya no incluye el texto de los capítulos.
+- **Corrección en la parte 1.** `tester` encontró una contradicción de la spec: `docs/portada.md` usa el rango como título de las entregas sin título, y `docs/backend.md` no lo mandaba en las no publicadas. Ganó la spec visual: `/api/portada` ahora manda `rango` también en las programadas y no publicadas (`backend`, un intento), y `docs/backend.md` lo dice.
+- **Parte 2, los estados (`frontend`).** Portada: entrega programada en gris, sin link, "Sale el …" y el mes. Índice de la entrega: capítulos no publicados en gris, sin link y sin título ("Sale el …", "Próximamente", "No disponible por ahora"). Pie: si el siguiente no se puede leer, "El capítulo N sale el …" o "El capítulo N todavía no está publicado", en gris y sin link; el fin de la entrega y el colofón solo en el último capítulo. Sale el estado `sin-escribir` (la spec lo da por eliminado).
+- **Tests.** Los de la Fase 1, adaptados a la carga asíncrona con una API simulada (`tests/ayuda/api-simulada.js`), comprueban lo mismo que antes. Nuevos: carga, error y redirecciones (`tests/carga-api.test.jsx`), estados (`tests/estados-grises.test.jsx`), build sin texto (`tests/build-sin-texto.test.js`) y una integración con la base en memoria (`tests/integracion-api-real.test.jsx`, con un `globalSetup` que migra la base y arma las respuestas con los handlers reales): con la Entrega I, la portada, la entrega y los capítulos renderizan el mismo HTML que con los `.md`.
+- **Verificación.** `tester` PASA en las dos partes: 399 tests en 34 archivos, lint y build; `_redirects` igual. `revisor`: sin diferencias; sus dudas (textos de carga, `docs/arquitectura.md` desactualizado) se resolvieron en los docs, y los textos de carga quedaron en "Esperando a Enzo".
+- **Sin mirar en un navegador.** Con `npm run dev` el proxy lee de `dev--acantilado.netlify.app`, que necesita la base de prueba migrada.
+
+### Publicación del PR #2 (17/12/2026, 21:22)
+
+- **Qué se publicó.** Enzo mergeó `dev` en `main` con el pull request #2 desde GitHub: `main` quedó en `2ec6605`, con todo lo de `dev` hasta `0b91f2d` (la línea de Abril en "Dónde salió a la calle", la spec de la Fase 2, los pasos 2.1 a 2.3 y `MONGOMS_DISABLE_POSTINSTALL`).
+- **Comprobado por Enzo en Netlify.** El deploy preview del PR salió bien con `MONGOMS_DISABLE_POSTINSTALL`. En producción la portada muestra la línea de "Dónde salió a la calle", `/capitulo/1` lleva a `/` y `/entrega/1` muestra el capítulo 1. `/api/salud` responde `{"ok":true}` en producción y en el preview (la regla de la SPA no le gana a las funciones). `/api/portada` responde en los dos con la estructura vacía y sin error: `MONGODB_URI` conecta; las bases están vacías porque los scripts todavía no se corrieron.
+- **`dev` al día.** `git fetch` y `git merge --ff-only origin/main` en `dev`: avance rápido de `0b91f2d` a `2ec6605`.
+- **Después de la publicación** entró a `dev` el paso 2.4 (`feat/sitio-api`): **desde ahora `dev` no se publica** hasta que Enzo corra los scripts en producción y Abril lo pruebe.
+- **Decisiones de Enzo.** Para lo que estaba por confirmar (textos de los comentarios, malas palabras, el pie cuando el siguiente no está publicado y los valores elegidos) se usan las propuestas de Claude; Abril las revisa en el deploy de `dev`.
+
+### Paso 2.5 · Acceso de Abril (rama `feat/panel-acceso`)
+
+- **Parte 1, sesión (`backend`).** `netlify/lib/sesion.js` (`exigirSesion`, crear y borrar sesión; token de 32 bytes, en la base solo su SHA-256; cookie `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800`), `limites.js` (5 intentos cada 10 minutos por hash de IP + `SAL_LIMITES` + día; nunca se guarda la IP), `validar.js` (`Content-Type` JSON, `Origin` del sitio, 200 KB), `panel-sesion.js` (`POST`, `GET` y `DELETE /api/panel/sesion`) y `panel-contrasena.js` (`PUT /api/panel/contrasena`). Al quinto fallo seguido, 423 y bloqueo de 15 minutos; un acierto pone el contador en cero; el 401 no dice qué falló.
+- **Parte 2, pantallas (`frontend`).** `src/panel/`, cargado aparte con `lazy` (un chunk propio que el sitio no carga): `/panel` (formulario), `/panel/cuenta` (cambiar la contraseña y salir), barra y menú plegable en el celular, `noindex` y título propio. Sin sesión, cualquier `/panel/*` va al formulario y vuelve después. Las secciones que todavía no existen dicen "Próximamente en el panel.". Ningún link del sitio lleva a `/panel`.
+- **Decisiones técnicas.** 403 cuando el `Origin` no es el del sitio (sumado a la tabla de `docs/backend.md`). La cookie va por el encabezado `Set-Cookie` del `Response`, no por `context.cookies` (`investigador` confirmó en la documentación de Netlify que `context.ip` existe; para las cookies documenta `context.cookies`): a comprobar en el deploy de `dev`. Contraseña actual mala al cambiarla: 401 con su propio mensaje, sin cerrar la sesión. Textos del panel elegidos por Claude.
+- **Verificación.** `tester` PASA en las dos partes: 466 tests en 37 archivos (incluye un build que comprueba que el panel sale en un chunk aparte), lint y build; `_redirects` igual. `revisor`: sin diferencias; sus sugerencias quedaron en `docs/backend.md` y en "Esperando a Enzo".
+- **No cambia los scripts de la base.**
+- **PR.** `feat: acceso de Abril (paso 2.5)`, para abrir a mano; mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.6 · Panel de entregas y capítulos (rama `feat/panel-entregas`)
+
+- **Parte 1, API de entregas (`backend`).** Listar, crear, ver, editar, cambiar el estado o programarlo y borrar (`netlify/lib/entregas.js`, `panel-entregas.js`, `panel-entrega.js`, `panel-entrega-estado.js`).
+- **Parte 2, API de capítulos (`backend`).** Crear, ordenar (los mismos números en otro orden), ver, autoguardado, estado, "Publicar cambios" en el momento o en una fecha, borrar, versiones (una cada 5 minutos como mucho, siempre al publicar o restaurar, las últimas 50), ver una versión y restaurarla al borrador. El autoguardado nunca cambia lo que ve el lector.
+- **Parte 3, pantallas (`frontend`).** `/panel/entregas` y `/panel/entregas/:id`: datos (con la sugerencia de lectura a 230 palabras por minuto), estado, capítulos con Subir y Bajar (avisa si cambia el número de uno publicado, porque cambia su dirección) y borrar.
+- **Parte 4, editor (`frontend`).** `/panel/capitulos/:id`: Cursiva, Separador de escena, autoguardado a los 2 segundos (reintenta si no hay conexión), estado, "Publicar cambios", historial con "Ver" y "Volver a esta versión", vista previa con el mismo componente del sitio, y borrar.
+- **Decisiones técnicas** (anotadas en `docs/backend.md` y `docs/panel.md`):
+  - Las fechas del panel van como `AAAA-MM-DDTHH:mm`, en hora de Argentina.
+  - Publicar una entrega sin fecha le pone la de ese momento.
+  - Un capítulo programado que nunca salió guarda una copia marcada en `publicado`, que la API pública nunca muestra.
+  - Una entrega no se borra si tiene capítulos publicados, programados, pausados o que alguna vez salieron.
+  - Un capítulo que ya salió y tiene comentarios no se borra.
+  - Los textos del panel que faltaban en la spec los eligió Claude (`src/panel/textos.js`).
+- **Tests intermitentes.** Con la suite completa en paralelo, un `findBy` podía pasar su segundo de espera. Se subió el tiempo de espera de los tests del sitio (`asyncUtilTimeout` 8 s, `testTimeout` 20 s).
+- **Verificación.**
+  - `tester` PASA en las cuatro partes y en las correcciones: 638 tests en 42 archivos, la suite completa tres veces seguidas, más lint y build.
+  - `revisor` marcó dos diferencias con `docs/panel.md`: ver cada versión y la sugerencia de lectura. Se corrigieron, junto con el texto "Sin conexión: no se guardó" exacto y el aviso de cambios sin publicar, que ahora sale solo cuando hay diferencias.
+- **No cambia los scripts de la base.**
+- **PR.** `feat: panel de entregas y capítulos (paso 2.6)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.7 · Comentarios (rama `feat/comentarios`)
+
+- **Parte 1, API (`backend`).** `POST /api/comentarios`:
+  - si el campo trampa viene lleno, responde 202 y no guarda nada;
+  - el nombre va de 1 a 60 caracteres y el comentario de 1 a 2000;
+  - filtra malas palabras (lista propia en `netlify/lib/malas-palabras.js`, sin mayúsculas ni tildes y por palabra entera);
+  - acepta como mucho 50 pendientes por capítulo y 3 cada 10 minutos por hash de IP (nunca se guarda la IP);
+  - nace pendiente.
+
+  La moderación está en `GET` y `PUT /api/panel/comentarios`. Solo se destacan comentarios aprobados, y al rechazarlo se saca el destacado. La lectura pública (aprobados del capítulo y destacados de la portada) ya existía desde el 2.3.
+- **Parte 2, en el capítulo (`frontend`).** Los aprobados (texto plano) y el formulario, al final de cada capítulo, incluido el 1 en la página de la entrega. Si falla, no se pierde lo escrito.
+- **Parte 3, en el panel (`frontend`).** `/panel/comentarios` con Pendientes, Aprobados y Rechazados, y los botones Aprobar, Rechazar y Destacar. En el menú, "Comentarios (N)".
+- **Parte 4, en la portada (`frontend` y `backend`).** "Lo que dicen los lectores", entre "Las entregas" y la caja, como mucho 6. El link va a `#cap1` cuando es el primer capítulo de la entrega. Para eso la API manda `capitulo.primero`, calculado igual que el sitio (`tester` encontró un caso borde y `backend` lo corrigió en un intento).
+- **Decisiones técnicas:**
+  - La cantidad de pendientes va en el encabezado `X-Pendientes`.
+  - Aprobados y rechazados se muestran del más nuevo al más viejo.
+  - En la lista del panel, el capítulo aparece sin link porque la API no trae su id.
+  - La lista de malas palabras es conservadora y queda para que la revisen Enzo y Abril.
+  - Los textos del panel que faltaban los eligió Claude.
+- **Verificación.** `tester` dio PASA en las cuatro partes: 733 tests en 46 archivos, más lint y build. `revisor` no encontró diferencias.
+- **No cambia los scripts de la base:** los índices de `comentarios` ya estaban.
+- **PR.** `feat: comentarios (paso 2.7)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.8 · Estadísticas (rama `feat/estadisticas`)
+
+- **Parte 1, API (`backend`).**
+  - `POST /api/estadisticas` cuenta visitas (portada o capítulo), lecturas y avance de 25, 50, 75 y 100 %, sumados por destino y día de Argentina.
+  - `PUT /api/likes/:capitulo` suma o resta, y nunca baja de cero.
+  - `GET /api/panel/estadisticas` arma el resumen.
+  - Avisos y likes comparten un límite de 120 cada 10 minutos por hash de IP. Pasado el límite, responden 204 sin sumar. No se guarda ninguna IP ni nada que identifique al lector.
+  - `GET /api/panel/entregas/:id` trae los números de cada capítulo.
+  - Borrar un capítulo o una entrega borra también sus estadísticas y likes.
+- **Parte 2, navegador (`frontend`).**
+  - `src/estadisticas/` cuenta la visita a los 10 segundos y la lectura a los 30, si además el lector bajó al 25 %. Con la página oculta el tiempo no corre.
+  - Cada cosa cuenta una vez por navegador, destino y día. `localStorage` guarda solo qué contó y qué día. Los avisos no llevan cookies ni referrer.
+  - El botón de like (un corazón, sin número) va al final de cada capítulo, antes de los comentarios.
+- **Parte 3, panel (`frontend`).** `/panel/estadisticas` (resumen y lista por capítulo con el avance) y 👁 📖 ♥ al lado de cada capítulo en la pantalla de la entrega.
+- **Parte 4.** `index.html` sin Google Analytics. GoatCounter queda.
+- **Verificación.**
+  - `tester` dio PASA en las cuatro partes y en la corrección: 828 tests en 51 archivos.
+  - `revisor` marcó una diferencia: `PUT /api/likes` respondía 404 si el capítulo no se podía leer, y la spec dice 204. Se corrigió y volvió a pasar por `tester`.
+- **No cambia los scripts de la base:** el índice de `estadisticas` ya estaba.
+- **PR.** `feat: estadísticas (paso 2.8)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.9 · Portada y lugares (rama `feat/panel-portada`)
+
+- **Parte 1, API (`backend`).**
+  - `GET` y `PUT /api/panel/portada`: los textos de Abril, con todos obligatorios, el concepto en dos párrafos y solo recorte de bordes. Cambia lo que devuelve `GET /api/portada` enseguida.
+  - `/api/panel/lugares`: listar, agregar, editar, borrar y ordenar. El detalle es opcional y la fecha es texto libre. Hay un tope de 100 lugares.
+  - `/api/panel/lugares/orden` tiene función propia, y la de `/:id` la excluye con `excludedPath`. La documentación de Netlify no define cuál gana cuando dos paths se pisan, así que no dependemos de eso.
+- **Parte 2, pantalla (`frontend`).** `/panel/portada`, con el formulario de los textos y la lista de lugares (Agregar, Editar, Borrar, Subir y Bajar). Los textos que no son de Abril siguen en `src/data/textos.js`.
+- **Decisiones técnicas.**
+  - Largos máximos: 300 y 2000 para los textos; 200, 300 y 50 para lugar, detalle y fecha.
+  - Con la base sin portada, el formulario sale vacío. La migración la carga.
+  - `src/panel/Proximamente.jsx` quedó sin uso; se puede borrar en el cierre.
+- **Verificación.** `tester` PASA en las dos partes: 873 tests en 54 archivos. `revisor`, sin diferencias. Sugirió una ayuda sobre la cursiva (`*texto*`) en el concepto y en la introducción de los lugares; va a la guía del 2.10.
+- **No cambia los scripts de la base.**
+- **PR.** `feat: portada y lugares en el panel (paso 2.9)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
+### Paso 2.10 · Cierre y guía para Abril (rama `chore/cierre-fase-2`)
+
+- **Guía para Abril.** `docs/guia-abril.md` explica el panel en lenguaje simple: entrar, entregas y capítulos, la cursiva (`*texto*`) y el separador de escena, programar y publicar, versiones, comentarios, estadísticas, portada y lugares, y la cuenta. `contenido/LEEME.md` ahora la nombra: desde la Fase 2 el texto se edita en el panel.
+- **README.** `README.md` y `README.es.md` cuentan la Fase 2: comentarios, like, estadísticas sin cookies, el panel, la base, los scripts, el stack y la estructura.
+- **Revisión de la Fase 2 completa (`revisor`, desde `2ec6605`).** Las 29 funciones cubren la API pública y la del panel. No falta ningún endpoint. Ninguna pantalla del panel sigue en "Próximamente". La sesión, el control de Origin, `no-store`, la cookie y el hash de IP están como dice `docs/backend.md`. Se cumplen las reglas de `CLAUDE.md`: las rutas viejas, `_redirects` sin cambios, `contenido/` intacto, nada de "sorteo" y nada de decoración. Marcó tres cosas:
+  - el código muerto: se borró `src/panel/Proximamente.jsx` y la clave `proximamente` del panel. `frontend` no puede borrar archivos, así que el archivo lo sacó la sesión principal con `git rm`;
+  - los textos de comentarios "a confirmar": quedan como están, porque Enzo decidió usar la propuesta. Ahora figuran en "Probar el panel en el deploy de `dev`" y `docs/contenido.md` lo aclara;
+  - esta entrada y el resumen.
+- **Aclaración.** Las entradas del 2.5 dicen que las secciones del panel mostraban "Próximamente". Desde el 2.9 ya no queda ninguna.
+- **Verificación.** `tester` PASA. Con el test nuevo `tests/panel-sin-proximamente.test.js` son 929 tests en 56 archivos, en dos corridas, y lint y build pasan.
+- **No cambia los scripts de la base.**
+- **PR.** `chore: cierre de la Fase 2 y guía para Abril (paso 2.10)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
+
+**La Fase 2 está terminada y en `dev` (19/12/2026, madrugada), sin publicar.** Los pasos 2.4 a 2.10 están mergeados en `dev` y subidos:
+- el sitio lee de la API;
+- Abril tiene su panel (entregas, capítulos con autoguardado y versiones, comentarios, estadísticas, portada y lugares, y su cuenta) y una guía en `docs/guia-abril.md`;
+- los lectores pueden comentar y dar like;
+- las estadísticas son propias, sin cookies ni Google Analytics.
+
+Son 929 tests y `revisor` no marcó nada pendiente en la Fase 2 completa. La sesión se cortó dos veces por el límite de uso y se retomó sin perder nada.
+
+**Te toca, en este orden:**
+1. Cargar `SAL_LIMITES` y activar el branch deploy de `dev`.
+2. Correr los scripts de la base: primero en prueba, después en producción, y crear la cuenta de Abril. Los comandos están en "Esperando a Enzo". Ningún paso cambió los scripts.
+3. Probar con Abril en `dev--acantilado.netlify.app/panel`, con la lista de "Probar el panel en el deploy de `dev`". Ahí van los textos que eligió Claude (el panel, los comentarios, `Cargando…`, `Probar de nuevo`) y la lista de malas palabras. Algunos nombres del panel pueden sonar raros, como Colofón, Rango o Likes.
+4. Recién después, mergear `dev` a `main` y publicar. Hasta entonces **`dev` no se publica**.
+
+**Opcional:**
+- los PR de los pasos 2.5 a 2.10 se abren a mano porque `gh` no está instalado. Ya están mergeados en `dev`;
+- `X-Robots-Tag` para `/panel/*`;
+- `npm audit`;
+- las reglas de `.claude/settings.json` de la rama `chore/publicar`, que siguen sin mergear.
+
+**(Anterior) Paso 2.9 en `dev` (19/12/2026), sin publicar.** Abril ya puede editar los textos de la portada y los lugares desde el panel. 873 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.10 (guía para Abril y cierre de la Fase 2).
+
+**(Anterior) Paso 2.8 en `dev` (18/12/2026, noche), sin publicar.** Hay estadísticas propias sin cookies (visitas, lecturas, hasta dónde se lee y likes), que Abril ve en el panel. Google Analytics salió de `index.html`. 828 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.9 (portada y lugares en el panel).
+
+**(Anterior) Paso 2.7 en `dev` (18/12/2026, noche), sin publicar.** Los lectores ya pueden dejar comentarios al final de cada capítulo. Abril los modera y destaca desde el panel, y los destacados salen en la portada. 733 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.8 (estadísticas).
+
+**(Anterior) Paso 2.6 en `dev` (18/12/2026, noche), sin publicar.** Abril ya puede crear entregas y capítulos, escribir con autoguardado, programar, publicar y volver a versiones anteriores desde el panel. 638 tests pasan. Anoche la sesión se cortó un rato por el límite de uso, y se retomó sin perder nada. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.7 (comentarios).
+
+**Actualización: paso 2.5 en `dev` (17/12/2026, noche), sin publicar.** Abril ya puede entrar al panel, cambiar la contraseña y salir (las secciones de contenido todavía dicen "Próximamente"). 466 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.6.
+
+**Actualización (17/12/2026, noche): publicado el PR #2 y el paso 2.4 en `dev`.** `main` está en `2ec6605` (lo comprobaste en Netlify). Después entró a `dev` el paso 2.4: el sitio lee el contenido de la API, así que **`dev` ya no se puede publicar** hasta que corras los scripts en producción (comandos en "Esperando a Enzo") y Abril lo pruebe. El paso 2.5 está en curso en `feat/panel-acceso` (la sesión de Abril ya pasó `tester`); sigo con 2.5 a 2.10, uno por vez.
 
 **Actualización: paso 2.3 de la Fase 2 (17/12/2026), en `dev`, sin publicar. Frené antes del 2.4, como pediste.** La API pública lee de la base: `/api/portada`, `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c`, con los estados, la publicación programada y el borrador de cambios; nunca manda un texto o un título que no se puede leer. 348 tests pasan; `revisor` sin diferencias. **Te toca, antes del 2.4:** cargar `SAL_LIMITES`, correr los scripts de la base (comandos en "Esperando a Enzo") y, con la base de prueba migrada, abrir `dev--acantilado.netlify.app/api/salud` y `/api/portada`. `dev` todavía puede publicarse: el sitio no lee la API hasta el 2.4.
 
@@ -323,5 +474,5 @@ Sesión del 17/12/2026 (la segunda; la primera frenó por permisos, ver la Bitá
 - **Qué necesita tu OK (resumen de "Esperando a Enzo").**
   - Antes del sábado 19: mirar el sitio en un navegador; ver en Netlify cómo se publica; mergear `dev` a `main` y publicar; después, probar `acantilado.netlify.app/capitulo/3`.
   - De Abril: los títulos de los capítulos 1 y 3, si van entregas "todavía no escritas" y la línea de introducción de "Dónde salió a la calle".
-  - Tuyas, sin apuro: métricas y privacidad (Google Analytics y GoatCounter siguen en `index.html`), qué QR se escanea, Abril como colaboradora, los nombres de los botones de GitHub en `contenido/LEEME.md`, el crédito de Pexels, instalar `gh` si querés PR automáticos y las 11 vulnerabilidades de `npm audit`.
+  - Tuyas, sin apuro: métricas y privacidad (resuelto en el paso 2.8: Google Analytics salió de `index.html` en `dev`), qué QR se escanea, Abril como colaboradora, los nombres de los botones de GitHub en `contenido/LEEME.md`, el crédito de Pexels, instalar `gh` si querés PR automáticos y las 11 vulnerabilidades de `npm audit`.
 - **Qué no se pudo hacer y por qué.** Nada de la Fase 1 quedó sin hacer. Lo único que no se verificó es lo que necesita un navegador (cómo se ve) y la redirección real de Netlify, que se comprueba recién después de publicar.

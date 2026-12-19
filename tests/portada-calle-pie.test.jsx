@@ -1,25 +1,32 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import Portada from '../src/pages/Portada.jsx'
 import { textos } from '../src/data/textos.js'
-import { getLugares } from '../src/contenido/index.js'
+import { esperarCarga, instalarApi } from './ayuda/api-simulada.js'
 
-function renderPortada() {
-  return render(
+beforeEach(() => {
+  instalarApi()
+})
+
+
+async function renderPortada() {
+  const r = render(
     <MemoryRouter>
       <Portada />
     </MemoryRouter>,
   )
+  await esperarCarga()
+  return r
 }
 
 const URL_IG = 'https://www.instagram.com/abby.escritora_acantilado/'
 
 describe('Portada: caja de Instagram', () => {
-  it('título y párrafo exactos', () => {
-    renderPortada()
+  it('título y párrafo exactos', async () => {
+    await renderPortada()
     expect(screen.getByRole('heading', { level: 2, name: 'Cómo enterarte de la próxima' })).toBeInTheDocument()
     expect(
       screen.getByText(
@@ -28,8 +35,8 @@ describe('Portada: caja de Instagram', () => {
     ).toBeInTheDocument()
   })
 
-  it('hay un solo botón de Instagram, con el link correcto y pestaña nueva', () => {
-    renderPortada()
+  it('hay un solo botón de Instagram, con el link correcto y pestaña nueva', async () => {
+    await renderPortada()
     const links = screen.getAllByRole('link').filter((a) => /instagram/i.test(a.getAttribute('href')))
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveAttribute('href', URL_IG)
@@ -38,21 +45,21 @@ describe('Portada: caja de Instagram', () => {
     expect(links[0]).toHaveTextContent(/^Seguime en Instagram$/)
   })
 
-  it('el texto viejo del botón no aparece', () => {
-    const { container } = renderPortada()
+  it('el texto viejo del botón no aparece', async () => {
+    const { container } = await renderPortada()
     expect(container.textContent).not.toContain('@abby.escritora_acantilado en Instagram')
   })
 
-  it('no hay formulario de mail', () => {
-    const { container } = renderPortada()
+  it('no hay formulario de mail', async () => {
+    const { container } = await renderPortada()
     expect(container.querySelector('form')).toBeNull()
     expect(container.querySelector('input')).toBeNull()
   })
 })
 
 describe('Portada: Dónde salió a la calle', () => {
-  it('título y sección con id="calle"', () => {
-    const { container } = renderPortada()
+  it('título y sección con id="calle"', async () => {
+    const { container } = await renderPortada()
     const h = screen.getByRole('heading', { level: 2, name: 'Dónde salió a la calle' })
     expect(h).toBeInTheDocument()
     const seccion = container.querySelector('#calle')
@@ -60,8 +67,8 @@ describe('Portada: Dónde salió a la calle', () => {
     expect(seccion).toContainElement(h)
   })
 
-  it('tres lugares con detalle y fecha exactos', () => {
-    const { container } = renderPortada()
+  it('tres lugares con detalle y fecha exactos', async () => {
+    const { container } = await renderPortada()
     const items = within(container.querySelector('#calle')).getAllByRole('listitem')
     expect(items).toHaveLength(3)
     expect(items[0]).toHaveTextContent('Palermo y Belgrano')
@@ -75,8 +82,8 @@ describe('Portada: Dónde salió a la calle', () => {
     expect(items[2].textContent).toBe('Encuentros de lectura, CABAPróximamente')
   })
 
-  it('sin números romanos y sin links en las filas', () => {
-    const { container } = renderPortada()
+  it('sin números romanos y sin links en las filas', async () => {
+    const { container } = await renderPortada()
     const calle = container.querySelector('#calle')
     expect(within(calle).queryByRole('link')).toBeNull()
     for (const it of within(calle).getAllByRole('listitem')) {
@@ -84,8 +91,8 @@ describe('Portada: Dónde salió a la calle', () => {
     }
   })
 
-  it('línea de cierre exacta', () => {
-    renderPortada()
+  it('línea de cierre exacta', async () => {
+    await renderPortada()
     expect(
       screen.getByText(
         'Si tenés una de esas hojas numeradas en la mano, tu ejemplar salió de alguna de estas noches.',
@@ -96,43 +103,46 @@ describe('Portada: Dónde salió a la calle', () => {
 })
 
 describe('Portada: pie y estructura', () => {
-  it('pie con el texto exacto', () => {
-    renderPortada()
+  it('pie con el texto exacto', async () => {
+    await renderPortada()
     const pie = screen.getByRole('contentinfo')
     expect(pie.textContent).toBe('Registrada en la Dirección Nacional del Derecho de Autor.')
   })
 
-  it('un solo h1 y dos listas', () => {
-    renderPortada()
+  it('un solo h1 y dos listas', async () => {
+    await renderPortada()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getAllByRole('list')).toHaveLength(2)
   })
 
-  it('no aparece "sorteo"', () => {
-    const { container } = renderPortada()
+  it('no aparece "sorteo"', async () => {
+    const { container } = await renderPortada()
     expect(container.textContent).not.toMatch(/sorteo/i)
   })
 })
 
-describe('Capa de contenido: lugares', () => {
-  it('getLugares() devuelve los tres', () => {
-    const l = getLugares()
-    expect(l).toHaveLength(3)
-    expect(l.map((x) => x.lugar)).toEqual([
-      'Palermo y Belgrano',
-      'Noche de las Librerías, avenida Corrientes',
-      'Encuentros de lectura, CABA',
-    ])
-    expect(l[2].detalle).toBeFalsy()
+describe('Portada: lugares desde la API', () => {
+  it('lista los tres lugares, en orden, con detalle y fecha', async () => {
+    const { container } = await renderPortada()
+    const items = within(container.querySelector('#calle')).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('Palermo y Belgrano')
+    expect(items[0]).toHaveTextContent('Códigos QR pegados en la calle')
+    expect(items[0]).toHaveTextContent('Nov 2026')
+    expect(items[1]).toHaveTextContent('Noche de las Librerías, avenida Corrientes')
+    expect(items[1]).toHaveTextContent('Entrega I · hojas numeradas 1 a 200')
+    expect(items[1]).toHaveTextContent('19 dic 2026')
+    expect(items[2]).toHaveTextContent('Encuentros de lectura, CABA')
+    expect(items[2]).toHaveTextContent('Próximamente')
   })
 
-  it('textos fijos exactos', () => {
+  it('textos fijos exactos', async () => {
     expect(textos.lugaresTitulo).toBe('Dónde salió a la calle')
     expect(textos.pieDerechoAutor).toBe('Registrada en la Dirección Nacional del Derecho de Autor.')
     expect(textos.instagramUrl).toBe(URL_IG)
   })
 
-  it('ningún componente ni página importa data/entregas directo', () => {
+  it('ningún componente ni página importa data/entregas directo', async () => {
     const archivos = []
     const recorrer = (dir) => {
       for (const n of readdirSync(dir)) {
@@ -153,8 +163,8 @@ describe('Capa de contenido: lugares', () => {
 describe('Portada: línea de introducción de "Dónde salió a la calle"', () => {
   const TEXTO = 'Acantilado se reparte en mano. Estos son los lugares donde estuvo.'
 
-  it('aparece una sola vez, dentro de #calle, entre el título y la lista', () => {
-    const { container } = renderPortada()
+  it('aparece una sola vez, dentro de #calle, entre el título y la lista', async () => {
+    const { container } = await renderPortada()
     const norm = (s) => s.replace(/\s+/g, ' ').trim()
     const ps = [...container.querySelectorAll('p')].filter((p) => norm(p.textContent) === TEXTO)
     expect(ps).toHaveLength(1)
@@ -168,24 +178,24 @@ describe('Portada: línea de introducción de "Dónde salió a la calle"', () =>
     expect(p.compareDocumentPosition(ul) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('"Acantilado" va en cursiva y los asteriscos no se ven', () => {
-    const { container } = renderPortada()
+  it('"Acantilado" va en cursiva y los asteriscos no se ven', async () => {
+    const { container } = await renderPortada()
     const em = container.querySelector('#calle p em')
     expect(em).not.toBeNull()
     expect(em).toHaveTextContent(/^Acantilado$/)
     expect(container.querySelector('#calle').textContent).not.toContain('*')
   })
 
-  it('el párrafo tiene 19px, interlineado 1.7, color parrafo y mb-5', () => {
-    const { container } = renderPortada()
+  it('el párrafo tiene 19px, interlineado 1.7, color parrafo y mb-5', async () => {
+    const { container } = await renderPortada()
     const p = container.querySelector('#calle p em').closest('p')
     expect(p).toHaveClass('text-[19px]', 'leading-[1.7]', 'text-parrafo', 'mb-5')
   })
 
-  it('el cierre y las filas siguen iguales', () => {
-    const { container } = renderPortada()
+  it('el cierre y las filas siguen iguales', async () => {
+    const { container } = await renderPortada()
     const calle = container.querySelector('#calle')
-    expect(within(calle).getAllByRole('listitem')).toHaveLength(getLugares().length)
+    expect(within(calle).getAllByRole('listitem')).toHaveLength(3)
     expect(calle).toHaveTextContent(textos.lugaresCierre)
     expect(textos.lugaresIntro).toBe('*Acantilado* se reparte en mano. Estos son los lugares donde estuvo.')
   })

@@ -137,7 +137,7 @@ Cierre de la sección: `Si tenés una de esas hojas numeradas en la mano, tu eje
 
 ### Textos fijos nuevos
 
-Propuesta para la Fase 2 (los textos marcados con "a confirmar" están en "Esperando a Enzo" en `docs/progreso.md`):
+Propuesta para la Fase 2, ya en uso en el código. Los marcados "a confirmar" los eligió Claude: Enzo decidió el 17/12 usar la propuesta y que Abril la revise en el deploy de `dev` (ver "Esperando a Enzo" en `docs/progreso.md`).
 
 - Estados en gris: `Sale el {día} de {mes}` · `Próximamente` · `No disponible por ahora` · `Todavía no publicada` (como hoy).
 - Pie de un capítulo cuyo siguiente no se puede leer: `El capítulo {N} sale el {día} de {mes}` · `El capítulo {N} todavía no está publicado`.
@@ -147,4 +147,5 @@ Propuesta para la Fase 2 (los textos marcados con "a confirmar" están en "Esper
 - Aviso al mandarlo (a confirmar): `Gracias. Tu comentario va a aparecer acá cuando Abril lo apruebe.`
 - Errores del formulario (a confirmar): `Revisá el nombre y el comentario: no pueden quedar vacíos ni ser tan largos.` · `Tu comentario tiene palabras que no se publican. Revisalo y probá de nuevo.` · `Mandaste varios comentarios seguidos. Probá de nuevo en unos minutos.` · `No se pudo mandar. Probá de nuevo en un rato.`
 - Like, etiqueta accesible: `Me gustó este capítulo`.
-- Si la API falla al cargar una página: `No se pudo cargar. Probá de nuevo en un rato.`
+- Si la API falla al cargar una página: `No se pudo cargar. Probá de nuevo en un rato.`, con un botón `Probar de nuevo` (elegido por Claude en el paso 2.4, a confirmar).
+- Mientras carga: `Cargando…`, en `secundario` (elegido por Claude en el paso 2.4, a confirmar).

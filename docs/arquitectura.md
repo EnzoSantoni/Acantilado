@@ -104,14 +104,14 @@ Lee los `.md` con `import.meta.glob` y `query: '?raw'` (chequeá la sintaxis en 
 
 Por qué una capa: para que el día que el texto venga de una API (el panel de Abril) ese cambio no toque los componentes.
 
-**Desde la Fase 2** la capa lee de la API (`GET /api/portada`, `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c`) en vez de los `.md`: sus funciones pasan a ser asíncronas y las páginas muestran un estado de carga y uno de error. Los `.md` y `entregas.js` quedan solo como origen de la migración, y `validar-contenido.mjs` sale del `prebuild` (la validación pasa a la API y al panel).
+**Desde la Fase 2 (paso 2.4)** lo de arriba queda como historia de la Fase 1: la capa lee de la API (`GET /api/portada`, `/api/entregas/:n` y `/api/entregas/:n/capitulos/:c`) en vez de los `.md`, con un solo punto de `fetch` (`src/contenido/api.js`). Sus funciones son asíncronas (`getPortada()`, `getEntrega(n)` y `getCapitulo(n, c)`, que dan `null` ante un 404) y las páginas muestran un estado de carga y uno de error. Los `.md` y `entregas.js` quedan solo como origen de la migración, y `validar-contenido.mjs` sale del `prebuild` (la validación pasa a la API y al panel).
 
 ## El sitio viejo
 
 Todo su código se mueve a `src/legacy/` (componentes, layout, páginas, datos, utils, imágenes de capítulos y su `index.css`), con `git mv`, sin borrar nada y sin rutas que lo usen. Además:
 
 - El formulario oculto `carta` de `index.html` (Netlify Forms) queda como está.
-- Los scripts de métricas de `index.html` (Google Analytics y GoatCounter) quedan como están: hay una decisión pendiente en `docs/progreso.md`.
+- `index.html` ya no tiene Google Analytics (usa cookies); el script de GoatCounter, que no usa cookies, queda como está.
 - `<html>` en `index.html` tiene clases del sitio viejo (`scroll-pt-header`): se reemplazan por lo que necesite el sitio nuevo.
 - Las dependencias que solo usa el sitio viejo (Font Awesome, SweetAlert2, Axios, Lucide) quedan instaladas.
 

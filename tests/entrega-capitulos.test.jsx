@@ -1,43 +1,29 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const estado = vi.hoisted(() => ({ falso: null }))
-
-vi.mock('../src/contenido/index.js', async (importOriginal) => {
-  const real = await importOriginal()
-  return {
-    ...real,
-    getEntrega: (n) => {
-      const e = real.getEntrega(n)
-      if (!estado.falso || !e) return e
-      return estado.falso(e)
-    },
-    getCapitulo: (n, c) => {
-      const e = real.getEntrega(n)
-      if (!e) return null
-      const f = estado.falso ? estado.falso(e) : e
-      const i = f.capitulos.findIndex((x) => String(x.numero) === String(c))
-      if (i === -1) return null
-      return { entrega: f, capitulo: f.capitulos[i], siguiente: f.capitulos[i + 1] ?? null }
-    },
-  }
-})
-
 import App from '../src/App.jsx'
+import { capituloI, esperarCarga, instalarApi, rutasEntregaI } from './ayuda/api-simulada.js'
 
-afterEach(() => {
-  estado.falso = null
+beforeEach(() => {
+  instalarApi()
 })
 
-function renderEn(ruta) {
-  return render(
+// Cambia el texto que la API simulada devuelve para el capítulo 1.
+function conTextoCap1(texto) {
+  instalarApi({ ...rutasEntregaI(), '/api/entregas/1/capitulos/1': { ...capituloI(1), texto } })
+}
+
+async function renderEn(ruta) {
+  const r = render(
     <MemoryRouter initialEntries={[ruta]}>
       <App />
     </MemoryRouter>,
   )
+  await esperarCarga()
+  return r
 }
 
 const md = [1, 2, 3].map((n) =>
@@ -64,9 +50,9 @@ const norm = (s) => s.replace(/\s+/g, ' ')
 const cap = (n) => renderEn(n === 1 ? '/entrega/1' : `/entrega/1/capitulo/${n}`)
 
 describe('Entrega I: capítulos desde Markdown, una página por capítulo', () => {
-  it('cada página tiene su número en el h1 y es un article', () => {
+  it('cada página tiene su número en el h1 y es un article', async () => {
     for (const n of [1, 2, 3]) {
-      const { container, unmount } = cap(n)
+      const { container, unmount } = await cap(n)
       const h1s = screen.getAllByRole('heading', { level: 1 })
       expect(h1s).toHaveLength(1)
       if (n === 1) {
@@ -81,57 +67,57 @@ describe('Entrega I: capítulos desde Markdown, una página por capítulo', () =
     }
   })
 
-  it('solo el capítulo 2 tiene título', () => {
-    const c1 = cap(1)
+  it('solo el capítulo 2 tiene título', async () => {
+    const c1 = await cap(1)
     expect(c1.container.querySelector('article').textContent).not.toMatch(/susurrarte/i)
     c1.unmount()
-    const c2 = cap(2)
+    const c2 = await cap(2)
     expect(c2.container.querySelector('article').textContent.toLowerCase()).toContain(
       'la luz puede susurrarte historias',
     )
     c2.unmount()
-    const c3 = cap(3)
+    const c3 = await cap(3)
     expect(c3.container.textContent).not.toMatch(/susurrarte/i)
   })
 
-  it('hay un ✧ por cada *** de los .md y ningún hr', () => {
-    md.forEach((t, i) => {
-      const { container, unmount } = cap(i + 1)
+  it('hay un ✧ por cada *** de los .md y ningún hr', async () => {
+    for (const [i, t] of md.entries()) {
+      const { container, unmount } = await cap(i + 1)
       const a = container.querySelector('article')
       expect((a.textContent.match(/✧/g) || []).length, `cap ${i + 1}`).toBe(cuentaSeparadores(t))
       expect(container.querySelectorAll('hr')).toHaveLength(0)
       unmount()
-    })
+    }
     expect(md.reduce((a, t) => a + cuentaSeparadores(t), 0)).toBeGreaterThan(0)
   })
 
-  it('la prosa llega completa: principio y final de cada .md', () => {
-    md.forEach((t, i) => {
-      const { container, unmount } = cap(i + 1)
+  it('la prosa llega completa: principio y final de cada .md', async () => {
+    for (const [i, t] of md.entries()) {
+      const { container, unmount } = await cap(i + 1)
       const txt = norm(container.querySelector('article').textContent)
       expect(txt).toContain(norm(fragmento(t, true)))
       expect(txt).toContain(norm(fragmento(t, false)))
       unmount()
-    })
+    }
   })
 
-  it('cada capítulo muestra tantos párrafos como bloques de texto tiene su .md', () => {
-    md.forEach((t, i) => {
+  it('cada capítulo muestra tantos párrafos como bloques de texto tiene su .md', async () => {
+    for (const [i, t] of md.entries()) {
       const bloques = t
         .split(/\n\s*\n/)
         .map((b) => b.trim())
         .filter((b) => b && b !== '***').length
-      const { container, unmount } = cap(i + 1)
+      const { container, unmount } = await cap(i + 1)
       expect(container.querySelectorAll('article p').length, `cap ${i + 1}`).toBe(
         bloques + (i === 1 ? 1 : 0), // el capítulo 2 suma el párrafo del título
       )
       unmount()
-    })
+    }
   })
 
-  it('cada página muestra solo su capítulo', () => {
-    md.forEach((t, i) => {
-      const { container, unmount } = cap(i + 1)
+  it('cada página muestra solo su capítulo', async () => {
+    for (const [i, t] of md.entries()) {
+      const { container, unmount } = await cap(i + 1)
       const txt = norm(container.textContent)
       expect(txt).toContain(norm(fragmento(t, true)))
       md.forEach((otro, j) => {
@@ -140,39 +126,27 @@ describe('Entrega I: capítulos desde Markdown, una página por capítulo', () =
         expect(txt).not.toContain(norm(fragmento(otro, false)))
       })
       unmount()
-    })
+    }
   })
 
-  it('las cursivas *...* salen como em (los .md reales y un caso simulado)', () => {
-    md.forEach((t, i) => {
+  it('las cursivas *...* salen como em (los .md reales y un caso simulado)', async () => {
+    for (const [i, t] of md.entries()) {
       const n = (t.match(/(^|[^*])\*[^*\s][^*\n]*\*(?!\*)/g) || []).length
-      if (n === 0) return
-      const { container, unmount } = cap(i + 1)
+      if (n === 0) continue
+      const { container, unmount } = await cap(i + 1)
       expect(container.querySelector('article').querySelectorAll('em').length).toBeGreaterThanOrEqual(1)
       unmount()
-    })
-    estado.falso = (e) => ({
-      ...e,
-      capitulos: e.capitulos.map((c, i) =>
-        i === 0 ? { ...c, texto: 'Una palabra *cursiva* aquí.' } : c,
-      ),
-    })
-    const { container } = cap(1)
+    }
+    conTextoCap1('Una palabra *cursiva* aquí.')
+    const { container } = await cap(1)
     const em = container.querySelector('article em')
     expect(em).not.toBeNull()
     expect(em.textContent).toBe('cursiva')
   })
 
-  it('no se renderiza HTML crudo', () => {
-    estado.falso = (e) => ({
-      ...e,
-      capitulos: e.capitulos.map((c, i) =>
-        i === 0
-          ? { ...c, texto: 'Antes\n\n<script>alert(1)</script>\n\nMedio <b>x</b> fin\n\nDespués' }
-          : c,
-      ),
-    })
-    const { container } = cap(1)
+  it('no se renderiza HTML crudo', async () => {
+    conTextoCap1('Antes\n\n<script>alert(1)</script>\n\nMedio <b>x</b> fin\n\nDespués')
+    const { container } = await cap(1)
     const a = container.querySelector('article')
     expect(a.querySelector('script')).toBeNull()
     expect(a.querySelector('b')).toBeNull()

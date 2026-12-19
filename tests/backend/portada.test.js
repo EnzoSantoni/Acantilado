@@ -97,7 +97,7 @@ describe('armarPortada: forma', () => {
     expect(e1.lectura).toBeTruthy()
     for (const e of [e2, e3]) {
       expect(e.estado).toBe('no-publicado')
-      expect(Object.keys(e).sort()).toEqual(['estado', 'mesPrevisto', 'numero', 'titulo'])
+      expect(Object.keys(e).sort()).toEqual(['estado', 'mesPrevisto', 'numero', 'rango', 'titulo'])
     }
   })
 
@@ -131,11 +131,12 @@ describe('armarPortada: estados', () => {
     expect(e).toEqual({
       numero: 5,
       titulo: 'Titulo entrega 5',
+      rango: 'RANGO-SECRETO-5',
       estado: 'programado',
       publicarEn: FUTURA.toISOString(),
     })
     const json = JSON.stringify(r)
-    for (const s of ['RANGO-SECRETO-5', 'LECTURA-SECRETA-5', 'CIERRE-SECRETO-5', 'COLOFON-SECRETO-5']) {
+    for (const s of ['LECTURA-SECRETA-5', 'CIERRE-SECRETO-5', 'COLOFON-SECRETO-5']) {
       expect(json).not.toContain(s)
     }
   })
@@ -144,9 +145,15 @@ describe('armarPortada: estados', () => {
     await agregarEntrega(6, estado)
     const r = await armarPortada(base.db, AHORA)
     const e = r.entregas.find((x) => x.numero === 6)
-    expect(e).toEqual({ numero: 6, titulo: 'Titulo entrega 6', estado: 'no-publicado', mesPrevisto: 'Marzo' })
+    expect(e).toEqual({
+      numero: 6,
+      titulo: 'Titulo entrega 6',
+      rango: 'RANGO-SECRETO-6',
+      estado: 'no-publicado',
+      mesPrevisto: 'Marzo',
+    })
     const json = JSON.stringify(r)
-    for (const s of ['RANGO-SECRETO-6', 'LECTURA-SECRETA-6', 'CIERRE-SECRETO-6', 'COLOFON-SECRETO-6']) {
+    for (const s of ['LECTURA-SECRETA-6', 'CIERRE-SECRETO-6', 'COLOFON-SECRETO-6']) {
       expect(json).not.toContain(s)
     }
     expect(json).not.toContain('pausado')
@@ -199,7 +206,7 @@ describe('armarPortada: destacados', () => {
     expect(r.destacados[0]).toEqual({
       nombre: 'Lector8',
       texto: 'texto de Lector8',
-      capitulo: { numero: 2, entrega: e1.numero },
+      capitulo: { numero: 2, entrega: e1.numero, primero: false },
     })
     expect(r.destacados.map((d) => d.nombre)).toEqual(
       ['Lector8', 'Lector7', 'Lector6', 'Lector5', 'Lector4', 'Lector3'],
@@ -224,6 +231,50 @@ describe('armarPortada: destacados', () => {
     for (let i = 1; i <= 2; i++) await agregarComentario(cap._id, `Visible${i}`, new Date(Date.UTC(2026, 4, i)))
     const r = await armarPortada(base.db, AHORA)
     expect(r.destacados.map((d) => d.nombre)).toEqual(['Visible2', 'Visible1'])
+  })
+})
+
+describe('armarPortada: capitulo.primero', () => {
+  const caps = (n) => base.db.collection('capitulos').findOne({ numero: n })
+
+  it('true en el capítulo 1 y false en los demás de la entrega', async () => {
+    await agregarComentario((await caps(1))._id, 'Uno', new Date(Date.UTC(2026, 4, 3)))
+    await agregarComentario((await caps(2))._id, 'Dos', new Date(Date.UTC(2026, 4, 2)))
+    await agregarComentario((await caps(3))._id, 'Tres', new Date(Date.UTC(2026, 4, 1)))
+    const r = await armarPortada(base.db, AHORA)
+    expect(r.destacados.map((d) => [d.nombre, d.capitulo.numero, d.capitulo.primero])).toEqual([
+      ['Uno', 1, true],
+      ['Dos', 2, false],
+      ['Tres', 3, false],
+    ])
+  })
+
+  it('con varias entregas, cada una tiene su propio primero', async () => {
+    const e2 = await agregarEntrega(2, 'publicado', { publicarEn: PASADA, fecha: PASADA })
+    const a = await agregarCapitulo(e2, 4, 'publicado', 'A')
+    const b = await agregarCapitulo(e2, 5, 'publicado', 'B')
+    await agregarComentario(a, 'EnA', new Date(Date.UTC(2026, 4, 6)))
+    await agregarComentario(b, 'EnB', new Date(Date.UTC(2026, 4, 5)))
+    await agregarComentario((await caps(1))._id, 'EnUno', new Date(Date.UTC(2026, 4, 4)))
+    await agregarComentario((await caps(2))._id, 'EnDos', new Date(Date.UTC(2026, 4, 3)))
+    const r = await armarPortada(base.db, AHORA)
+    expect(r.destacados.map((d) => [d.nombre, d.capitulo.entrega, d.capitulo.numero, d.capitulo.primero])).toEqual([
+      ['EnA', 2, 4, true],
+      ['EnB', 2, 5, false],
+      ['EnUno', 1, 1, true],
+      ['EnDos', 1, 2, false],
+    ])
+  })
+
+  // El sitio (Entrega.jsx y PaginaCapitulo.jsx) toma como "primero" el índice 0 de TODOS los capítulos
+  // de GET /api/entregas/:n, legibles o no. Si ese no se puede leer, no hay #cap1 y los demás
+  // siguen viviendo en /capitulo/:c: ninguno puede ser primero.
+  it('si el capítulo más bajo no se puede leer, ningún otro es primero (como en el sitio)', async () => {
+    await base.db.collection('capitulos').updateOne({ numero: 1 }, { $set: { estado: 'pausado' } })
+    await agregarComentario((await caps(1))._id, 'Pausado', new Date(Date.UTC(2026, 4, 3)))
+    await agregarComentario((await caps(2))._id, 'Dos', new Date(Date.UTC(2026, 4, 2)))
+    const r = await armarPortada(base.db, AHORA)
+    expect(r.destacados.map((d) => [d.nombre, d.capitulo.primero])).toEqual([['Dos', false]])
   })
 })
 

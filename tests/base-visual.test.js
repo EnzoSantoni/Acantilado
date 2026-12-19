@@ -61,9 +61,10 @@ describe('index.html', () => {
     }
   })
 
-  it('conserva Google Analytics, GoatCounter y el favicon', () => {
-    expect(html).toContain('https://www.googletagmanager.com/gtag/js?id=G-87SXZX9H1M')
-    expect(html).toContain("gtag('config', 'G-87SXZX9H1M')")
+  it('no tiene Google Analytics y conserva GoatCounter y el favicon', () => {
+    for (const rastro of ['googletagmanager', 'gtag', 'G-87SXZX9H1M', 'dataLayer']) {
+      expect(html).not.toContain(rastro)
+    }
     const gc = doc.querySelector('script[data-goatcounter]')
     expect(gc.getAttribute('data-goatcounter')).toBe('https://acantilado.goatcounter.com/count')
     expect(gc.getAttribute('src')).toBe('//gc.zgo.at/count.js')

@@ -97,6 +97,10 @@ Una base, estas colecciones. Los `_id` son `ObjectId`. Todas las fechas en UTC.
 
 - `texto` es Markdown con el formato de hoy: cursiva con `*…*` y separador de escena `***` (ver `docs/contenido.md`).
 - Mientras un capítulo no se publicó nunca, Abril escribe en `borrador` y al publicarlo se copia a `publicado`.
+- **Programado que nunca se publicó** (paso 2.6): como la API pública lee de `publicado`, al programarlo se guarda ahí una copia del borrador con la marca interna `programada: true`, que cada autoguardado actualiza (sale lo último que escribió Abril). Si vuelve a `borrador` o `pausado` antes de la fecha, `publicado` vuelve a `null`. La marca nunca sale en ninguna respuesta.
+- **"Publicar cambios" programado que ya llegó:** el siguiente autoguardado (o restaurar) primero fija como `publicado` lo que estaba en el borrador y pone `cambiosEn` en `null`, así lo nuevo no se ve hasta el próximo "Publicar cambios".
+- **Borrar un capítulo** (paso 2.6): publicado o programado, 409 (hay que pausarlo antes); uno que alguna vez se publicó y tiene comentarios, 409, para no perder comentarios de lectores. Una entrega no se borra si tiene capítulos publicados, programados, pausados o que alguna vez se publicaron.
+- **Fechas que manda el panel:** `AAAA-MM-DD` o `AAAA-MM-DDTHH:mm`, en hora de Argentina y sin zona (lo que da un `<input type="datetime-local">`). Publicar una entrega sin `fecha` le pone la de ese momento.
 - **Orden:** el orden dentro de la entrega es el de `numero`. Ordenar en el panel reasigna los números de esa entrega dentro de su rango. Cambiar el número de un capítulo publicado cambia su URL: el panel lo avisa antes (las estadísticas van por `_id` y no se pierden).
 
 ### `versiones`
@@ -147,6 +151,7 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
 | 200 / 201 / 202 / 204 | Bien (202: recibido y pendiente, como un comentario nuevo) |
 | 400 | Datos inválidos |
 | 401 | Panel sin sesión válida |
+| 403 | Panel: el encabezado `Origin` no es el del sitio (CSRF) |
 | 404 | No existe o no se puede leer (para el lector, "no publicado" y "no existe" son lo mismo) |
 | 405 | Método no permitido (con el encabezado `Allow`) |
 | 409 | Conflicto (por ejemplo, número de entrega repetido) |
@@ -165,12 +170,12 @@ Todas las respuestas son JSON, con `Cache-Control: no-store` (lo programado depe
   entregas: [
     // publicada
     { numero: 1, titulo, estado: "publicado", fecha, rango, lectura },
-    // no publicada: sin rango de lectura ni nada que no se muestre
-    { numero: 2, titulo, estado: "programado", publicarEn },   // "Sale el 15 de febrero"
-    { numero: 3, titulo, estado: "no-publicado", mesPrevisto }, // borrador o pausado: "Todavía no publicada"
+    // no publicada: sin lectura ni nada que no se muestre; `rango` sí, porque es el título si no tiene (docs/portada.md)
+    { numero: 2, titulo, rango, estado: "programado", publicarEn },   // "Sale el 15 de febrero"
+    { numero: 3, titulo, rango, estado: "no-publicado", mesPrevisto }, // borrador o pausado: "Todavía no publicada"
   ],
   lugares: [{ lugar, detalle, fecha }],
-  destacados: [{ nombre, texto, capitulo: { numero, entrega } }], // entrega: el número de la entrega
+  destacados: [{ nombre, texto, capitulo: { numero, entrega, primero } }], // entrega: el número de la entrega; primero: true si es el capítulo de número más bajo de su entrega, contando todos los capítulos (legibles o no, como el sitio); el link va a /entrega/:n#cap1
 }
 ```
 
@@ -218,7 +223,7 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `PUT /api/panel/contrasena` | `{ actual, nueva }` | 204; cierra todas las sesiones salvo la actual |
 | `GET /api/panel/entregas` | — | todas, con estado guardado y efectivo, y cuántos capítulos tiene cada una |
 | `POST /api/panel/entregas` | `{ numero, titulo, … }` | 201 con la entrega (nace `borrador`) |
-| `GET /api/panel/entregas/:id` | — | la entrega con sus capítulos (estado, número, título del borrador) |
+| `GET /api/panel/entregas/:id` | — | la entrega con sus capítulos (estado, número, título del borrador, `palabras` del borrador) y `palabras` total de la entrega |
 | `PUT /api/panel/entregas/:id` | número, título, fechas, rango, lectura, cierre, colofón | la entrega |
 | `PUT /api/panel/entregas/:id/estado` | `{ estado, publicarEn? }` | la entrega |
 | `DELETE /api/panel/entregas/:id` | — | 204; solo si no tiene capítulos publicados |
@@ -230,8 +235,9 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `POST /api/panel/capitulos/:id/publicar-cambios` | `{ en? }` | el capítulo (sin `en`, en el momento) |
 | `DELETE /api/panel/capitulos/:id` | — | 204; uno publicado hay que pausarlo antes |
 | `GET /api/panel/capitulos/:id/versiones` | — | `[{ id, guardada, motivo, palabras }]` |
+| `GET /api/panel/capitulos/:id/versiones/:v` | — | `{ id, guardada, motivo, palabras, titulo, texto }` de esa versión (404 si no existe o es de otro capítulo) |
 | `POST /api/panel/capitulos/:id/versiones/:v/restaurar` | — | el capítulo, con esa versión en el borrador |
-| `GET /api/panel/comentarios?estado=pendiente` | — | ver `docs/comentarios.md` |
+| `GET /api/panel/comentarios?estado=pendiente` | — | ver `docs/comentarios.md`; la cantidad de pendientes va siempre en el encabezado `X-Pendientes` (la usa el menú). Al cambiar el estado se guarda `revisado` (fecha) |
 | `PUT /api/panel/comentarios/:id` | `{ estado?, destacado? }` | el comentario |
 | `GET /api/panel/estadisticas` | — | ver `docs/estadisticas.md` |
 | `GET /api/panel/portada` · `PUT /api/panel/portada` | los textos de la portada | el documento |
@@ -241,7 +247,7 @@ La vista previa no tiene endpoint propio: el panel arma la página con el borrad
 
 ## Seguridad
 
-- **Sesión de Abril:** al entrar, el backend genera un token al azar (32 bytes), guarda su hash SHA-256 en `sesiones` y manda el token en la cookie `sesion`: `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800` (7 días). Cerrar sesión borra la sesión actual; cambiar la contraseña borra todas las demás y deja la actual.
+- **Sesión de Abril:** al entrar, el backend genera un token al azar (32 bytes), guarda su hash SHA-256 en `sesiones` y manda el token en la cookie `sesion`: `HttpOnly; Secure; SameSite=Strict; Path=/api/panel; Max-Age=604800` (7 días). Cerrar sesión borra la sesión actual; cambiar la contraseña borra todas las demás y deja la actual. La cookie se manda con el encabezado `Set-Cookie` del `Response` (estándar) y se lee del encabezado `Cookie`; no se usa `context.cookies` de Netlify, para que los handlers se prueben sin Netlify. Si la contraseña actual no coincide al cambiarla, 401 con `La contraseña actual no es correcta.`, sin cerrar la sesión.
 - **Contraseña:** hash con bcrypt (paquete `bcryptjs`, sin compilación nativa en Netlify), costo 12. Nunca se guarda ni se loguea en claro.
 - **Bloqueo temporal:** 5 intentos fallidos seguidos bloquean la cuenta 15 minutos (`423`). Un acierto pone el contador en cero. El mensaje de error no dice si falló el mail o la contraseña.
 - **Sin cuentas de lectores**, sin login y sin mail. El lector no deja ningún dato, salvo nombre y comentario si quiere comentar.
