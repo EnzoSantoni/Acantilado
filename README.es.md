@@ -17,25 +17,30 @@ Una novela sin terminar no se puede mostrar como si lo estuviera. En una novela 
 - **Portada (`/`):** presentación, índice de entregas y los lugares donde la novela salió a la calle.
 - **Entrega (`/entrega/:n`):** la portada de la entrega, con la portadilla, el índice de capítulos y el primer capítulo completo debajo.
 - **Capítulo (`/entrega/:n/capitulo/:c`):** del segundo en adelante, un capítulo por página, con el link al siguiente y, en el último, el fin de la entrega y un colofón. El primero vive en la página de la entrega.
+- Al final de cada capítulo, un botón de "me gustó" (sin números a la vista) y los comentarios de los lectores, que se ven recién cuando Abril los aprueba. Los destacados salen en la portada.
+- **Panel (`/panel`):** el lugar donde Abril escribe y publica sin tocar código: entregas, capítulos (con autoguardado, versiones y publicación programada), comentarios, estadísticas propias y los textos de la portada. No tiene links desde el sitio y no lo indexan los buscadores. La guía de uso está en [`docs/guia-abril.md`](docs/guia-abril.md).
 - Pensado primero para el celular (desde 360 px de ancho), con contraste alto y foco visible con el teclado.
+- Sin cookies ni Google Analytics: las estadísticas son propias, no identifican a nadie, y GoatCounter sigue contando visitas.
 
 ## Cómo se edita el texto
 
-El texto de la novela vive en `contenido/`, como archivos Markdown (uno por capítulo), y nunca dentro de los componentes. Corregir un capítulo es editar un archivo de texto. Las instrucciones paso a paso están en [`contenido/LEEME.md`](contenido/LEEME.md). Los metadatos de las entregas (títulos, fechas, estado) están en `src/data/entregas.js`.
+Desde la Fase 2, el texto de la novela, las entregas, los comentarios y los textos de la portada viven en una base de datos (MongoDB Atlas) y se editan desde el panel. Cómo usarlo: [`docs/guia-abril.md`](docs/guia-abril.md). Los archivos de `contenido/` y `src/data/entregas.js` quedan como el origen de la migración inicial (`scripts/migrar-a-base.mjs`). Los textos fijos de la interfaz siguen en `src/data/textos.js`.
 
 ## Comandos
 
 ```bash
 npm install     # instala las dependencias
-npm run dev     # servidor de desarrollo
-npm run build   # valida el contenido y genera dist/
+npm run dev     # servidor de desarrollo (pide /api al deploy de dev)
+npm run build   # genera dist/
 npm test        # tests automáticos
 npm run lint    # revisión del código
 ```
 
 Requiere Node 22.22 o superior (lo pide React Router 8).
 
-El build sale en `dist/`, e incluye `_redirects` (copiado desde `public/_redirects`).
+El build sale en `dist/`, e incluye `_redirects` (copiado desde `public/_redirects`). Las funciones del backend están en `netlify/functions/` y las publica Netlify junto con el sitio. Los tests del backend corren sobre una base MongoDB en memoria, sin tocar Atlas.
+
+Scripts de la base (los corre Enzo, con `MONGODB_URI` en el entorno): `node scripts/crear-indices.mjs`, `node scripts/migrar-a-base.mjs` y `node scripts/crear-cuenta.mjs`. Detalle en `docs/backend.md`.
 
 ## Los QR viejos
 
@@ -50,21 +55,29 @@ Hay códigos QR y señaladores impresos que apuntan a rutas del sitio anterior (
 | **React Router 8** | rutas |
 | **Tailwind CSS 4** | estilos, con tokens en `@theme` (`src/index.css`) |
 | **react-markdown** | render del texto de los capítulos |
-| **Vitest** | tests |
+| **Netlify Functions** | el backend (`/api/…`) |
+| **MongoDB Atlas** (driver `mongodb`) | la base de datos |
+| **bcryptjs** | contraseña del panel |
+| **Vitest** y **mongodb-memory-server** | tests |
 
 ## Estructura
 
 ```
-contenido/      texto de la novela (Markdown) y su LEEME
-docs/           documentación del proyecto
+contenido/      texto original de la Entrega I (origen de la migración)
+docs/           documentación del proyecto (y la guía para Abril)
+netlify/
+├── functions/    el backend: API pública y del panel
+└── lib/          código común: base, sesión, validaciones, estados
 public/         _redirects
-scripts/        validación del contenido
-tests/          tests automáticos
+scripts/        índices, migración y cuenta de Abril
+tests/          tests automáticos (sitio y backend)
 src/
-├── pages/        Portada, Entrega
+├── pages/        Portada, Entrega, Capítulo
 ├── components/   piezas de la interfaz
-├── contenido/    capa de contenido: la única puerta al texto
-├── data/         metadatos de las entregas y textos fijos
+├── contenido/    capa de contenido: lee de la API
+├── estadisticas/ estadísticas propias, sin cookies
+├── panel/        el panel de Abril (se carga aparte)
+├── data/         textos fijos y datos de la migración
 ├── utils/        utilidades
 ├── legacy/       el sitio anterior, sin rutas
 └── index.css     Tailwind y tokens
