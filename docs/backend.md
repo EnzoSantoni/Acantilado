@@ -237,7 +237,7 @@ Todas empiezan con `/api/panel/`. **Cada función verifica la sesión en cada pe
 | `GET /api/panel/capitulos/:id/versiones` | — | `[{ id, guardada, motivo, palabras }]` |
 | `GET /api/panel/capitulos/:id/versiones/:v` | — | `{ id, guardada, motivo, palabras, titulo, texto }` de esa versión (404 si no existe o es de otro capítulo) |
 | `POST /api/panel/capitulos/:id/versiones/:v/restaurar` | — | el capítulo, con esa versión en el borrador |
-| `GET /api/panel/comentarios?estado=pendiente` | — | ver `docs/comentarios.md` |
+| `GET /api/panel/comentarios?estado=pendiente` | — | ver `docs/comentarios.md`; la cantidad de pendientes va siempre en el encabezado `X-Pendientes` (la usa el menú). Al cambiar el estado se guarda `revisado` (fecha) |
 | `PUT /api/panel/comentarios/:id` | `{ estado?, destacado? }` | el comentario |
 | `GET /api/panel/estadisticas` | — | ver `docs/estadisticas.md` |
 | `GET /api/panel/portada` · `PUT /api/panel/portada` | los textos de la portada | el documento |

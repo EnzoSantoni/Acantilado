@@ -64,7 +64,7 @@ Cosas que necesitan una decisión de Enzo o de Abril. Claude no las decide: las 
   - `crear-cuenta` sobre una cuenta que ya existe pide confirmación, la reemplaza y cierra todas las sesiones abiertas de Abril.
   - Producción tiene que estar migrada y con la cuenta creada **antes de publicar `dev`**: el paso 2.4 ya entró (ver `docs/flujo-git.md`).
   - Si un paso cambia `crear-indices.mjs` o `migrar-a-base.mjs`, Claude lo anota acá abajo para que los vuelvas a correr.
-- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos.
+- [ ] **Probar el panel en el deploy de `dev` (Enzo y Abril).** Con la base de prueba migrada y la cuenta creada: entrar en `dev--acantilado.netlify.app/panel`, ver que la cookie `sesion` quede guardada (la manda el encabezado `Set-Cookie`, estándar; la documentación de Netlify muestra `context.cookies`, que no se usa), cambiar la contraseña y salir. Los textos del panel los eligió Claude (`src/panel/textos.js`): revisarlos. Desde el paso 2.6 también: crear una entrega y un capítulo, escribir (Cursiva, Separador de escena), ver que se autoguarde, programar y publicar. Desde el 2.7: dejar un comentario en un capítulo, aprobarlo y destacarlo en `/panel/comentarios`, y verlo debajo del capítulo y en la portada. La lista de malas palabras (`netlify/lib/malas-palabras.js`) deja afuera a propósito palabras que frenarían texto normal ("mierda", "boludo", "carajo", "pendejo", "concha", "culo"…): decidan si suman alguna.
 - [ ] **`noindex` del panel también por encabezado (Enzo, opcional).** Hoy el panel pone `<meta name="robots" content="noindex">` desde React, como pide `docs/panel.md`; un buscador que no ejecuta JavaScript no lo ve. Se puede sumar a `netlify.toml` un `[[headers]]` para `/panel/*` con `X-Robots-Tag = "noindex"`. No se hizo porque no estaba pedido.
 - [ ] **Textos de carga y error (Enzo o Abril).** En el paso 2.4 (rama `feat/sitio-api`) Claude eligió `Cargando…` y el botón `Probar de nuevo`; el mensaje de error es el de la spec. Están en `docs/contenido.md` y en `textos.carga` de `src/data/textos.js`.
 - [x] **Textos de los comentarios (Abril).** Decidido el 17/12 por Enzo: se usan las propuestas de `docs/contenido.md` ("Textos fijos nuevos"); Abril los revisa en el deploy de `dev` y después se cambia lo que haga falta.
@@ -318,11 +318,36 @@ Relevado el 17/12/2026 en `main` (commit `c830853`).
 - **No cambia los scripts de la base.**
 - **PR.** `feat: panel de entregas y capítulos (paso 2.6)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
 
+### Paso 2.7 · Comentarios (rama `feat/comentarios`)
+
+- **Parte 1, API (`backend`).** `POST /api/comentarios`:
+  - si el campo trampa viene lleno, responde 202 y no guarda nada;
+  - el nombre va de 1 a 60 caracteres y el comentario de 1 a 2000;
+  - filtra malas palabras (lista propia en `netlify/lib/malas-palabras.js`, sin mayúsculas ni tildes y por palabra entera);
+  - acepta como mucho 50 pendientes por capítulo y 3 cada 10 minutos por hash de IP (nunca se guarda la IP);
+  - nace pendiente.
+
+  La moderación está en `GET` y `PUT /api/panel/comentarios`. Solo se destacan comentarios aprobados, y al rechazarlo se saca el destacado. La lectura pública (aprobados del capítulo y destacados de la portada) ya existía desde el 2.3.
+- **Parte 2, en el capítulo (`frontend`).** Los aprobados (texto plano) y el formulario, al final de cada capítulo, incluido el 1 en la página de la entrega. Si falla, no se pierde lo escrito.
+- **Parte 3, en el panel (`frontend`).** `/panel/comentarios` con Pendientes, Aprobados y Rechazados, y los botones Aprobar, Rechazar y Destacar. En el menú, "Comentarios (N)".
+- **Parte 4, en la portada (`frontend` y `backend`).** "Lo que dicen los lectores", entre "Las entregas" y la caja, como mucho 6. El link va a `#cap1` cuando es el primer capítulo de la entrega. Para eso la API manda `capitulo.primero`, calculado igual que el sitio (`tester` encontró un caso borde y `backend` lo corrigió en un intento).
+- **Decisiones técnicas:**
+  - La cantidad de pendientes va en el encabezado `X-Pendientes`.
+  - Aprobados y rechazados se muestran del más nuevo al más viejo.
+  - En la lista del panel, el capítulo aparece sin link porque la API no trae su id.
+  - La lista de malas palabras es conservadora y queda para que la revisen Enzo y Abril.
+  - Los textos del panel que faltaban los eligió Claude.
+- **Verificación.** `tester` dio PASA en las cuatro partes: 733 tests en 46 archivos, más lint y build. `revisor` no encontró diferencias.
+- **No cambia los scripts de la base:** los índices de `comentarios` ya estaban.
+- **PR.** `feat: comentarios (paso 2.7)`, para abrir a mano. Mergeado en local a `dev`. No se publicó nada.
+
 ## Resumen para la mañana
 
 (Lo completa el último paso, o antes si algo frena el trabajo.)
 
-**Actualización: paso 2.6 en `dev` (18/12/2026, noche), sin publicar.** Abril ya puede crear entregas y capítulos, escribir con autoguardado, programar, publicar y volver a versiones anteriores desde el panel. 638 tests pasan. Anoche la sesión se cortó un rato por el límite de uso, y se retomó sin perder nada. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.7 (comentarios).
+**Actualización: paso 2.7 en `dev` (18/12/2026, noche), sin publicar.** Los lectores ya pueden dejar comentarios al final de cada capítulo. Abril los modera y destaca desde el panel, y los destacados salen en la portada. 733 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.8 (estadísticas).
+
+**(Anterior) Paso 2.6 en `dev` (18/12/2026, noche), sin publicar.** Abril ya puede crear entregas y capítulos, escribir con autoguardado, programar, publicar y volver a versiones anteriores desde el panel. 638 tests pasan. Anoche la sesión se cortó un rato por el límite de uso, y se retomó sin perder nada. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.7 (comentarios).
 
 **Actualización: paso 2.5 en `dev` (17/12/2026, noche), sin publicar.** Abril ya puede entrar al panel, cambiar la contraseña y salir (las secciones de contenido todavía dicen "Próximamente"). 466 tests pasan. `dev` sigue sin poder publicarse hasta que corras los scripts en producción y Abril lo pruebe. Sigo con el 2.6.
 
