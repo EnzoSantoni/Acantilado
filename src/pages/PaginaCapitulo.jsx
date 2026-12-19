@@ -1,11 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Navigate, useParams } from "react-router";
 import { getCapitulo, getEntrega } from "../contenido/index.js";
 import useCarga from "../hooks/useCarga";
 import EstadoCarga from "../components/EstadoCarga";
 import BarraSuperior from "../components/BarraSuperior";
 import Capitulo from "../components/Capitulo";
+import BotonLike from "../components/BotonLike";
 import Comentarios from "../components/Comentarios";
+import { useLecturaCapitulo } from "../estadisticas/useEstadisticas";
 import PieCapitulo from "../components/PieCapitulo";
 import { aRomano } from "../utils/romanos";
 import { textos } from "../data/textos";
@@ -37,6 +39,8 @@ function PaginaCapitulo() {
   const capitulo = datos?.capitulo;
   const romano = entrega ? aRomano(entrega.numero) : "";
   const numeroCapitulo = capitulo?.numero;
+  const articulo = useRef(null);
+  useLecturaCapitulo(capitulo?.id, articulo);
 
   useEffect(() => {
     if (!entrega) return;
@@ -63,7 +67,8 @@ function PaginaCapitulo() {
       <BarraSuperior romano={romano} />
       <main className="px-6 pt-[72px]">
         <div className="mx-auto max-w-[620px]">
-          <Capitulo {...capitulo} />
+          <Capitulo {...capitulo} articuloRef={articulo} />
+          <BotonLike capitulo={capitulo.id} />
           <Comentarios capitulo={capitulo.id} comentarios={datos.comentarios} />
           <PieCapitulo
             entrega={entrega}

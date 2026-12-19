@@ -11,9 +11,11 @@ import LoQueDicenLosLectores from "../components/LoQueDicenLosLectores";
 import CajaInstagram from "../components/CajaInstagram";
 import Lugares from "../components/Lugares";
 import Pie from "../components/Pie";
+import { useVisitaPortada } from "../estadisticas/useEstadisticas";
 
 function Portada() {
   const { estado, datos, reintentar } = useCarga("portada", getPortada);
+  useVisitaPortada();
 
   useEffect(() => {
     document.title = textos.tituloPestana;
